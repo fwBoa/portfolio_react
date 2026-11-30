@@ -255,6 +255,19 @@ const applyMeta = (html, meta) => {
  */
 const siteName = 'Jean-David Zamblezie';
 
+/**
+ * Titre d'onglet d'une note : le titre d'auteur, suivi du nom du site.
+ *
+ * Sans ce suffixe, les articles étaient les seules pages à ne pas porter le
+ * nom du site — incohérent avec l'accueil et la liste du blog, et peu clair
+ * dans un onglet ou une carte de partage. Le suffixe est omis si le titre le
+ * contient déjà, pour ne pas l'afficher deux fois.
+ */
+const articleTitle = (post) => {
+  const base = post.meta_title || post.title;
+  return base.includes(siteName) ? base : `${base} — ${siteName}`;
+};
+
 /** Date ISO 8601 pour Open Graph, ou rien si la valeur est absente/invalide. */
 const isoDate = (value) => {
   if (!value) return undefined;
@@ -285,7 +298,7 @@ const metaFor = (route, postByRoute) => {
       };
     }
     return {
-      title: post.meta_title || post.title,
+      title: articleTitle(post),
       description: post.meta_description || post.summary || '',
       canonical: `https://zamblezie.fr${route}`,
       ogImage: post.og_image,

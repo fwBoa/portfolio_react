@@ -98,7 +98,12 @@ export async function getPublishedBySlug(slug) {
 
 /**
  * Récupère les articles voisins d'un article : le précédent et le suivant
- * dans l'ordre chronologique de publication (du plus récent au plus ancien).
+ * dans l'ordre chronologique de publication.
+ *
+ * `previous` est la note publiée AVANT (plus ancienne), `next` celle publiée
+ * APRÈS (plus récente). C'est le sens qu'un lecteur donne à « note
+ * précédente » / « note suivante », et il ne dépend pas de l'ordre
+ * d'affichage de la liste (qui va, elle, du plus récent au plus ancien).
  *
  * @param {string} slug
  * @returns {Promise<{previous: {slug,title,published_at}|null, next: {slug,title,published_at}|null}>}
@@ -110,8 +115,8 @@ export async function getNeighbours(slug) {
     `select slug, title, published_at
      from posts
      where status = 'published'
-       and published_at > (select published_at from posts where slug = $1)
-     order by published_at asc
+       and published_at < (select published_at from posts where slug = $1)
+     order by published_at desc
      limit 1`,
     [slug]
   );
@@ -119,8 +124,8 @@ export async function getNeighbours(slug) {
     `select slug, title, published_at
      from posts
      where status = 'published'
-       and published_at < (select published_at from posts where slug = $1)
-     order by published_at desc
+       and published_at > (select published_at from posts where slug = $1)
+     order by published_at asc
      limit 1`,
     [slug]
   );
