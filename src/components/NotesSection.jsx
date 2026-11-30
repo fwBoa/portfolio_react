@@ -1,11 +1,14 @@
-import { motion } from 'framer-motion';
-
 /**
  * Notes — l'accueil montre les trois dernières notes publiées.
  *
  * Tant que la base n'en contient aucune, la section reste présente avec un
  * état vide assumé : le carnet existe, il n'a simplement rien publié encore.
  * Aucun faux contenu n'est injecté.
+ *
+ * L'entrée utilise `.note-enter` (CSS, global.css) et non Framer Motion. Le
+ * HTML est figé au build : une animation Framer y laisse `opacity: 0`, et la
+ * section resterait invisible pour qui n'exécute pas le JavaScript. En CSS,
+ * l'animation part avec les images et le texte est lisible dans tous les cas.
  */
 
 const fmtDate = (value) =>
@@ -19,13 +22,7 @@ const NotesSection = ({ posts = [] }) => (
   <section id="notes" className="bg-os-bg text-os-text">
     <div className="px-5 py-[72px] sm:px-10 sm:py-24 lg:px-12 lg:py-[120px]">
       <div className="mx-auto max-w-[1200px]">
-        <motion.header
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-          className="mb-8 grid gap-[22px] lg:mb-14"
-        >
+        <header className="note-enter mb-8 grid gap-[22px] lg:mb-14">
           <h2 className="font-display text-[clamp(2.6rem,7.5vw,7rem)] font-bold leading-[0.9] tracking-[-0.055em] text-os-text">
             Notes.
           </h2>
@@ -33,14 +30,9 @@ const NotesSection = ({ posts = [] }) => (
             Ce que j&apos;apprends en construisant. Une note quand le sujet tient
             debout, pas un flux.
           </p>
-        </motion.header>
+        </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.65, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
-        >
+        <div className="note-enter" style={{ animationDelay: '0.08s' }}>
         {posts.length === 0 ? (
           <div className="grid gap-5 border-t border-os-border py-10 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] sm:items-end sm:gap-10">
             <p className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-os-text">
@@ -98,7 +90,7 @@ const NotesSection = ({ posts = [] }) => (
           Toutes les notes
           <span aria-hidden="true">↗</span>
         </a>
-        </motion.div>
+        </div>
       </div>
     </div>
   </section>
