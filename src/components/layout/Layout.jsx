@@ -1,6 +1,7 @@
 import SiteHeaderFusion from './SiteHeaderFusion';
 import SiteFooter from './SiteFooter';
 import SmoothScroll from './SmoothScroll';
+import useEdgeColor from '../../hooks/useEdgeColor';
 
 /**
  * Ossature commune à toutes les pages.
@@ -26,20 +27,24 @@ const Layout = ({
   activeSection = null,
   notesHref = '/#notes',
   projectsHref = '/projets',
-}) => (
-  <div className="page flex min-h-screen flex-col text-os-text">
-    <a href="#main" className="skip-link">
-      Aller au contenu
-    </a>
-    <SmoothScroll />
-    <SiteHeaderFusion
-      activeSection={activeSection}
-      notesHref={notesHref}
-      projectsHref={projectsHref}
-    />
-    {children}
-    <SiteFooter />
-  </div>
-);
+}) => {
+  useEdgeColor();
+
+  return (
+    <div className="page flex min-h-screen flex-col text-os-text">
+      <a href="#main" className="skip-link">
+        Aller au contenu
+      </a>
+      <SmoothScroll />
+      <SiteHeaderFusion
+        activeSection={activeSection}
+        notesHref={notesHref}
+        projectsHref={projectsHref}
+      />
+      {children}
+      <SiteFooter />
+    </div>
+  );
+};
 
 export default Layout;

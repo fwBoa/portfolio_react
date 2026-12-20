@@ -127,8 +127,8 @@ body {
   overflow-x: hidden;
   overflow-x: clip;
   line-height: 1.6;
-  /* Le canevas change de couleur à la bascule : sans fondu, il sautait au
-     noir (ou au blanc) alors que le contenu, lui, s'effaçait. */
+  /* Visible sur les bords de l'écran d'un téléphone, où il change de couleur
+     d'une section à l'autre (hooks/useEdgeColor.js). */
   transition: background-color 0.3s ease;
 }
 
