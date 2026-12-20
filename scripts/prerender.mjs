@@ -79,7 +79,7 @@ const renderMarkdown = (markdown) => {
     FORBID_TAGS: ['style'],
     FORBID_ATTR: ['style'],
   });
-  return html.replace(/<img src="(\/[^"]+)"/g, withDimensions);
+  return html.replace(/<img src="(\/[^"]+)"/g, prepareImage);
 };
 
 /**
@@ -87,11 +87,17 @@ const renderMarkdown = (markdown) => {
  * réserve la place avant de les charger, et le texte ne saute pas pendant la
  * lecture. Le markdown ne sait pas les écrire. Une image introuvable ou
  * illisible reste telle quelle.
+ *
+ * Elles attendent aussi qu'on s'en approche pour se charger, et laissent le
+ * réseau au texte. Sauf celle qui ouvre la note : elle est déjà à l'écran.
  */
-const withDimensions = (tag, src) => {
+const OPENING = 600; // caractères de HTML
+
+const prepareImage = (tag, src, offset) => {
   try {
     const { width, height } = imageSize(readFileSync(join(root, 'public', src)));
-    return `${tag} width="${width}" height="${height}"`;
+    const lazy = offset > OPENING ? ' loading="lazy"' : '';
+    return `${tag} width="${width}" height="${height}"${lazy}`;
   } catch {
     return tag;
   }
