@@ -45,6 +45,7 @@ import { projects } from '../src/data/projects.js';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { marked } from 'marked';
+import { imageSize } from 'image-size';
 
 /**
  * Rendu markdown → HTML assaini, exécuté uniquement au build.
@@ -67,7 +68,7 @@ const renderMarkdown = (markdown) => {
     /^\s*#\s+(.+)$/m,
     '## $1'
   );
-  return domPurify.sanitize(marked.parse(withShiftedHeading), {
+  const html = domPurify.sanitize(marked.parse(withShiftedHeading), {
     ADD_ATTR: ['target'], // liens externes ouverts dans un nouvel onglet
     // `FORBID_TAGS` interdit la BALISE <style> ; il ne dit rien de l'ATTRIBUT
     // style="…", qui passait donc — vérifié en test. `FORBID_ATTR` ferme cette
@@ -76,6 +77,22 @@ const renderMarkdown = (markdown) => {
     FORBID_TAGS: ['style'],
     FORBID_ATTR: ['style'],
   });
+  return html.replace(/<img src="(\/[^"]+)"/g, withDimensions);
+};
+
+/**
+ * Ajoute aux images du site leur largeur et leur hauteur : le navigateur
+ * réserve la place avant de les charger, et le texte ne saute pas pendant la
+ * lecture. Le markdown ne sait pas les écrire. Une image introuvable ou
+ * illisible reste telle quelle.
+ */
+const withDimensions = (tag, src) => {
+  try {
+    const { width, height } = imageSize(readFileSync(join(root, 'public', src)));
+    return `${tag} width="${width}" height="${height}"`;
+  } catch {
+    return tag;
+  }
 };
 
 /**
