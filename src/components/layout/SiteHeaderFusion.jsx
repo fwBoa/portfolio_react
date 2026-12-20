@@ -142,7 +142,7 @@ const SiteHeaderFusion = ({
 
   return (
     <>
-      <header className="fixed left-3 right-3 top-3 z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:-translate-x-1/2">
+      <header className="fixed left-3 right-3 top-3 z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:w-max lg:-translate-x-1/2">
         <div className="fusion-capsule flex w-full items-center gap-2 rounded-full border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
           <a
             href="/"
