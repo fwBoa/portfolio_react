@@ -84,8 +84,7 @@ const NavPill = ({ section, linkRefs }) => {
 
 /**
  * En-tête de la face publique — capsule en verre sur bureau, barre haute et
- * tiroir teal sous 1024 px. Le mode Dev garde son propre en-tête : ce
- * composant n'est monté que sur la face normale.
+ * tiroir teal sous 1024 px.
  *
  * Le tiroir reprend le piège de focus du menu historique, et le lien actif
  * reste la seule source de l'état `aria-current`.

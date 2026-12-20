@@ -3,8 +3,8 @@
  * (tiroir mobile, modale légale). Lenis écrit le scroll au niveau de la
  * fenêtre : `body { overflow: hidden }` ne suffit pas à l'arrêter.
  *
- * Une seule instance vit sur la face publique. En mode Dev ou en mouvement
- * réduit, elle est absente et ces fonctions ne font rien.
+ * Une seule instance vit par page. En mouvement réduit, elle est absente et ces
+ * fonctions ne font rien.
  */
 let instance = null;
 

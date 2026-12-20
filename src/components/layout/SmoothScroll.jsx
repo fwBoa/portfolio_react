@@ -11,9 +11,8 @@ import 'lenis/dist/lenis.css';
  * navigateur gérer le clavier, les ancres et le tactile. Un seul rAF pour
  * toute la page, arrêté au démontage.
  *
- * En mode Dev et en mouvement réduit, on ne l'installe pas : le terminal garde
- * son défilement natif et l'utilisateur qui demande moins de mouvement n'a
- * aucun lissage à subir.
+ * En mouvement réduit, on ne l'installe pas : l'utilisateur qui demande moins
+ * de mouvement n'a aucun lissage à subir.
  */
 const SmoothScroll = () => {
   const reduce = useReducedMotion();

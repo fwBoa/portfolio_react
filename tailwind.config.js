@@ -20,15 +20,6 @@ export default {
         // les titres (os-text, 6.13:1).
         'os-reading': '#275e5e',
         'os-muted': '#6b9e9e',
-        // Dev Face — Terminal (only green on the site)
-        'dev-bg': '#0a0a0a',
-        'dev-surface': '#111111',
-        'dev-border': '#222222',
-        'dev-text': '#e5e5e5',
-        // 5,7:1 sur le fond terminal (#0a0a0a) — l'ancien #666 tombait à 3,6:1
-        // pour les libellés de 9–10 px.
-        'dev-muted': '#8a8a8a',
-        'dev-green': '#00ff41',
       },
       fontFamily: {
         'sans': ['Inter', 'system-ui', 'sans-serif'],

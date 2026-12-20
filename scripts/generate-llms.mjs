@@ -114,9 +114,6 @@ ${notes ? `\n${notes}\n` : ''}
 
 ## Informations complémentaires
 
-- Le site propose deux modes d'affichage : une vue « OS » classique et une vue
-  « terminal » accessible via le bouton *Switch* du menu, avec des commandes
-  interactives (help, about, skills, contact, neofetch, whoami...).
 - Un CV au format PDF est téléchargeable depuis la page d'accueil.
 - Mentions légales et politique de confidentialité : accessibles depuis le pied
   de page. Le site ne collecte aucune donnée personnelle et n'utilise aucun cookie.

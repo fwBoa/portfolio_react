@@ -62,16 +62,6 @@ body {
   transition: background-color 0.3s ease;
 }
 
-/* Le mode Dev assombrit le canevas du document, pas seulement le contenu :
-   iOS peint cette couleur sous la barre d'accueil et dans la zone d'élasticité
-   du pied de page, qui restaient blanches. L'attribut est posé sur `<html>`
-   par Layout. Les règles `[data-dev='true'] *` restent valables : `<html>`
-   est l'ancêtre de tout. */
-html[data-dev='true'],
-html[data-dev='true'] body {
-  background-color: #0a0a0a;
-}
-
 /* Même secours sur le conteneur principal, qui porte le sticky des cartes. */
 #main {
   overflow-x: hidden;
@@ -98,14 +88,6 @@ html[data-dev='true'] body {
   background: #a3a3a3;
 }
 
-/* Dev scrollbar */
-.dev-scrollbar::-webkit-scrollbar-thumb {
-  background: #333;
-}
-.dev-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #00ff41;
-}
-
 /* Smooth focus transitions.
    2px et non 1px : à 1px le contour se confond avec un liseré de bordure sur
    les écrans denses, et l'indicateur de focus devient difficile à repérer.
@@ -113,12 +95,6 @@ html[data-dev='true'] body {
 *:focus-visible {
   outline: 2px solid #2d6b6b;
   outline-offset: 2px;
-}
-
-/* Le mode Dev pose un fond presque noir (#0a0a0a) : le sarcelle y tombe à
-   2,4:1 et disparaîtrait. Le vert du terminal donne 14,5:1. */
-[data-dev='true'] *:focus-visible {
-  outline-color: #00ff41;
 }
 
 /* Lien d'évitement (WCAG 2.4.1).
@@ -142,11 +118,6 @@ html[data-dev='true'] body {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-[data-dev='true'] .skip-link {
-  background: #00ff41;
-  color: #0a0a0a;
 }
 
 /* Remove default tap highlight on mobile */
@@ -251,15 +222,6 @@ html[data-dev='true'] body {
   to {
     opacity: 1;
   }
-}
-
-/* Terminal cursor blink */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.animate-blink {
-  animation: blink 1s step-end infinite;
 }
 
 /* ── Corps d'article — typographie de lecture longue ─────────────────────
@@ -477,19 +439,17 @@ html[data-dev='true'] body {
    Deux mécanismes, parce qu'aucun ne couvre l'autre.
 
    1. Cette règle CSS traite les animations et transitions CSS (note-enter,
-      animate-blink, hover, transitions de couleur).
+      hover, transitions de couleur).
 
    2. Les animations Framer Motion ne passent PAS par le CSS : elles sont
       écrites en styles inline via l'API Web Animations. Cette règle ne les
       atteint donc pas — c'est `MotionConfig reducedMotion="user"` qui s'en
       charge, dans App.jsx.
 
-   `animation-iteration-count: 1` est indispensable, et son absence était un
-   vrai défaut : `.animate-blink` tourne en `infinite`. Sans cette ligne, la
-   durée tombait à 0,01 ms mais la boucle continuait — le curseur du terminal
-   aurait clignoté des milliers de fois par seconde, ce qui est bien pire que
-   l'animation d'origine. Réduire la durée ne suffit pas, il faut aussi
-   arrêter la répétition. */
+   `animation-iteration-count: 1` est indispensable : sans elle, une animation
+   en boucle tomberait à 0,01 ms sans s'arrêter, et clignoterait des milliers
+   de fois par seconde. Réduire la durée ne suffit pas, il faut aussi arrêter
+   la répétition. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -513,11 +473,10 @@ html[data-dev='true'] body {
   }
 }
 
-/* Le verre de l'en-tête et du switch devient opaque si le système demande
+/* Le verre de l'en-tête devient opaque si le système demande
    moins de transparence. */
 @media (prefers-reduced-transparency: reduce) {
-  .fusion-capsule,
-  .dev-switch {
+  .fusion-capsule {
     background: #ffffff;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -538,12 +497,7 @@ html[data-dev='true'] body {
   outline-color: #ffffff;
 }
 
-/* Le switch flottant et le bas du tiroir doivent rester au-dessus de la barre
-   d'accueil iOS. */
-.dev-switch {
-  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-}
-
+/* Le bas du tiroir doit rester au-dessus de la barre d'accueil iOS. */
 #fusion-menu {
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
