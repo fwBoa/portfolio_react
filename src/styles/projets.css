@@ -1,0 +1,304 @@
+/* ── Page Projets : le classeur à fiches ─────────────────────────────────
+   Archivo ne sert qu'aux fiches : le navigateur ne la télécharge qu'avec elles.
+   Sa largeur variable condense les titres sans autre fichier. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin-v25.woff2') format('woff2');
+}
+
+.pj-title {
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.9;
+  letter-spacing: -0.028em;
+}
+
+.pj-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #2d6b6b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Le classeur prévoit déjà la place de l'en-tête : l'ancre vise le bord. */
+.pj-section[id] {
+  scroll-margin-top: 0;
+}
+
+/* Dans le fil de l'accueil, la section suivante dépasse : c'est un aperçu. Sur
+   /projets, le classeur occupe tout l'écran. `svh` : la hauteur ne saute pas
+   quand la barre d'adresse du téléphone se replie. */
+.pj-stage {
+  --pj-narrow: 0;
+  position: relative;
+  height: max(86vh, 580px);
+  height: max(86svh, 580px);
+  /* Au pixel entier : une fraction rendrait flou tout ce qui suit la section. */
+  height: max(round(86svh, 1px), 580px);
+  overflow: hidden;
+  line-height: 1.55;
+  container-type: size;
+}
+
+.pj-stage[data-full] {
+  height: max(100vh, 600px);
+  height: max(100svh, 600px);
+}
+
+.pj-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  transition: opacity 0.35s;
+}
+
+.pj-stage[data-ready] .pj-canvas {
+  opacity: 1;
+}
+
+.pj-stage[data-card] .pj-canvas {
+  opacity: 0.28;
+}
+
+/* Titre et liste : une colonne centrée en hauteur sur grand écran. */
+.pj-column {
+  position: absolute;
+  top: 72px;
+  bottom: 0;
+  left: max(48px, calc((100cqw - 1240px) / 2 + 48px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  width: min(330px, 27cqw);
+}
+
+.pj-intro,
+.pj-index {
+  transition: opacity 0.3s;
+}
+
+.pj-intro {
+  width: max-content;
+}
+
+/* Même dessin que .section-title, à la taille de la colonne. */
+.pj-heading {
+  margin-left: -0.04em;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(54px, 5.9cqw, 88px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+.pj-stage[data-card] :is(.pj-intro, .pj-index) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.pj-index li button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  border-top: 1px solid #cfdfde;
+  font-weight: 600;
+  text-align: left;
+  transition: padding 0.18s;
+}
+
+.pj-index li:last-child button {
+  border-bottom: 1px solid #cfdfde;
+}
+
+.pj-index li button[data-hovered] {
+  padding-left: 14px;
+  background: linear-gradient(var(--tint), var(--tint)) left / 4px 100% no-repeat;
+}
+
+.pj-all {
+  margin-top: 24px;
+  background: #ffffff;
+}
+
+/* ── Fiche sortie du tiroir ────────────────────────────────────────────── */
+.pj-card {
+  position: absolute;
+  z-index: 3;
+  filter: drop-shadow(0 18px 30px rgb(20 60 60 / 0.22));
+}
+
+.pj-card canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+}
+
+.pj-bar {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 22px;
+  font-weight: 500;
+  animation: pj-appear 0.25s backwards;
+}
+
+.pj-bar :is(a, button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.pj-bar :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.pj-bar .pj-step {
+  min-width: 44px;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.pj-bar .pj-step:hover {
+  text-decoration: none;
+}
+
+.pj-bar .pj-main {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #2d6b6b;
+  color: #ffffff;
+}
+
+.pj-bar .pj-main:hover {
+  background: #1f5555;
+  text-decoration: none;
+}
+
+@keyframes pj-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Une colonne : titre, meuble, liste ──────────────────────────────────
+   860 px, comme NARROW dans drawerScene.js. */
+@media (max-width: 859px) {
+  .pj-stage {
+    --pj-narrow: 1;
+  }
+
+  .pj-column {
+    display: contents;
+  }
+
+  .pj-intro {
+    position: absolute;
+    top: 88px;
+    left: 20px;
+  }
+
+  .pj-heading {
+    font-size: 50px;
+  }
+
+  .pj-index {
+    position: absolute;
+    right: 20px;
+    bottom: 24px;
+    left: 20px;
+  }
+
+  .pj-index ul {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 0 18px;
+  }
+
+  .pj-stage[data-full] .pj-index ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pj-index li button {
+    min-height: 44px;
+  }
+
+  .pj-index li:last-child button {
+    border-bottom: 0;
+  }
+
+  .pj-all {
+    width: min(100%, 350px);
+    margin-top: 8px;
+  }
+
+  .pj-bar {
+    gap: 0 6px;
+    font-size: 14px;
+  }
+
+  .pj-bar .pj-main {
+    padding: 0 14px;
+  }
+
+  .pj-bar > :not(.pj-step, .pj-main) {
+    padding: 0 4px;
+  }
+}
+
+/* Téléphone bas : le meuble garde la place. La liste sort de l'écran mais reste
+   atteignable au clavier et aux lecteurs d'écran ; la fiche visée se soulève. */
+@media (max-width: 859px) and (max-height: 779px) {
+  .pj-stage[data-full] .pj-index {
+    right: auto;
+    left: -9999px;
+    width: 300px;
+  }
+}
+
+/* Sans JavaScript, seule la version texte a un sens. */
+@media (scripting: none) {
+  .pj-stage,
+  .pj-stage[data-full] {
+    height: auto;
+    padding: 112px max(20px, calc((100vw - 1240px) / 2 + 48px)) 20px;
+    container-type: inline-size;
+  }
+
+  .pj-column,
+  .pj-intro {
+    position: static;
+  }
+
+  .pj-index,
+  .pj-canvas {
+    display: none;
+  }
+}
+
+@media (scripting: none) and (min-width: 1024px) {
+  .pj-stage {
+    padding-inline: max(48px, calc((100vw - 1240px) / 2 + 48px)) !important;
+  }
+}

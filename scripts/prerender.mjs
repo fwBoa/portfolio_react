@@ -32,6 +32,7 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
 /**
  * Routes à figer. Chaque entrée produit un fichier :
  *   '/'          -> dist/index.html
+ *   '/projets'   -> dist/projets/index.html
  *   '/blog'      -> dist/blog/index.html
  *   '/blog/<slug>' -> dist/blog/<slug>/index.html
  *
@@ -40,6 +41,7 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  */
 import { listPublished, getPublishedBySlug, getNeighbours } from '../src/lib/posts.js';
 import { themeLabels } from '../src/lib/themes.js';
+import { projects } from '../src/data/projects.js';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -123,7 +125,7 @@ const describeError = (error, depth = 0) => {
 const resolveRoutes = async () => {
   try {
     const posts = await listPublished();
-    const routes = ['/', '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
+    const routes = ['/', '/projets', '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
     log(`${posts.length} article(s) publié(s) lu(s) depuis la base.`);
     return { routes, posts };
   } catch (error) {
@@ -140,7 +142,7 @@ const resolveRoutes = async () => {
     }
 
     log(`base injoignable (${reason}) — pré-rendu du portfolio et de la liste du blog.`);
-    return { routes: ['/', '/blog'], posts: [] };
+    return { routes: ['/', '/projets', '/blog'], posts: [] };
   }
 };
 
@@ -254,6 +256,7 @@ const applyMeta = (html, meta) => {
  * avec le titre de l'article en repli.
  */
 const siteName = 'Jean-David Zamblezie';
+const SITE_URL = 'https://zamblezie.fr';
 
 /**
  * Titre d'onglet d'une note : le titre d'auteur, suivi du nom du site.
@@ -278,7 +281,17 @@ const isoDate = (value) => {
 /** Section d'un article : ses thèmes, en libellés lisibles. */
 const sectionFor = (post) => themeLabels(post.theme_slugs).join(', ') || undefined;
 
+const PROJECTS_DESCRIPTION =
+  `Les projets de Jean-David Zamblezie : ${projects.map((project) => project.name).join(', ')}. Web 3D, applications et outils IA.`;
+
 const metaFor = (route, postByRoute) => {
+  if (route === '/projets') {
+    return {
+      title: `Projets web 3D, applications et IA — ${siteName}`,
+      description: PROJECTS_DESCRIPTION,
+      canonical: `${SITE_URL}/projets`,
+    };
+  }
   if (route === '/blog') {
     return {
       title: 'Notes — Jean-David Zamblezie',
@@ -319,8 +332,6 @@ const metaFor = (route, postByRoute) => {
 const fileFor = (route) =>
   route === '/' ? join(distDir, 'index.html') : join(distDir, route.replace(/^\//, ''), 'index.html');
 
-const SITE_URL = 'https://zamblezie.fr';
-
 /**
  * Données structurées d'une page, au format schema.org.
  *
@@ -338,6 +349,35 @@ const SITE_URL = 'https://zamblezie.fr';
  * pour un bénéfice nul.
  */
 const jsonLdFor = (route, postByRoute, posts) => {
+  if (route === '/projets') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/projets#page`,
+      url: `${SITE_URL}/projets`,
+      name: `Projets — ${siteName}`,
+      description: PROJECTS_DESCRIPTION,
+      inLanguage: 'fr-FR',
+      author: { '@id': `${SITE_URL}/#person` },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: projects.length,
+        itemListElement: projects.map((project, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'CreativeWork',
+            name: project.name,
+            description: `${project.line} ${project.what}`,
+            url: project.url ?? project.code,
+            keywords: project.tools.join(', '),
+            creator: { '@id': `${SITE_URL}/#person` },
+          },
+        })),
+      },
+    };
+  }
+
   if (route === '/blog') {
     return {
       '@context': 'https://schema.org',

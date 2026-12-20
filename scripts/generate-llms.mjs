@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 
 import { site } from '../src/data/site.js';
 import { skillGroups } from '../src/data/skills.js';
+import { projects } from '../src/data/projects.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -28,6 +29,18 @@ const skills = skillGroups
 ${group.items.join(', ')}
 
 ${group.desc}`
+  )
+  .join('\n\n');
+
+const projectEntries = projects
+  .map(
+    (project) => `### ${project.name} (${project.date})
+
+${project.line} ${project.what}
+
+- Construit avec : ${project.tools.join(', ')}${project.url ? `\n- Projet : ${project.url}` : ''}${
+      project.code ? `\n- Code : ${project.code}` : ''
+    }`
   )
   .join('\n\n');
 
@@ -104,6 +117,12 @@ Source : ${site.url}/ — Contact : ${site.email}
 ## Compétences
 
 ${skills}
+
+## Projets
+
+Page : ${site.url}/projets
+
+${projectEntries}
 ${notes ? `\n${notes}\n` : ''}
 ## Contact
 

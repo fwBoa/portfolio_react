@@ -10,6 +10,7 @@ import logoWebp from '../../assets/Img/logo.webp';
 const NAV_LINKS = [
   { label: 'À propos', href: '/#about', section: 'about' },
   { label: 'Compétences', href: '/#skills', section: 'skills' },
+  { label: 'Projets', href: '/projets', section: 'projets' },
   { label: 'Notes', href: '/blog', section: 'notes' },
   { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
@@ -95,8 +96,12 @@ const NavPill = ({ section, linkRefs }) => {
  * Le tiroir reprend le piège de focus du menu historique, et le lien actif
  * reste la seule source de l'état `aria-current`.
  */
-const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
-  const ownHref = { notes: notesHref };
+const SiteHeaderFusion = ({
+  activeSection = null,
+  notesHref = '/#notes',
+  projectsHref = '/projets',
+}) => {
+  const ownHref = { notes: notesHref, projets: projectsHref };
   const currentSection = activeSection;
   const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
