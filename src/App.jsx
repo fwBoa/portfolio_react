@@ -66,22 +66,17 @@ const App = ({ ssrPath, data = null }) => (
  * attrape les URL inconnues du routeur.
  */
 const NotFound = () => (
-  <div className="min-h-screen bg-os-bg text-os-text pt-20">
-    <div className="max-w-[1400px] mx-auto px-5 sm:px-10 lg:px-20 xl:px-24 py-16 sm:py-24">
-      <span className="text-[9px] sm:text-[10px] tracking-[0.3em] uppercase text-os-body font-medium font-display block mb-6">
-        Erreur 404
-      </span>
-      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.05] mb-8">
+  <div className="min-h-screen bg-os-bg pt-20 text-os-text">
+    <div className="site-container py-16 sm:py-24">
+      <p className="eyebrow mb-5 block text-os-body">Erreur 404</p>
+      <h1 className="mb-6 font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
         Cette page n&apos;existe pas.
       </h1>
-      <p className="text-os-reading text-base lg:text-lg max-w-[60ch] leading-[1.75] mb-10">
+      <p className="mb-10 max-w-[60ch] text-base leading-[1.75] text-os-reading lg:text-lg">
         Le lien est peut-être obsolète, ou l&apos;adresse mal saisie. Le
         portfolio, lui, est toujours en ligne.
       </p>
-      <a
-        href="/"
-        className="text-[11px] uppercase tracking-[0.15em] font-medium text-os-body hover:text-os-text transition-colors duration-300"
-      >
+      <a href="/" className="portfolio-action">
         ← Retour à l&apos;accueil
       </a>
     </div>
