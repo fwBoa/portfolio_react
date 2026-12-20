@@ -52,7 +52,8 @@ ${project.line} ${project.what}
 const notesSection = async () => {
   let posts = [];
   try {
-    const { listPublished, closePool } = await import('../src/lib/posts.js');
+    const { listPublished } = await import('../src/lib/posts.js');
+    const { closePool } = await import('../src/lib/db.js');
     posts = await listPublished();
     await closePool();
   } catch (error) {

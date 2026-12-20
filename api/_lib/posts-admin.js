@@ -7,28 +7,9 @@
  * articles publiés. Ici, les brouillons sont visibles — c'est le point de vue
  * de l'auteur, pas celui du public. Garder les deux séparés évite qu'une
  * requête publique hérite par erreur de la portée élargie.
- *
- * Connexion : `DATABASE_URL` (pooled) convient aux écritures ponctuelles d'un
- * back-office. Le driver est celui de Neon en WebSocket — voir src/lib/posts.js
- * pour la raison du choix (le port 5432 est filtré sur certains réseaux).
  */
-import { Pool } from '@neondatabase/serverless';
+import { getPool } from './db.js';
 import { normalizeThemes, unknownThemes, THEME_SLUGS } from '../../src/lib/themes.js';
-
-let pool = null;
-
-function getPool() {
-  if (!pool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
-      throw new Error('DATABASE_URL absente.');
-    }
-    // max 2 : un back-office à un seul utilisateur n'a pas besoin de plus, et
-    // chaque instance serverless ouvre son propre pool.
-    pool = new Pool({ connectionString, max: 2 });
-  }
-  return pool;
-}
 
 /** Colonnes renvoyées par les listes — le contenu complet est exclu, il est lourd. */
 const LIST_COLUMNS = `
