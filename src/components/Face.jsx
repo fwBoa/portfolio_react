@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform, useSpring } from 'fr
 import { FaDownload } from 'react-icons/fa';
 import avatar from '../assets/Img/avatarportfoliobackgroundremove.png';
 import avatarWebp from '../assets/Img/avatar.webp';
-import cv from '../assets/doc/cv_alternance_2026.pdf';
+import { site } from '../data/site';
 import SkillsSection from './SkillsSection';
 import NotesSection from './NotesSection';
 import ProjectsSection from './projets/ProjectsSection';
@@ -128,8 +128,8 @@ const Face = ({ posts = [] }) => {
             </p>
 
             <a
-              href={cv}
-              download="cv_jeandavidzamblezie.pdf"
+              href={site.cv}
+              download={site.cvFilename}
               className="portfolio-action portfolio-action-primary self-start md:self-auto"
             >
               Télécharger le CV

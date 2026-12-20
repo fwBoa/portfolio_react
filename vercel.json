@@ -18,6 +18,11 @@
       "has": [{ "type": "host", "value": "jean-david-zamblezie.vercel.app" }],
       "destination": "https://zamblezie.fr/$1",
       "permanent": true
+    },
+    {
+      "source": "/assets/cv_alternance_2026-:empreinte.pdf",
+      "destination": "/cv.pdf",
+      "permanent": true
     }
   ],
   "headers": [

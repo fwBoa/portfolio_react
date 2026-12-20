@@ -134,7 +134,7 @@ ${notes ? `\n${notes}\n` : ''}
 
 ## Informations complémentaires
 
-- Un CV au format PDF est téléchargeable depuis la page d'accueil.
+- CV au format PDF : ${site.url}${site.cv}
 - Mentions légales et politique de confidentialité : accessibles depuis le pied
   de page. Le site ne collecte aucune donnée personnelle et n'utilise aucun cookie.
 `;
