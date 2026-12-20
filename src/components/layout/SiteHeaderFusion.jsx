@@ -141,7 +141,7 @@ const SiteHeaderFusion = ({
 
   return (
     <>
-      <header className="fixed left-3 right-3 top-3 z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:w-max lg:-translate-x-1/2">
+      <header className="fusion-header fixed z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:w-max lg:-translate-x-1/2">
         <div className="fusion-capsule flex w-full items-center gap-2 rounded-full border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
           <a
             href="/"
@@ -225,7 +225,7 @@ const SiteHeaderFusion = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[9998] flex h-[100dvh] w-screen flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-os-text px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-white lg:hidden"
+            className="fixed inset-0 z-[9998] flex h-[100dvh] w-screen flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-os-text pl-[max(1.5rem,env(safe-area-inset-left,0px))] pr-[max(1.5rem,env(safe-area-inset-right,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-white lg:hidden"
           >
             <div className="mx-auto flex w-full max-w-[600px] flex-1 flex-col">
               <div className="flex flex-none items-center justify-between gap-4">

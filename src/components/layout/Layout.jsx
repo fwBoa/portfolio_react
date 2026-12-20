@@ -27,7 +27,7 @@ const Layout = ({
   notesHref = '/#notes',
   projectsHref = '/projets',
 }) => (
-  <div className="flex min-h-screen flex-col text-os-text">
+  <div className="page flex min-h-screen flex-col text-os-text">
     <a href="#main" className="skip-link">
       Aller au contenu
     </a>
