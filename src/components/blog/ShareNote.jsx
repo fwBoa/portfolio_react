@@ -22,9 +22,8 @@ import { site } from '../../data/site';
  */
 
 const BUTTON =
-  'w-10 h-10 rounded-full border border-os-border flex items-center justify-center ' +
-  'text-os-muted hover:border-os-text hover:text-os-text hover:bg-os-text ' +
-  'hover:[&>svg]:text-white transition-all duration-300';
+  'group flex h-11 w-11 items-center justify-center rounded-full border border-os-border ' +
+  'text-os-text transition-colors duration-200 hover:border-os-text hover:bg-os-text hover:text-white';
 
 /** Logo X : absent de react-icons/fa, donc tracé ici. */
 const XIcon = () => (
@@ -87,15 +86,18 @@ const ShareNote = ({ post }) => {
   };
 
   return (
-    <div className="max-w-[68ch] mx-auto">
+    <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className="text-[11px] uppercase tracking-[0.15em] font-medium text-os-body">
-          Partager
-        </span>
+        <span className="eyebrow text-os-body">Partager</span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canShareNatively && (
-            <button onClick={shareNatively} className={BUTTON} aria-label="Partager">
+            <button
+              type="button"
+              onClick={shareNatively}
+              className={BUTTON}
+              aria-label="Partager"
+            >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 2v13" />
                 <path d="m8 6 4-4 4 4" />
@@ -117,21 +119,21 @@ const ShareNote = ({ post }) => {
             </a>
           ))}
 
-          <button onClick={copy} className={BUTTON} aria-label="Copier le lien">
-            {copied ? <FaCheck size={13} /> : <FaLink size={13} />}
+          <button type="button" onClick={copy} className={BUTTON} aria-label="Copier le lien">
+            {copied ? <FaCheck size={13} aria-hidden="true" /> : <FaLink size={13} aria-hidden="true" />}
           </button>
         </div>
 
         {/* Région annoncée aux lecteurs d'écran : le changement d'icône seul
             ne dit rien à qui ne voit pas l'écran. */}
-        <span aria-live="polite" className="text-[11px] text-os-body">
+        <span aria-live="polite" className="text-xs font-medium text-os-body">
           {copied ? 'Lien copié' : ''}
         </span>
       </div>
 
       {/* Repli : le lien est affiché et sélectionnable d'un clic. */}
       {showFallback && (
-        <div className="mt-3">
+        <div className="mt-4 max-w-md">
           <label htmlFor="share-url" className="sr-only">
             Adresse de la note
           </label>
@@ -140,9 +142,9 @@ const ShareNote = ({ post }) => {
             readOnly
             value={url}
             onFocus={(event) => event.target.select()}
-            className="w-full px-3 py-2 text-xs text-os-body bg-os-surface border border-os-border rounded-lg select-all"
+            className="w-full rounded-lg border border-os-border bg-os-surface px-3 py-2.5 text-xs text-os-body select-all"
           />
-          <p className="mt-1.5 text-[11px] text-os-body">
+          <p className="mt-2 text-[12px] text-os-body">
             Sélectionnez puis copiez l&apos;adresse.
           </p>
         </div>

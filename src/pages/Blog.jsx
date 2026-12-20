@@ -15,31 +15,31 @@ import BlogList from '../components/blog/BlogList';
 
 const Blog = ({ posts }) => (
   <Layout activeSection="notes" notesHref="/blog">
-    <main id="main" className="flex-1 bg-os-bg text-os-text pt-20 overflow-x-hidden">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-10 lg:px-20 xl:px-24 py-16 sm:py-24">
-      {/* En-tête du blog */}
-      <div className="note-enter mb-16 sm:mb-20 lg:mb-24">
-        <span className="text-[9px] sm:text-[10px] tracking-[0.3em] uppercase text-os-body font-medium font-display block mb-6">
-          Notes de veille
-        </span>
-        <h1 className="text-4xl sm:text-5xl lg:text-7xl font-display font-bold tracking-[-0.03em] leading-[1.02] mb-8">
-          Notes.
-        </h1>
-        <p className="text-os-reading text-base sm:text-lg lg:text-xl max-w-[60ch] leading-[1.75]">
-          Ce que je vois dans mon métier : l&apos;automatisation IA, le
-          développement web, et les constats tirés de projets réels.
-          Une note à la fois, quand le sujet mérite d&apos;être écrit.
-        </p>
-      </div>
+    <main
+      id="main"
+      tabIndex={-1}
+      className="flex-1 overflow-x-hidden bg-os-bg pt-20 text-os-text focus:outline-none"
+    >
+      <div className="site-container pb-20 pt-10 sm:pb-28 sm:pt-14 lg:pb-32 lg:pt-16">
+        {/* En-tête du blog */}
+        <header className="note-enter mb-10 sm:mb-14">
+          <p className="eyebrow mb-5 block text-os-body">Notes de veille</p>
+          <h1 className="section-title">Notes.</h1>
+          <p className="mt-6 max-w-[56ch] text-base leading-[1.75] text-os-reading sm:text-lg">
+            Ce que je vois dans mon métier : l&apos;automatisation IA, le
+            développement web, et les constats tirés de projets réels.
+            Une note à la fois, quand le sujet mérite d&apos;être écrit.
+          </p>
+        </header>
 
-      {/* Liste des notes */}
-      {posts.length === 0 ? (
-        <p className="text-os-reading text-base leading-[1.75]">
-          Aucune note pour l&apos;instant. Les premières arrivent bientôt.
-        </p>
-      ) : (
-        <BlogList posts={posts} />
-      )}
+        {/* Liste des notes */}
+        {posts.length === 0 ? (
+          <p className="text-base leading-[1.75] text-os-reading">
+            Aucune note pour l&apos;instant. Les premières arrivent bientôt.
+          </p>
+        ) : (
+          <BlogList posts={posts} />
+        )}
       </div>
     </main>
   </Layout>

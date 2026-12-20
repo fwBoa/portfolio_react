@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* Même largeur et mêmes marges pour toutes les sections du site : les
+     titres, listes et pieds de page s'alignent sur une seule colonne. */
+  .site-container {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .section-pad {
+    @apply py-20 sm:py-28 lg:py-32;
+  }
+
+  .section-title {
+    @apply font-display font-bold leading-[0.9] tracking-[-0.055em];
+    /* Plafonné à 6rem : « Compétences. » tient dans sa colonne à côté du
+       chapeau sans jamais le chevaucher sur grand écran, et à 2.2rem minimum
+       il reste dans les 280 px utiles d'un écran de 320 px. */
+    font-size: clamp(2.2rem, 9.5vw, 6rem);
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.16em];
+  }
+
+  .section-head {
+    @apply mb-10 grid gap-5 lg:mb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,40ch)] lg:items-end lg:gap-10;
+  }
+
+  .portfolio-action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-os-border px-4 py-2 text-sm font-medium text-os-reading transition-[color,background-color,border-color] duration-200 hover:border-os-text hover:bg-os-surface hover:text-os-text;
+  }
+
+  .portfolio-action:active {
+    transform: scale(0.98);
+  }
+
+  .portfolio-action-primary {
+    @apply border-os-text bg-os-text text-white hover:border-os-reading hover:bg-os-reading hover:text-white;
+  }
+}
+
 /* Polices auto-hébergées : supprime la feuille Google Fonts bloquante et la
    requête tierce. Les noms de fichiers sont versionnés pour un cache long. */
 @font-face {

@@ -2,12 +2,9 @@ import { FaArrowRight } from 'react-icons/fa';
 import { themeLabels } from '../../lib/themes';
 
 /**
- * Liste du blog : une frise chronologique, du plus récent au plus ancien.
- *
- * Le vocabulaire est volontairement universel — « note », date, thème,
- * temps de lecture — pour que recruteurs, clients et proches lisent sans
- * décoder. Ce qui restait de l'idée Git est la ligne verticale, qui est
- * un motif de journal plutôt qu'un graphique de dépôt.
+ * Liste du blog : mêmes lignes que la section Notes de l'accueil — date à
+ * gauche, titre et résumé au centre, flèche à droite — pour que la liste
+ * complète se lise comme la continuation de l'accueil, sans frise décorative.
  *
  * L'entrée en cascade est faite en CSS (`.note-enter`, global.css) plutôt
  * qu'avec Framer Motion. La raison n'est pas esthétique : Framer écrit
@@ -26,66 +23,65 @@ const fmtDate = (value) =>
 
 const BlogList = ({ posts }) => {
   return (
-    <ol className="relative">
-      {/* La frise traverse chaque entrée. Elle part du premier point et
-          s'étire jusqu'au dernier, plutôt que d'être un trait décoratif
-          de haut en bas de la page. */}
-      <span
-        aria-hidden="true"
-        className="absolute left-[7px] top-3 bottom-3 w-px bg-os-border sm:left-[9px]"
-      />
+    <ol className="border-t border-os-border">
       {posts.map((post, index) => (
         <li
           key={post.slug}
-          className="note-enter relative pl-8 sm:pl-12 pb-12 last:pb-0"
+          className="note-enter border-b border-os-border"
           // Le décalage est calculé depuis la position : l'entrée en cascade
           // est ainsi portée par la donnée, pas par un ordre déclaré à la main.
           style={{ animationDelay: `${0.06 * index + 0.05}s` }}
         >
-          {/* Point de la frise */}
-          <span
-            aria-hidden="true"
-            className="absolute left-[3px] sm:left-[5px] top-[7px] w-[9px] h-[9px] rounded-full border-2 border-os-text bg-os-bg"
-          />
-
-          <a href={`/blog/${post.slug}`} className="group block">
+          <a
+            href={`/blog/${post.slug}`}
+            className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-7 sm:grid-cols-[140px_minmax(0,1fr)_24px] sm:items-baseline sm:gap-6 sm:py-8"
+          >
             {/* Métadonnées de la note */}
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+            <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1 sm:flex-col sm:items-start sm:gap-1.5">
               <time
                 dateTime={new Date(post.published_at).toISOString()}
-                className="text-[11px] uppercase tracking-[0.15em] text-os-body font-medium"
+                className="eyebrow text-os-body"
               >
                 {fmtDate(post.published_at)}
               </time>
               {post.theme_slugs?.length > 0 && (
-                <span className="text-[11px] uppercase tracking-[0.15em] text-os-body font-medium">
+                <span className="eyebrow text-os-body">
                   {themeLabels(post.theme_slugs).join(' · ')}
                 </span>
               )}
               {post.reading_minutes && (
-                <span className="text-[11px] text-os-body ml-auto">
+                <span className="text-[12px] text-os-body">
                   {post.reading_minutes} min
                 </span>
               )}
             </div>
 
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold tracking-tight leading-[1.15] text-os-text group-hover:text-os-body transition-colors duration-300 mb-2">
-              {post.title}
-            </h2>
+            <div className="min-w-0">
+              <h2 className="font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-bold leading-[1.12] tracking-[-0.03em] text-os-text transition-colors duration-200 group-hover:text-os-body">
+                {post.title}
+              </h2>
 
-            {post.summary && (
-              <p className="text-os-reading text-sm sm:text-base leading-[1.75] max-w-[62ch] mb-3">
-                {post.summary}
-              </p>
-            )}
+              {post.summary && (
+                <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.7] text-os-body">
+                  {post.summary}
+                </p>
+              )}
 
-            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] font-medium text-os-body group-hover:text-os-text transition-colors duration-300">
-              Lire la note
-              <FaArrowRight
-                size={10}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
+              <span className="mt-4 inline-flex items-center gap-2 text-[12px] font-medium text-os-text">
+                Lire la note
+                <FaArrowRight
+                  size={10}
+                  className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </span>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="text-lg text-os-text motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
+            >
+              ↗
             </span>
           </a>
         </li>
