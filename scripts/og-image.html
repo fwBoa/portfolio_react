@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  Source de public/og-image.png, l'image affichée quand on partage le site.
+
+  Format 1200 × 630, celui que déclare index.html. Elle reprend le pied de page :
+  le nom en Syne, le personnage derrière le bord teal. Le nom et le métier sont
+  seuls, pour rester lisibles en vignette dans un fil.
+
+  À régénérer à la main, depuis la racine du dépôt, avec Chrome :
+
+    chrome --headless --hide-scrollbars --allow-file-access-from-files \
+      --window-size=1200,630 --screenshot=public/og-image.png \
+      "file://$PWD/scripts/og-image.html"
+
+  Les réseaux gardent l'image en mémoire par adresse : après un changement,
+  augmenter `?v=` dans index.html.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Image de partage</title>
+    <style>
+      @font-face {
+        font-family: Syne;
+        font-weight: 500 700;
+        src: url(../public/fonts/syne-latin-v24.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 400 500;
+        src: url(../public/fonts/inter-latin-v20.woff2) format('woff2');
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #2d6b6b; }
+      h1 { position: absolute; top: 122px; left: 68px; font: 700 124px/1 Syne; letter-spacing: -0.045em; }
+      .window { position: absolute; right: 0; bottom: 150px; width: 400px; height: 452px; overflow: hidden; }
+      img { display: block; width: 400px; }
+      p { position: absolute; inset: 480px 0 0; padding-left: 74px; background: #2d6b6b; color: #fff; font: 500 40px/150px Inter; letter-spacing: -0.02em; }
+    </style>
+  </head>
+  <body>
+    <h1>Jean-David<br />Zamblezie</h1>
+    <div class="window"><img src="../src/assets/Img/avatarportfoliobackgroundremove.png" alt="" /></div>
+    <p>Développeur web et automatisation IA</p>
+  </body>
+</html>
