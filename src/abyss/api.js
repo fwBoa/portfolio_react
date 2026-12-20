@@ -90,3 +90,37 @@ export const deletePost = (id) =>
 /** Publie un article et déclenche la reconstruction du site. */
 export const publishPost = (id) =>
   request(`/api/posts/publish?id=${encodeURIComponent(id)}`, { method: 'POST' });
+
+/** Tous les projets, brouillons compris. */
+export const listProjects = () => request('/api/projects');
+
+/** Un projet, texte long inclus. */
+export const getProject = (id) => request(`/api/projects?id=${id}`);
+
+/** Crée un projet (sans `id`) ou met à jour les champs fournis. */
+export const saveProject = (id, values) =>
+  request(id ? `/api/projects?id=${id}` : '/api/projects', {
+    method: id ? 'PATCH' : 'POST',
+    body: JSON.stringify(values),
+  });
+
+/** Enregistre l'ordre du classeur. */
+export const orderProjects = (order) =>
+  request('/api/projects', { method: 'PUT', body: JSON.stringify({ order }) });
+
+/** Supprime un brouillon. */
+export const deleteProject = (id) => request(`/api/projects?id=${id}`, { method: 'DELETE' });
+
+/** CV enregistré : nom, taille et date, ou null si le site garde celui du dépôt. */
+export const getCv = () => request('/api/cv');
+
+/** Remplace le CV (`data` : PDF en base64). */
+export const saveCv = (name, data) =>
+  request('/api/cv', { method: 'PUT', body: JSON.stringify({ name, data }) });
+
+/** Reconstruit le site avec tout ce qui est enregistré. */
+export const publishSite = () => request('/api/publish', { method: 'POST' });
+
+/** Adresse de l'image d'un projet. Elle change avec l'image. */
+export const projectImageUrl = ({ id, image_hash: hash }) =>
+  hash ? `/api/projects/image?id=${id}&v=${hash.slice(0, 10)}` : null;

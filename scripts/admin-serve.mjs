@@ -37,6 +37,10 @@ const ROUTES = {
   '/api/auth/session': '../api/auth/session.js',
   '/api/posts': '../api/posts/index.js',
   '/api/posts/publish': '../api/posts/publish.js',
+  '/api/projects': '../api/projects/index.js',
+  '/api/projects/image': '../api/projects/image.js',
+  '/api/cv': '../api/cv.js',
+  '/api/publish': '../api/publish.js',
 };
 
 const TYPES = {
