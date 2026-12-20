@@ -15,7 +15,7 @@ export default defineConfig([
     files: [
       'scripts/**/*.mjs',
       'api/**/*.js',
-      'src/lib/db.js', 'src/lib/posts.js',
+      'src/lib/db.js', 'src/lib/files.js', 'src/lib/posts.js', 'src/lib/projects.js',
       'src/entry-server.jsx',
     ],
     languageOptions: {

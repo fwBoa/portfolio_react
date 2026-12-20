@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { covers, modelUrl } from './media';
+import modelUrl from '../../assets/projets/classeur.glb?url'; // meuble modélisé dans Blender
 
 /** Fiche demandée par l'adresse : /projets#lys ouvre directement Lys. */
 const indexFromHash = (items) =>
@@ -68,7 +68,6 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
         canvas: canvasRef.current,
         stage,
         projects: items,
-        covers,
         modelUrl,
         signal: abort.signal,
         onHover: setHovered,

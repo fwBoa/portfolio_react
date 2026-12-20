@@ -41,7 +41,9 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  */
 import { listPublished, getPublishedBySlug, getNeighbours } from '../src/lib/posts.js';
 import { themeLabels } from '../src/lib/themes.js';
-import { projects } from '../src/data/projects.js';
+import { listOnSite } from '../src/lib/projects.js';
+import { hashOf, readSiteFile } from '../src/lib/files.js';
+import { HOME_COUNT } from '../src/lib/project-format.js';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -141,10 +143,14 @@ const describeError = (error, depth = 0) => {
 
 const resolveRoutes = async () => {
   try {
-    const posts = await listPublished();
+    const [posts, projects, cv] = await Promise.all([
+      listPublished(),
+      listOnSite(),
+      readSiteFile('cv'),
+    ]);
     const routes = ['/', '/projets', '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
-    log(`${posts.length} article(s) publié(s) lu(s) depuis la base.`);
-    return { routes, posts };
+    log(`${posts.length} article(s) et ${projects.length} projet(s) lus depuis la base.`);
+    return { routes, posts, projects, cv };
   } catch (error) {
     const reason = describeError(error);
 
@@ -159,7 +165,7 @@ const resolveRoutes = async () => {
     }
 
     log(`base injoignable (${reason}) — pré-rendu du portfolio et de la liste du blog.`);
-    return { routes: ['/', '/projets', '/blog'], posts: [] };
+    return { routes: ['/', '/projets', '/blog'], posts: [], projects: [], cv: null };
   }
 };
 
@@ -324,16 +330,19 @@ const isoDate = (value) => {
 /** Section d'un article : ses thèmes, en libellés lisibles. */
 const sectionFor = (post) => themeLabels(post.theme_slugs).join(', ') || undefined;
 
-const PROJECTS_DESCRIPTION =
-  `Les projets de Jean-David Zamblezie : ${projects.map((project) => project.name).join(', ')}. Web 3D, applications et outils IA.`;
+/** Les noms changent avec le classeur : la description les suit. */
+const describeProjects = (cards) =>
+  cards.length > 0
+    ? `Les projets de ${siteName} : ${cards.map((card) => card.name).join(', ')}. Web 3D, applications et outils IA.`
+    : `Les projets de ${siteName} : web 3D, applications et outils IA.`;
 
-const metaFor = (route, postByRoute) => {
+const metaFor = (route, postByRoute, cards) => {
   if (route === '/projets') {
     return {
       title: `Projets web 3D, applications et IA — ${siteName}`,
-      description: PROJECTS_DESCRIPTION,
+      description: describeProjects(cards),
       canonical: `${SITE_URL}/projets`,
-      ogImage: `${SITE_URL}/og-projets.jpg?v=2`,
+      ogImage: `${SITE_URL}/og-projets.jpg?v=3`,
       ogImageAlt: `Le classeur des projets de ${siteName}, tiroir ouvert`,
     };
   }
@@ -394,7 +403,7 @@ const fileFor = (route) =>
  * page le contient déjà, et le répéter doublerait le poids de chaque fichier
  * pour un bénéfice nul.
  */
-const jsonLdFor = (route, postByRoute, posts) => {
+const jsonLdFor = (route, postByRoute, posts, cards) => {
   if (route === '/projets') {
     return {
       '@context': 'https://schema.org',
@@ -402,21 +411,22 @@ const jsonLdFor = (route, postByRoute, posts) => {
       '@id': `${SITE_URL}/projets#page`,
       url: `${SITE_URL}/projets`,
       name: `Projets — ${siteName}`,
-      description: PROJECTS_DESCRIPTION,
+      description: describeProjects(cards),
       inLanguage: 'fr-FR',
       author: { '@id': `${SITE_URL}/#person` },
       mainEntity: {
         '@type': 'ItemList',
-        numberOfItems: projects.length,
-        itemListElement: projects.map((project, index) => ({
+        numberOfItems: cards.length,
+        itemListElement: cards.map((project, index) => ({
           '@type': 'ListItem',
           position: index + 1,
           item: {
             '@type': 'CreativeWork',
             name: project.name,
-            description: `${project.line} ${project.what}`,
+            description: [project.line, project.what].filter(Boolean).join(' '),
             url: project.url ?? project.code,
-            keywords: project.tools.join(', '),
+            image: `${SITE_URL}${project.image.src}`,
+            keywords: project.tools.join(', ') || undefined,
             creator: { '@id': `${SITE_URL}/#person` },
           },
         })),
@@ -482,20 +492,24 @@ const jsonLdFor = (route, postByRoute, posts) => {
  * dans public/ ignorerait tout article publié.
  *
  * `lastmod` n'est écrit que si la date est connue : celle de la note, et celle
- * de la dernière note pour la liste. La date du build changerait à chaque
+ * du dernier changement pour les deux listes. La date du build changerait à chaque
  * publication sans que la page ait bougé, et un moteur finit par ignorer un
  * `lastmod` qui se trompe.
  */
-const writeSitemap = (routes, postByRoute) => {
+const writeSitemap = (routes, postByRoute, projects) => {
   const updatedAt = (post) => isoDate(post.updated_at || post.published_at) ?? '';
   const latest = [...postByRoute.values()].map(updatedAt).sort().at(-1);
+  const knownDates = {
+    '/blog': latest,
+    '/projets': projects.map((project) => isoDate(project.updatedAt)).sort().at(-1),
+  };
 
   const entries = routes.map((route) => {
     const isPost = route.startsWith('/blog/');
     const post = isPost ? postByRoute.get(route.slice('/blog/'.length)) : null;
 
     const priority = route === '/' ? '1.0' : isPost ? '0.7' : '0.8';
-    const lastmod = post ? updatedAt(post) : route === '/blog' ? latest : null;
+    const lastmod = post ? updatedAt(post) : knownDates[route];
 
     return [
       '  <url>',
@@ -523,7 +537,8 @@ try {
     throw new Error('dist/index.html introuvable — lancez `vite build` avant.');
   }
 
-  const { routes, posts } = await resolveRoutes();
+  const { routes, posts, projects, cv } = await resolveRoutes();
+  const cards = projects.map((project) => project.card);
 
   // Données de chaque article, lues une fois : le contenu HTML (markdown
   // assaini au build, jamais dans le navigateur) et les voisins pour la
@@ -551,7 +566,8 @@ try {
     // L'accueil n'affiche que les trois dernières notes ; la page /blog garde
     // la liste complète. On évite ainsi d'embarquer l'archive dans le HTML de
     // la page d'accueil.
-    if (route === '/') return { posts: posts.slice(0, 3) };
+    if (route === '/') return { posts: posts.slice(0, 3), projects: cards.slice(0, HOME_COUNT) };
+    if (route === '/projets') return { projects: cards };
     if (route === '/blog') return { posts };
     if (route.startsWith('/blog/')) {
       const stored = postByRoute.get(route.slice('/blog/'.length));
@@ -597,7 +613,7 @@ try {
     const data = dataFor(route);
     const appHtml = render(route, data);
 
-    const meta = metaFor(route, postByRoute);
+    const meta = metaFor(route, postByRoute, cards);
 
     // Les données de la page sont sérialisées dans le document. Le JSON est
     // échappé pour qu'une séquence `</script>` dans un article ne puisse pas
@@ -608,7 +624,7 @@ try {
       : '';
 
     // Données structurées : même échappement que ci-dessus, même raison.
-    const jsonLd = jsonLdFor(route, postByRoute, posts);
+    const jsonLd = jsonLdFor(route, postByRoute, posts, cards);
     const jsonLdScript = jsonLd
       ? `\n    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
       : '';
@@ -628,7 +644,24 @@ try {
     writeFileSync(file, html, 'utf8');
   }
 
-  writeSitemap(routes, postByRoute);
+  mkdirSync(join(distDir, 'projets', 'img'), { recursive: true });
+  for (const { file, data } of projects) writeFileSync(join(distDir, file), data);
+
+  // Vite a copié le CV du dépôt (public/cv.pdf) : celui de la base le remplace.
+  const cvFile = join(distDir, 'cv.pdf');
+  if (cv) writeFileSync(cvFile, cv);
+
+  // Ce que montre cette version du site. L'administration le compare à la base
+  // pour savoir ce qui est vraiment en ligne.
+  writeFileSync(
+    join(distDir, 'etat.json'),
+    JSON.stringify({
+      projects: projects.map(({ card, rev }) => ({ slug: card.id, rev })),
+      cv: hashOf(readFileSync(cvFile)),
+    })
+  );
+
+  writeSitemap(routes, postByRoute, projects);
 
   log(`${routes.length} page(s) pré-rendue(s), ${Math.round(total / 1024)} Ko de contenu au total.`);
   rmSync(ssrDir, { recursive: true, force: true });

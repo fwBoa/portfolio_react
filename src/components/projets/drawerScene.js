@@ -60,7 +60,6 @@ export async function createDrawer({
   canvas,
   stage,
   projects,
-  covers,
   modelUrl,
   measure,
   signal,
@@ -153,7 +152,7 @@ export async function createDrawer({
   try {
     const [gltf, ...loaded] = await Promise.all([
       new GLTFLoader().loadAsync(modelUrl),
-      ...projects.map((project) => loadImage(covers[project.id].src)),
+      ...projects.map((project) => loadImage(project.image.src)),
       ...['800 40px Archivo', '700 40px Archivo'].map((font) =>
         document.fonts.load(font),
       ),
@@ -208,7 +207,6 @@ export async function createDrawer({
     const art = paintCard({
       project,
       image: images[index],
-      cover: covers[project.id],
       index,
       count,
       width: artWidth,

@@ -42,10 +42,10 @@ const App = ({ ssrPath, data = null }) => (
     <Router ssrPath={ssrPath}>
       <Switch>
         <Route path="/">
-          <Home posts={data?.posts ?? []} />
+          <Home posts={data?.posts} projects={data?.projects} />
         </Route>
         <Route path="/projets">
-          <Projets />
+          <Projets projects={data?.projects} />
         </Route>
         <Route path="/blog">
           <Blog posts={data?.posts ?? []} />

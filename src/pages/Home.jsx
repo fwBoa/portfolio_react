@@ -8,12 +8,12 @@ import useScrollSpy from '../hooks/useScrollSpy';
  */
 const SECTION_IDS = ['about', 'skills', 'projets', 'notes', 'contact'];
 
-const Home = ({ posts = [] }) => {
+const Home = ({ posts = [], projects = [] }) => {
   const activeSection = useScrollSpy(SECTION_IDS);
 
   return (
-    <Layout activeSection={activeSection} projectsHref="/#projets">
-      <Face posts={posts} />
+    <Layout activeSection={activeSection} projectsHref={projects.length > 0 ? '/#projets' : '/projets'}>
+      <Face posts={posts} projects={projects} />
     </Layout>
   );
 };

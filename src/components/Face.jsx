@@ -30,7 +30,7 @@ const AnimatedLetters = ({ text, className = '', delayOffset = 0 }) => (
   </span>
 );
 
-const Face = ({ posts = [] }) => {
+const Face = ({ posts = [], projects = [] }) => {
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const rawAvatarY = useTransform(scrollY, [0, 800], [0, -50]);
@@ -143,7 +143,7 @@ const Face = ({ posts = [] }) => {
       <SkillsSection />
 
       {/* ===== PROJETS ===== */}
-      <ProjectsSection />
+      {projects.length > 0 && <ProjectsSection projects={projects} />}
 
       {/* ===== NOTES ===== */}
       <NotesSection posts={posts} />
