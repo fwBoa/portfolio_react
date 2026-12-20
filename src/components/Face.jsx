@@ -72,9 +72,12 @@ const Face = ({ posts = [] }) => {
       >
         <div className="site-container relative pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16">
 
-          {/* Name + Avatar — un seul h1, ses deux lignes sont des spans */}
-          <div className="relative">
-            <h1 className="text-center font-display text-[clamp(2.75rem,12vw,11.5rem)] font-bold leading-[0.82] tracking-[-0.04em]">
+          {/* Name + Avatar — un seul h1, ses deux lignes sont des spans.
+              Sur ordinateur, le personnage a sa colonne à gauche du nom : il ne
+              couvre aucune lettre. Tout est en `cqw`, donc l'ensemble remplit
+              la grille et garde ses proportions à toutes les largeurs. */}
+          <div className="relative lg:[container-type:inline-size]">
+            <h1 className="text-center font-display text-[clamp(2.75rem,12vw,11.5rem)] font-bold leading-[0.82] tracking-[-0.04em] lg:pl-[15.1cqw] lg:text-[13.8cqw]">
               {/* Les lettres visuelles sont décoratives : le nom complet est
                   fourni ici, en un seul bloc, pour les lecteurs d'écran. */}
               <span className="sr-only">Jean-David Zamblezie</span>
@@ -82,14 +85,14 @@ const Face = ({ posts = [] }) => {
                 <AnimatedLetters text="Jean-David" />
               </span>
 
-              <span className="flex flex-col lg:flex-row lg:items-end lg:justify-center gap-6 lg:gap-0 mt-2 sm:mt-3 lg:mt-0 relative">
+              <span className="flex flex-col lg:flex-row lg:items-end lg:justify-center gap-6 lg:gap-0 mt-2 sm:mt-3 lg:mt-0">
                 <span className="block">
                   <AnimatedLetters text="Zamblezie" delayOffset={12} />
                 </span>
 
                 <motion.span
                   style={{ y: reduceMotion ? 0 : avatarY }}
-                  className="lg:absolute lg:bottom-[-1rem] lg:left-[-2%] xl:left-[0%] flex-shrink-0 self-center lg:self-auto mt-6 lg:mt-0 block"
+                  className="lg:absolute lg:bottom-[-1rem] lg:left-[-1.85cqw] flex-shrink-0 self-center lg:self-auto mt-6 lg:mt-0 block"
                 >
                   {/* Image décorative : le nom est déjà porté par le h1.
                       Elle reste visible dès le premier rendu (LCP), puis un
@@ -103,7 +106,7 @@ const Face = ({ posts = [] }) => {
                         aria-hidden="true"
                         width="480"
                         height="720"
-                        className="w-36 sm:w-44 md:w-52 lg:w-60 h-auto object-contain max-w-full"
+                        className="w-36 sm:w-44 md:w-52 lg:w-[21cqw] h-auto object-contain max-w-full"
                         loading="eager"
                         fetchPriority="high"
                       />
