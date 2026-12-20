@@ -179,6 +179,10 @@ const applyMeta = (html, meta) => {
       /<meta property="og:description" content="[^"]*"/,
       `<meta property="og:description" content="${escapeAttr(meta.description)}"`
     );
+    out = out.replace(
+      /<meta name="twitter:description" content="[^"]*"/,
+      `<meta name="twitter:description" content="${escapeAttr(meta.description)}"`
+    );
   }
   if (meta.canonical) {
     out = out.replace(
@@ -251,6 +255,21 @@ const applyMeta = (html, meta) => {
 };
 
 /**
+ * Le gabarit décrit le site, l'auteur et la page d'accueil. Les autres pages
+ * gardent les deux premiers, auxquels leurs propres données renvoient, mais pas
+ * la fiche de l'accueil : chaque page annoncerait sinon être aussi la racine.
+ */
+const withoutHomePage = (html) =>
+  html.replace(
+    /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
+    (_, open, json, close) => {
+      const data = JSON.parse(json);
+      data['@graph'] = data['@graph'].filter((node) => node['@type'] !== 'WebPage');
+      return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
+    }
+  );
+
+/**
  * Métadonnées par route. L'accueil garde celles du template ; les pages du
  * blog les surchargent. Les articles utilisent leurs métadonnées d'auteur,
  * avec le titre de l'article en repli.
@@ -294,7 +313,7 @@ const metaFor = (route, postByRoute) => {
   }
   if (route === '/blog') {
     return {
-      title: 'Notes — Jean-David Zamblezie',
+      title: `Notes sur l'IA et le développement web — ${siteName}`,
       description:
         "Notes de veille sur l'automatisation IA, le développement web et les constats tirés de projets réels.",
       canonical: 'https://zamblezie.fr/blog',
@@ -435,25 +454,26 @@ const jsonLdFor = (route, postByRoute, posts) => {
  * qu'au moment du build : elles viennent de la base. Un sitemap statique
  * dans public/ ignorerait tout article publié.
  *
- * `lastmod` porte la date de dernière modification réelle quand elle est
- * connue — c'est ce qui aide un moteur à savoir quoi recrawler.
+ * `lastmod` n'est écrit que si la date est connue : celle de la note, et celle
+ * de la dernière note pour la liste. La date du build changerait à chaque
+ * publication sans que la page ait bougé, et un moteur finit par ignorer un
+ * `lastmod` qui se trompe.
  */
 const writeSitemap = (routes, postByRoute) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const updatedAt = (post) => isoDate(post.updated_at || post.published_at) ?? '';
+  const latest = [...postByRoute.values()].map(updatedAt).sort().at(-1);
 
   const entries = routes.map((route) => {
     const isPost = route.startsWith('/blog/');
     const post = isPost ? postByRoute.get(route.slice('/blog/'.length)) : null;
 
     const priority = route === '/' ? '1.0' : isPost ? '0.7' : '0.8';
-    const lastmod = post?.updated_at
-      ? new Date(post.updated_at).toISOString().slice(0, 10)
-      : today;
+    const lastmod = post ? updatedAt(post) : route === '/blog' ? latest : null;
 
     return [
       '  <url>',
       `    <loc>${SITE_URL}${route === '/' ? '/' : route}</loc>`,
-      `    <lastmod>${lastmod}</lastmod>`,
+      ...(lastmod ? [`    <lastmod>${lastmod.slice(0, 10)}</lastmod>`] : []),
       `    <priority>${priority}</priority>`,
       '  </url>',
     ].join('\n');
@@ -566,7 +586,8 @@ try {
       ? `\n    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
       : '';
 
-    const html = applyMeta(template, meta)
+    const base = route === '/' ? template : withoutHomePage(template);
+    const html = applyMeta(base, meta)
       .replace(marker, `<div id="root">${appHtml}</div>`)
       .replace('</head>', `${dataScript}${jsonLdScript}</head>`);
 
