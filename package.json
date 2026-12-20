@@ -14,7 +14,7 @@
     "admin:password": "node scripts/admin-password.mjs",
     "admin:serve": "node --env-file-if-exists=.env.local scripts/admin-serve.mjs",
     "admin:test": "node scripts/admin-test.mjs",
-    "admin:test:db": "node --env-file-if-exists=.env.local scripts/admin-db-test.mjs"
+    "admin:test:db": "node --env-file-if-exists=.env.local scripts/admin-db-test.mjs && node --env-file-if-exists=.env.local scripts/projects-db-test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

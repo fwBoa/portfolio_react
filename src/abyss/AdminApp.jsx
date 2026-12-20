@@ -1,14 +1,23 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Login from './Login';
 import Shell from './Shell';
 import NoteList from './notes/NoteList';
 import NoteEditor from './notes/NoteEditor';
+import ProjectList from './projets/ProjectList';
+import ProjectEditor from './projets/ProjectEditor';
+import CvPage from './cv/CvPage';
+import { useSite } from './useSite';
 import { getSession, listPosts, getPost, logout } from './api';
+
+/** Rubriques, dans l'ordre du menu. */
+const SECTIONS = ['projets', 'notes', 'cv'];
 
 /**
  * Application d'administration.
  *
- * Les rubriques partagent un même cadre (`Shell`). Pour l'instant : les notes.
+ * Trois rubriques : Projets et Notes, une liste et un éditeur chacune, et le CV.
+ * Pas de routeur : seule la rubrique ouverte est retenue dans l'adresse
+ * (/abyss#notes), pour la retrouver après un rechargement.
  *
  * La session est vérifiée au montage. C'est un confort, pas une protection :
  * chaque appel d'API revérifie la session côté serveur pour son propre compte.
@@ -22,7 +31,17 @@ const AdminApp = () => {
   const [posts, setPosts] = useState([]);
   const [loadingList, setLoadingList] = useState(false);
 
+  const [section, setSection] = useState(() =>
+    SECTIONS.includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'projets'
+  );
   const [editing, setEditing] = useState(null); // note ouverte
+  const [project, setProject] = useState(null); // projet ouvert ({} : nouveau)
+  const unsaved = useRef(false); // une saisie de projet serait perdue
+  const site = useSite(authenticated);
+
+  const canLeave = () =>
+    !unsaved.current || window.confirm('Quitter sans enregistrer les changements ?');
+
   /** Charge la liste complète depuis le serveur. */
   const refreshList = useCallback(async () => {
     setLoadingList(true);
@@ -64,6 +83,7 @@ const AdminApp = () => {
     const onUnauthorized = () => {
       setAuthenticated(false);
       setEditing(null);
+      setProject(null);
     };
     window.addEventListener('admin:unauthorized', onUnauthorized);
     return () => window.removeEventListener('admin:unauthorized', onUnauthorized);
@@ -97,11 +117,13 @@ const AdminApp = () => {
   };
 
   const handleLogout = async () => {
+    if (!canLeave()) return;
     try {
       await logout();
     } finally {
       setAuthenticated(false);
       setEditing(null);
+      setProject(null);
       setPosts([]);
     }
   };
@@ -138,14 +160,51 @@ const AdminApp = () => {
     );
   }
 
+  const openSection = (id) => {
+    if (!canLeave()) return;
+    window.history.replaceState(null, '', `#${id}`);
+    setSection(id);
+    setProject(null);
+    site.setNotice(null);
+  };
+
+  const closeProject = (notice) => {
+    if (!notice && !canLeave()) return;
+    setProject(null);
+    site.setNotice(notice);
+    if (notice) site.refresh();
+  };
+
+  const onSite = site.projects?.filter((item) => item.on_site) ?? [];
+  const place = onSite.findIndex((item) => item.id === project?.id);
+
   return (
     <Shell
-      sections={[{ id: 'notes', label: 'Notes', count: loadingList ? undefined : posts.length }]}
-      current="notes"
-      onSelect={() => {}}
+      sections={[
+        { id: 'projets', label: 'Projets', count: site.projects?.length },
+        { id: 'notes', label: 'Notes', count: loadingList ? undefined : posts.length },
+        { id: 'cv', label: 'CV' },
+      ]}
+      current={section}
+      onSelect={openSection}
       onLogout={handleLogout}
     >
-      <NoteList posts={posts} loading={loadingList} onOpen={openPost} onRefresh={refreshList} />
+      {section === 'notes' && (
+        <NoteList posts={posts} loading={loadingList} onOpen={openPost} onRefresh={refreshList} />
+      )}
+      {section === 'cv' && <CvPage site={site} />}
+      {section === 'projets' && !project && <ProjectList site={site} onOpen={setProject} />}
+      {section === 'projets' && project && (
+        <ProjectEditor
+          key={project.id ?? 'nouveau'}
+          project={project}
+          // Un projet qui n'est pas encore sur le site arrivera en tête.
+          index={Math.max(0, place)}
+          count={place < 0 ? onSite.length + 1 : onSite.length}
+          unsaved={unsaved}
+          onDone={closeProject}
+        />
+      )}
     </Shell>
   );
 };
