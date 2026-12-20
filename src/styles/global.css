@@ -537,11 +537,6 @@ body {
   outline-color: #ffffff;
 }
 
-/* Le bas du tiroir doit rester au-dessus de la barre d'accueil iOS. */
-#fusion-menu {
-  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-}
-
 @media (forced-colors: active) {
   .fusion-capsule {
     border-color: CanvasText;
@@ -755,25 +750,6 @@ body {
   .skill-card [data-logo-mark] {
     border: 1px solid CanvasText;
     box-shadow: none;
-  }
-}
-
-/* Numéro fantôme du tiroir mobile. Décoratif : masqué aux lecteurs d'écran
-   et retiré en contraste forcé. */
-.drawer-ghost {
-  font-family: 'Syne', system-ui, sans-serif;
-  font-size: clamp(8rem, 30vw, 11rem);
-  font-weight: 700;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
-  user-select: none;
-  pointer-events: none;
-}
-
-@media (forced-colors: active) {
-  .drawer-ghost {
-    display: none;
   }
 }
 
