@@ -5,9 +5,9 @@
  * Le contenu est dérivé de src/data/ pour rester synchronisé avec le site :
  * une modification des compétences ou des coordonnées se propage automatiquement.
  *
- * Les notes du blog sont lues depuis la base quand elle est joignable : une
- * note publiée doit être citable par un agent IA, pas seulement lisible dans
- * un navigateur. Si la base ne répond pas, le fichier est produit sans elles —
+ * Les notes et les projets sont lus depuis la base quand elle est joignable :
+ * une note publiée doit être citable par un agent IA, pas seulement lisible
+ * dans un navigateur. Si la base ne répond pas, le fichier est produit sans eux —
  * le build ne doit jamais échouer pour cette raison.
  *
  * Exécuté via `npm run build` (script prebuild).
@@ -18,7 +18,9 @@ import { dirname, join } from 'node:path';
 
 import { site } from '../src/data/site.js';
 import { skillGroups } from '../src/data/skills.js';
-import { projects } from '../src/data/projects.js';
+import { listPublished } from '../src/lib/posts.js';
+import { listOnSite } from '../src/lib/projects.js';
+import { closePool } from '../src/lib/db.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,35 +34,12 @@ ${group.desc}`
   )
   .join('\n\n');
 
-const projectEntries = projects
-  .map(
-    (project) => `### ${project.name} (${project.date})
-
-${project.line} ${project.what}
-
-- Construit avec : ${project.tools.join(', ')}${project.url ? `\n- Projet : ${project.url}` : ''}${
-      project.code ? `\n- Code : ${project.code}` : ''
-    }`
-  )
-  .join('\n\n');
-
 /**
  * Section « Notes » du fichier. Chaque note est présentée par ses métadonnées
  * et son résumé, avec un lien vers sa page : l'agent sait de quoi la note
  * parle sans avoir à charger la page entière.
  */
-const notesSection = async () => {
-  let posts = [];
-  try {
-    const { listPublished } = await import('../src/lib/posts.js');
-    const { closePool } = await import('../src/lib/db.js');
-    posts = await listPublished();
-    await closePool();
-  } catch (error) {
-    console.warn(`[llms] notes ignorées — ${error.message.split('\n')[0]}`);
-    return '';
-  }
-
+const notesSection = (posts) => {
   if (posts.length === 0) return '';
 
   // node-postgres renvoie les colonnes timestamptz en objets Date : on les
@@ -95,7 +74,49 @@ tirés de projets réels. ${posts.length} note${posts.length > 1 ? 's' : ''} pub
 ${entries}`;
 };
 
-const notes = await notesSection();
+/** Section « Projets » : ce que montre la page /projets, texte compris. */
+const projectsSection = (projects) => {
+  if (projects.length === 0) return '';
+
+  const entries = projects
+    .map(({ card }) => {
+      const facts = [
+        card.tools.length > 0 && `Construit avec : ${card.tools.join(', ')}`,
+        card.url && `Projet : ${card.url}`,
+        card.code && `Code : ${card.code}`,
+      ].filter(Boolean);
+      return `### ${card.name}${card.date ? ` (${card.date})` : ''}
+
+${[card.line, card.what].filter(Boolean).join(' ')}
+
+${facts.map((fact) => `- ${fact}`).join('\n')}`;
+    })
+    .join('\n\n');
+
+  return `## Projets
+
+Page : ${site.url}/projets
+
+${entries}`;
+};
+
+/**
+ * Lit une liste dans la base. En cas d'échec, sa section est omise : ce fichier
+ * ne doit jamais faire échouer le build (le pré-rendu s'en charge).
+ */
+const read = async (label, list) => {
+  try {
+    return await list();
+  } catch (error) {
+    console.warn(`[llms] ${label} ignorés — ${String(error.message).split('\n')[0]}`);
+    return [];
+  }
+};
+
+const [posts, onSite] = await Promise.all([read('notes', listPublished), read('projets', listOnSite)]);
+await closePool();
+const notes = notesSection(posts);
+const projects = projectsSection(onSite);
 
 const content = `# ${site.name} — ${site.jobTitle}
 
@@ -119,12 +140,7 @@ Source : ${site.url}/ — Contact : ${site.email}
 
 ${skills}
 
-## Projets
-
-Page : ${site.url}/projets
-
-${projectEntries}
-${notes ? `\n${notes}\n` : ''}
+${projects ? `\n${projects}\n` : ''}${notes ? `\n${notes}\n` : ''}
 ## Contact
 
 - Email : ${site.email}

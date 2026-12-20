@@ -166,3 +166,80 @@ drop trigger if exists posts_note_number on posts;
 create trigger posts_note_number
   before insert or update on posts
   for each row execute function assign_note_number();
+
+-- ============================================================================
+-- PROJETS
+-- ============================================================================
+--
+-- Les fiches du classeur. Comme les notes, elles sont lues au build et figées
+-- dans le HTML : le site public n'interroge jamais la base.
+--
+-- L'image vit dans la base et non dans un stockage à part : il y en a une
+-- dizaine, d'une centaine de Ko chacune. Le build les écrit en fichiers
+-- statiques.
+create table if not exists projects (
+  id            bigint generated always as identity primary key,
+
+  -- Identité. Le slug sert d'ancre (/projets#lys) : il suit le nom tant que le
+  -- projet est un brouillon, puis ne bouge plus.
+  slug          text        not null unique,
+  name          text        not null,
+  tint          text        not null default '#2d6b6b',
+
+  -- Textes. `line` et `what` servent aux moteurs, aux IA et aux lecteurs
+  -- d'écran ; `body` (markdown) est réservé à la future page du projet.
+  line          text,
+  what          text,
+  body          text,
+  tools         text[]      not null default '{}',
+  date_label    text,
+
+  url           text,
+  code_url      text,
+
+  image         bytea,
+  image_type    text,
+  image_hash    text,
+  image_top     real        not null default 0,  -- cadrage (0 : haut, 1 : bas)
+
+  position      integer     not null default 0,
+  on_site       boolean     not null default false,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+
+  constraint projects_couleur_valide check (tint ~ '^#[0-9a-f]{6}$'),
+  constraint projects_cadrage_valide check (image_top between 0 and 1),
+  constraint projects_image_coherente check (
+    (image is null) = (image_type is null) and (image is null) = (image_hash is null)
+  ),
+
+  -- Une fiche sans image ne peut pas être dessinée, et sans lien elle ne mène
+  -- nulle part : la base refuse de la mettre sur le site.
+  constraint projects_sur_le_site_complet check (
+    not on_site
+    or (image is not null and coalesce(line, '') <> '' and coalesce(url, code_url) is not null)
+  )
+);
+
+create index if not exists projects_sur_le_site_idx
+  on projects (position)
+  where on_site;
+
+drop trigger if exists projects_updated_at on projects;
+create trigger projects_updated_at
+  before update on projects
+  for each row execute function set_updated_at();
+
+-- ============================================================================
+-- FICHIERS DU SITE
+-- ============================================================================
+--
+-- Fichiers remplaçables depuis l'administration, un par clé. Aujourd'hui : le
+-- CV (`cv`). Sans ligne ici, le site garde le fichier du dépôt.
+create table if not exists site_files (
+  key         text        primary key,
+  name        text        not null,               -- nom d'origine, pour l'auteur
+  data        bytea       not null,
+  hash        text        not null,
+  updated_at  timestamptz not null default now()
+);

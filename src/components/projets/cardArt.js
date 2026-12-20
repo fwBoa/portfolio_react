@@ -44,7 +44,7 @@ export function outline(path, index, count) {
   return path;
 }
 
-export function paintCard({ project, image, cover, index, count, width }) {
+export function paintCard({ project, image, index, count, width }) {
   const k = REF / CARD.w;
   const height = Math.round((CARD.h + CARD.tab) * k);
   const top = Math.round(CARD.tab * k);
@@ -75,7 +75,7 @@ export function paintCard({ project, image, cover, index, count, width }) {
   g.beginPath();
   g.rect(0, top, REF, view);
   g.clip();
-  g.drawImage(image, (REF - w) / 2, top + (view - h) * (cover.top ?? 0), w, h);
+  g.drawImage(image, (REF - w) / 2, top + (view - h) * project.image.top, w, h);
   g.restore();
 
   const tabX = (tabLeft(index, count) + CARD.w / 2) * k;
