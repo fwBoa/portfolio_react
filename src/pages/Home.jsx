@@ -6,13 +6,13 @@ import useScrollSpy from '../hooks/useScrollSpy';
  * Sections de l'accueil, dans l'ordre où elles apparaissent.
  * Elles servent au repérage de la section active dans l'en-tête.
  */
-const SECTION_IDS = ['about', 'skills', 'notes', 'contact'];
+const SECTION_IDS = ['about', 'skills', 'projets', 'notes', 'contact'];
 
 const Home = ({ posts = [] }) => {
   const activeSection = useScrollSpy(SECTION_IDS);
 
   return (
-    <Layout activeSection={activeSection}>
+    <Layout activeSection={activeSection} projectsHref="/#projets">
       <Face posts={posts} />
     </Layout>
   );

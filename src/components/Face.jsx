@@ -7,6 +7,7 @@ import cv from '../assets/doc/cv_alternance_2026.pdf';
 import { site } from '../data/site';
 import SkillsSection from './SkillsSection';
 import NotesSection from './NotesSection';
+import ProjectsSection from './projets/ProjectsSection';
 
 /**
  * Chaque lettre est une balise distincte pour l'animation. Sans
@@ -138,6 +139,9 @@ const Face = ({ posts = [] }) => {
 
       {/* ===== SKILLS ===== */}
       <SkillsSection />
+
+      {/* ===== PROJETS ===== */}
+      <ProjectsSection />
 
       {/* ===== NOTES ===== */}
       <NotesSection posts={posts} />
