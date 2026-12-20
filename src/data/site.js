@@ -8,6 +8,9 @@ export const site = {
   location: 'Paris, France',
   email: 'jeandavidzamblezie@outlook.fr',
   url: 'https://zamblezie.fr',
+  /** Adresse fixe : le fichier change, pas le lien (cf. scripts/prerender.mjs). */
+  cv: '/cv.pdf',
+  cvFilename: 'cv_jeandavidzamblezie.pdf',
   github: 'https://github.com/fwboa',
   githubLabel: 'github.com/fwboa',
   linkedin: 'https://www.linkedin.com/in/jean-david-zamblezie-84410b258/',

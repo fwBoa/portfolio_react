@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site } from '../../data/site';
-import cv from '../../assets/doc/cv_alternance_2026.pdf';
 import logo from '../../assets/Img/logo.png';
 import logoWebp from '../../assets/Img/logo.webp';
 
@@ -290,8 +289,8 @@ const SiteHeaderFusion = ({
 
               <div className="mt-8 flex-none border-t border-white/15 pt-6 sm:mt-10">
                 <a
-                  href={cv}
-                  download="cv_jeandavidzamblezie.pdf"
+                  href={site.cv}
+                  download={site.cvFilename}
                   className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-white px-5 text-sm font-medium text-os-text transition-colors duration-200 hover:bg-os-surface sm:w-auto sm:min-w-[260px]"
                 >
                   Télécharger le CV
