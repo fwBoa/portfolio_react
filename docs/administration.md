@@ -1,12 +1,13 @@
 # Espace d'administration — `/abyss`
 
-Documentation de l'espace de rédaction des notes. Il vit sur `/abyss`, il est
-protégé par un mot de passe, et il n'est pas indexé.
+Documentation de l'espace où se gèrent les projets, les notes et le CV. Il vit
+sur `/abyss`, il est protégé par un mot de passe, et il n'est pas indexé.
 
 ## Ce que fait cet espace
 
-Il permet d'écrire, modifier et publier les notes du blog. Les articles sont
-stockés dans la base Neon (`posts`) mais **figés en HTML au moment du build** :
+Il permet d'ajouter, d'ordonner et de retirer les projets du classeur, et
+d'écrire, modifier et publier les notes du blog. Tout est stocké dans la base
+Neon (tables `projects`, `posts` et `site_files`) mais **figé en HTML au moment du build** :
 c'est ce qui les rend lisibles par les robots qui n'exécutent pas le JavaScript
 (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot).
 
@@ -17,6 +18,36 @@ Conséquence directe, et c'est le point à retenir :
 Le bouton « Publier » s'en charge : il écrit en base, puis appelle un *Deploy
 Hook* Vercel qui redéclenche la construction du site. Comptez une à deux
 minutes avant que la note apparaisse en ligne.
+
+## Les projets
+
+- **L'ordre fait tout** : les trois premiers projets sont aussi sur l'accueil.
+  Un projet ajouté arrive en tête. Le classeur en tient huit.
+- **Enregistrer ne change pas le site.** Le bouton « Mettre en ligne » le
+  reconstruit avec tout ce qui a été enregistré, en une seule fois.
+- **Ce qui est en ligne est su, pas supposé.** Le build écrit
+  `/etat.json` (l'ancre et l'empreinte de chaque projet affiché, celle du CV) et
+  l'administration le compare à la base. Elle voit donc aussi les changements
+  partis avec une note publiée ou un déploiement de code.
+- **L'image est dans la base** (`bytea`), réduite à 1 560 px et convertie en
+  WebP par le navigateur — en JPEG sous Safari. Le build l'écrit dans
+  `/projets/img/`, sous un nom qui change avec elle.
+- **L'ancre** (`/projets#lys`) suit le nom d'un brouillon, puis se fige dès que
+  le projet est sur le site.
+- **Le texte long** n'est affiché nulle part pour l'instant : il est réservé à la
+  future page de chaque projet. Aucun fichier public ne le contient.
+- **Un dépôt privé** est signalé à côté du lien du code, sans bloquer : GitHub
+  répond la même chose pour un dépôt privé et pour un dépôt inexistant.
+
+L'image de partage de `/projets` (`public/og-projets.jpg`) montre le classeur
+fermé, sans aucun projet : elle n'a pas à suivre son contenu.
+
+## Le CV
+
+Le site le sert toujours à la même adresse, `/cv.pdf`. Sans CV en base, c'est
+celui du dépôt (`public/cv.pdf`) ; un CV déposé dans l'administration le remplace
+à la mise en ligne suivante. 3 Mo au maximum : une fonction Vercel ne reçoit pas
+plus de 4,5 Mo, et l'envoi ajoute un tiers.
 
 ## Variables d'environnement
 
@@ -74,7 +105,7 @@ si la connexion restera impossible.
 ## Tests
 
 ```bash
-npm run admin:test         # mot de passe, sessions, slug, temps de lecture
+npm run admin:test         # mot de passe, sessions, règles des notes et des projets
 npm run admin:test:db      # CRUD contre la vraie base
 ```
 
@@ -85,8 +116,8 @@ fonction.
 
 `admin:test:db` vérifie les règles qui vivent **dans la base** et non dans le
 JavaScript : attribution du numéro de note à la publication, refus d'un état
-incohérent, mise à jour de `updated_at`. Il crée son propre article puis le
-supprime.
+incohérent, mise à jour de `updated_at`. Il crée son propre article et ses propres
+brouillons de projets, puis les supprime.
 
 > Les séquences PostgreSQL ne sont pas transactionnelles : un `ROLLBACK` ne
 > rend pas un numéro consommé. Le test relève donc la valeur avant et la
@@ -144,21 +175,37 @@ chemin visible dans les résultats. Seul `/api/` est écarté.
 ```
 abyss/index.html              page HTML de l'espace (noindex)
 src/abyss/main.jsx            point d'entrée, monté séparément du site public
-src/abyss/AdminApp.jsx        trois états : connexion, liste, éditeur
+src/abyss/AdminApp.jsx        session, rubriques, élément ouvert
+src/abyss/Shell.jsx           menu et cadre communs aux rubriques
 src/abyss/Login.jsx           écran de connexion
-src/abyss/PostList.jsx        liste brouillons + publiées
-src/abyss/Editor.jsx          éditeur markdown avec aperçu côte à côte
 src/abyss/api.js              appels à l'API, gestion de session expirée
+src/abyss/notes/              liste des notes, éditeur markdown et son aperçu
+src/abyss/projets/            liste ordonnée, éditeur, aperçu de la fiche
+src/abyss/cv/                 remplacement du CV
+src/abyss/useSite.js          projets, CV et mise en ligne
+src/abyss/live.js             comparaison entre la base et le site en ligne
+src/lib/project-format.js     limites et règles, communes au navigateur et à l'API
+src/lib/projects.js           lecture des projets au moment du build
+src/lib/files.js              lecture du CV au moment du build
 api/_lib/password.js          scrypt : hash et vérification
 api/_lib/session.js           JWT, cookie, contrôle d'accès
+api/_lib/db.js                connexion à la base
+api/_lib/deploy.js            Deploy Hook
 api/_lib/posts-admin.js       CRUD articles (brouillons compris)
+api/_lib/projects-admin.js    CRUD projets, ordre et image
+api/_lib/files-admin.js       fichiers remplaçables (CV)
 api/auth/{login,logout,session}.js
 api/posts/index.js            GET / POST / PATCH / DELETE
 api/posts/publish.js          publication + Deploy Hook
+api/projects/index.js         GET / POST / PATCH / PUT (ordre) / DELETE
+api/projects/image.js         image d'un projet, brouillon compris
+api/cv.js                     CV : informations, fichier, remplacement
+api/publish.js                met en ligne tout ce qui est enregistré
 scripts/admin-password.mjs    génère le hash du mot de passe
 scripts/admin-serve.mjs       serveur local pour tester l'admin
 scripts/admin-test.mjs        tests d'authentification
-scripts/admin-db-test.mjs     tests CRUD contre la base
+scripts/admin-db-test.mjs     tests des notes contre la base
+scripts/projects-db-test.mjs  tests des projets et des fichiers contre la base
 ```
 
 ## Pourquoi pas Neon Auth
