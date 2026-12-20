@@ -1,6 +1,5 @@
 import model from '../../assets/projets/classeur.glb?url';
 import lys from '../../assets/projets/lys.webp';
-import moski from '../../assets/projets/moski.webp';
 import ollama from '../../assets/projets/ollama.webp';
 import regard from '../../assets/projets/regard.webp';
 import urbanflow from '../../assets/projets/urbanflow.webp';
@@ -14,5 +13,4 @@ export const covers = {
   regard: { src: regard },
   ollama: { src: ollama },
   urbanflow: { src: urbanflow },
-  moski: { src: moski, top: 0.16 },
 };
