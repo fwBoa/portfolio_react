@@ -576,177 +576,85 @@ body {
   }
 }
 
-/* ── Compétences : pile et magnétisme ────────────────────────────────────
-   Le CSS porte l'épinglage ; Framer ne conduit que l'échelle de la carte
-   sortante. `position: sticky` est natif : aucune frame JavaScript pour
-   maintenir les cartes en place. */
+/* ── Compétences : pile épinglée ─────────────────────────────────────────
+   Le CSS porte l'épinglage ; Framer ne conduit que l'échelle et la teinte
+   de la carte sortante. `position: sticky` est natif : aucune frame
+   JavaScript pour maintenir les cartes en place. La même pile sert à toutes
+   les tailles d'écran — plus de carrousel horizontal sur mobile. */
 .skills-stack {
-  padding-bottom: 24vh;
+  padding-bottom: 0;
 }
 
 .skill-card {
   position: sticky;
-  top: 88px;
-  margin-bottom: 20px;
+  top: 80px;
+  margin-bottom: 16px;
   transform-origin: top center;
 }
 
 .skill-card:nth-child(2) {
-  top: 104px;
+  top: 96px;
 }
 
 .skill-card:nth-child(3) {
-  top: 120px;
+  top: 112px;
 }
 
-.skill-glow {
-  top: -150px;
-  left: -150px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(45, 107, 107, 0.16) 0%,
-    transparent 68%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .skill-card:hover .skill-glow {
-    opacity: 1;
-  }
-}
-
-@media (max-width: 1100px) {
-  .skills-stack {
-    padding-bottom: 0;
-  }
-
+@media (min-width: 1024px) {
   .skill-card {
-    position: relative;
-    top: auto;
-    margin-bottom: 14px;
+    top: 88px;
+    margin-bottom: 20px;
   }
 
-  /* Les offsets 104/120 px servent au sticky desktop ; en position relative
-     ils décalaient les cartes en escalier. Le sélecteur nth-child du sticky
-     est plus spécifique que `.skill-card`, il faut le neutraliser ici. */
-  .skill-card:nth-child(2),
+  .skill-card:nth-child(2) {
+    top: 104px;
+  }
+
   .skill-card:nth-child(3) {
-    top: auto;
+    top: 120px;
   }
 }
 
-/* Carrousel mobile par défaut, en CSS pur : la mise en page est correcte dès
-   le premier rendu, sans bascule ni décalage à l'hydratation. Masqué au-delà
-   de 767 px, où la pile sticky reprend. */
-.skills-carousel-nav,
+/* Une carte dépliée sur mobile dépasse la hauteur de l'écran : on libère
+   l'épinglage le temps de la lecture pour que toute la carte défile. */
+.skills-stack.has-expanded .skill-card {
+  position: relative;
+  top: auto;
+}
+
 .skill-desc-toggle {
   display: none;
 }
 
-.skills-carousel-frame {
-  position: relative;
-}
-
 @media (max-width: 767px) {
-  .skills-carousel-nav {
-    display: flex;
-  }
-
   .skill-desc-toggle {
     display: inline-flex;
   }
 
-  .skills-stack.skills-carousel {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: calc(100% - 24px);
-    /* Une seule rangée, toutes les cartes de la même hauteur et alignées en
-       haut : le swipe ne décale rien verticalement. */
-    align-items: stretch;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .skills-stack.skills-carousel::-webkit-scrollbar {
-    display: none;
-  }
-
-  .skills-stack.skills-carousel .skill-card {
-    width: auto;
-    margin-bottom: 0;
-    scroll-snap-align: start;
-    /* L'entrée `translateY(44px)` de framer dépassait le conteneur : le
-       carrousel devenait défilable verticalement de 44 px et la carte
-       glissait vers le bas pendant le swipe. Ici, le fondu suffit. */
-    transform: none !important;
-  }
-
-  /* Flou de mouvement sur les bords : deux bandes dont l'intensité suit la
-     vitesse du swipe (variables posées en JavaScript). */
-  .carousel-blur {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 40px;
-    z-index: 5;
-    pointer-events: none;
-  }
-
-  .carousel-blur-left {
-    left: 0;
-    opacity: var(--mb-o-l, 0);
-    -webkit-backdrop-filter: blur(var(--mb-l, 0px));
-    backdrop-filter: blur(var(--mb-l, 0px));
-    -webkit-mask-image: linear-gradient(to right, #000 15%, transparent);
-    mask-image: linear-gradient(to right, #000 15%, transparent);
-  }
-
-  .carousel-blur-right {
-    right: 0;
-    opacity: var(--mb-o-r, 0);
-    -webkit-backdrop-filter: blur(var(--mb-r, 0px));
-    backdrop-filter: blur(var(--mb-r, 0px));
-    -webkit-mask-image: linear-gradient(to left, #000 15%, transparent);
-    mask-image: linear-gradient(to left, #000 15%, transparent);
-  }
-
-  /* La grille d'outils reste ancrée en bas de la carte : l'espace laissé par
-     un texte plus court se lit comme une respiration, pas comme un vide. */
   /* Au repos, les outils tiennent sur une seule ligne d'icônes. Les noms
      restent dans le DOM pour les lecteurs d'écran et réapparaissent quand la
      carte est dépliée. */
-  .skills-carousel .skill-card h3 {
+  .skill-card h3 {
     min-height: 2em;
   }
 
-  .skills-stack.skills-carousel .skill-card > ul {
+  .skill-card > ul {
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-end;
     gap: 4px;
-    /* Les icônes s'alignent toutes sur la même ligne, en bas des cartes.
-       18 px minimum : les neuf outils de la carte IA tiennent dans une carte
+    /* 18 px minimum : les neuf outils de la carte IA tiennent dans une carte
        de 320 px sans être rognés. */
-    margin-top: auto;
     padding-top: 20px;
   }
 
-  .skills-stack.skills-carousel .skill-card > ul li {
+  .skill-card > ul li {
     flex: 0 0 auto;
     width: clamp(18px, 6vw, 28px);
     min-width: 0;
   }
 
-  .skills-stack.skills-carousel .skill-card > ul li > span:last-child {
+  .skill-card > ul li > span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -758,20 +666,20 @@ body {
     border: 0;
   }
 
-  .skills-stack.skills-carousel .skill-card > ul li [data-logo-mark] {
+  .skill-card > ul li [data-logo-mark] {
     width: 100%;
     height: auto;
     aspect-ratio: 1;
   }
 
   /* Carte dépliée : les noms reviennent sous les icônes, en grille. */
-  .skills-stack.skills-carousel .skill-card.is-expanded > ul {
+  .skill-card.is-expanded > ul {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px 8px;
   }
 
-  .skills-stack.skills-carousel .skill-card.is-expanded > ul li {
+  .skill-card.is-expanded > ul li {
     width: auto;
     flex-direction: column;
     align-items: flex-start;
@@ -781,7 +689,7 @@ body {
     white-space: normal;
   }
 
-  .skills-stack.skills-carousel .skill-card.is-expanded > ul li > span:last-child {
+  .skill-card.is-expanded > ul li > span:last-child {
     position: static;
     width: auto;
     height: auto;
@@ -793,32 +701,27 @@ body {
     border: 0;
   }
 
-  .skills-stack.skills-carousel .skill-card.is-expanded > ul li [data-logo-mark] {
+  .skill-card.is-expanded > ul li [data-logo-mark] {
     width: 30px;
     height: 30px;
     aspect-ratio: auto;
   }
 
   /* Descriptions plafonnées à six lignes, avec une expansion animée. */
-  .skills-carousel .skill-desc {
+  .skill-desc {
     max-height: 10.2em;
     overflow: hidden;
     transition: max-height 250ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .skills-carousel .skill-desc.is-clamped {
+  .skill-desc.is-clamped {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 6;
   }
 
-  .skills-carousel .skill-desc.is-expanded {
+  .skill-desc.is-expanded {
     max-height: 60em;
-  }
-
-  .skills-carousel:focus-visible,
-  .skills-carousel-nav button:focus-visible {
-    outline-color: #ffffff;
   }
 
   .skill-desc-toggle {
@@ -839,17 +742,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skills-stack {
-    padding-bottom: 0;
-  }
-
-  .skill-card {
-    position: relative;
-    top: auto;
-  }
-
+  .skill-card,
   .skill-card:nth-child(2),
   .skill-card:nth-child(3) {
+    position: relative;
     top: auto;
   }
 }
@@ -859,10 +755,6 @@ body {
   .skill-card [data-logo-mark] {
     border: 1px solid CanvasText;
     box-shadow: none;
-  }
-
-  .skill-glow {
-    display: none;
   }
 }
 
