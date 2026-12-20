@@ -333,7 +333,7 @@ const metaFor = (route, postByRoute) => {
       title: `Projets web 3D, applications et IA — ${siteName}`,
       description: PROJECTS_DESCRIPTION,
       canonical: `${SITE_URL}/projets`,
-      ogImage: `${SITE_URL}/og-projets.jpg`,
+      ogImage: `${SITE_URL}/og-projets.jpg?v=2`,
       ogImageAlt: `Le classeur des projets de ${siteName}, tiroir ouvert`,
     };
   }

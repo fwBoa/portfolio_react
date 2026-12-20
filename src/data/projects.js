@@ -62,17 +62,4 @@ export const projects = [
     url: 'https://urbanflow-mobility.fr/',
     code: 'https://github.com/fwBoa/Urbanflow',
   },
-  {
-    id: 'moski',
-    name: 'Moski Fly',
-    kind: 'Jeu',
-    date: 'Janvier 2026',
-    tint: '#8fcf6a',
-    ink: '#17330a',
-    line: 'Un jeu d’arcade en pixels, avec un classement mondial.',
-    what: 'On fait voler Moski entre les tuyaux en ramassant des pièces et des diamants. Le décor change tous les 100 points.',
-    tools: ['Next.js', 'Canvas', 'Firebase'],
-    url: 'https://moski-fly.vercel.app',
-    code: 'https://github.com/fwBoa/moski_fly',
-  },
 ];
