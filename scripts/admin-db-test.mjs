@@ -208,7 +208,7 @@ ${Array(220).fill('mot').join(' ')}`;
 
   console.log('\n5. Les brouillons restent privés\n');
 
-  const { listPublished } = await import('../src/lib/posts.js');
+  const { listPublished, listNoteRevs } = await import('../src/lib/posts.js');
   const publicList = await listPublished();
   check(
     "la liste publique ne contient pas l'article de test",
@@ -222,6 +222,14 @@ ${Array(220).fill('mot').join(' ')}`;
     'la liste publique ne renvoie que des articles publiés',
     publicList.every((p) => p.slug !== TEST_SLUG),
     `${publicList.length} article(s) public(s)`
+  );
+
+  const shown = await listNoteRevs();
+  const stored = (await listAll()).filter((p) => p.status === 'published');
+  check(
+    "le site et l'administration calculent la même empreinte de chaque note",
+    shown.length === stored.length &&
+      stored.every((p) => shown.some((n) => n.id === String(p.id) && n.rev === p.rev))
   );
 
   console.log('\n6. Suppression\n');

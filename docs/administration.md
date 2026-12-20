@@ -26,9 +26,9 @@ minutes avant que la note apparaisse en ligne.
 - **Enregistrer ne change pas le site.** Le bouton « Mettre en ligne » le
   reconstruit avec tout ce qui a été enregistré, en une seule fois.
 - **Ce qui est en ligne est su, pas supposé.** Le build écrit
-  `/etat.json` (l'ancre et l'empreinte de chaque projet affiché, celle du CV) et
-  l'administration le compare à la base. Elle voit donc aussi les changements
-  partis avec une note publiée ou un déploiement de code.
+  `/etat.json` (l'empreinte de chaque projet affiché, de chaque note publiée et
+  du CV) et l'administration le compare à la base. Elle voit donc aussi les
+  changements partis avec un déploiement de code.
 - **L'image est dans la base** (`bytea`), réduite à 1 560 px et convertie en
   WebP par le navigateur — en JPEG sous Safari. Le build l'écrit dans
   `/projets/img/`, sous un nom qui change avec elle.
@@ -41,6 +41,13 @@ minutes avant que la note apparaisse en ligne.
 
 L'image de partage de `/projets` (`public/og-projets.jpg`) montre le classeur
 fermé, sans aucun projet : elle n'a pas à suivre son contenu.
+
+## Les notes
+
+« Publier », dans l'éditeur, reconstruit le site tout de suite. Ensuite, modifier
+ou supprimer une note publiée se met en ligne avec le bouton commun, comme un
+projet : la liste signale les notes dont la version enregistrée n'est pas celle
+du site.
 
 ## Le CV
 
@@ -182,7 +189,7 @@ src/abyss/api.js              appels à l'API, gestion de session expirée
 src/abyss/notes/              liste des notes, éditeur markdown et son aperçu
 src/abyss/projets/            liste ordonnée, éditeur, aperçu de la fiche
 src/abyss/cv/                 remplacement du CV
-src/abyss/useSite.js          projets, CV et mise en ligne
+src/abyss/useSite.js          projets, notes, CV et mise en ligne
 src/abyss/live.js             comparaison entre la base et le site en ligne
 src/lib/project-format.js     limites et règles, communes au navigateur et à l'API
 src/lib/projects.js           lecture des projets au moment du build

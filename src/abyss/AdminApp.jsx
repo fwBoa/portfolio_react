@@ -1,16 +1,20 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Login from './Login';
-import Shell from './Shell';
+import Shell, { PageHead } from './Shell';
 import NoteList from './notes/NoteList';
 import NoteEditor from './notes/NoteEditor';
 import ProjectList from './projets/ProjectList';
 import ProjectEditor from './projets/ProjectEditor';
 import CvPage from './cv/CvPage';
 import { useSite } from './useSite';
-import { getSession, listPosts, getPost, logout } from './api';
+import { getSession, getPost, logout } from './api';
 
 /** Rubriques, dans l'ordre du menu. */
-const SECTIONS = ['projets', 'notes', 'cv'];
+const SECTIONS = [
+  { id: 'projets', label: 'Projets' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'cv', label: 'CV' },
+];
 
 /**
  * Application d'administration.
@@ -28,11 +32,8 @@ const AdminApp = () => {
   const [checking, setChecking] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
 
-  const [posts, setPosts] = useState([]);
-  const [loadingList, setLoadingList] = useState(false);
-
-  const [section, setSection] = useState(() =>
-    SECTIONS.includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'projets'
+  const [section, setSection] = useState(
+    () => SECTIONS.find(({ id }) => `#${id}` === window.location.hash)?.id ?? 'projets'
   );
   const [editing, setEditing] = useState(null); // note ouverte
   const [project, setProject] = useState(null); // projet ouvert ({} : nouveau)
@@ -41,22 +42,6 @@ const AdminApp = () => {
 
   const canLeave = () =>
     !unsaved.current || window.confirm('Quitter sans enregistrer les changements ?');
-
-  /** Charge la liste complète depuis le serveur. */
-  const refreshList = useCallback(async () => {
-    setLoadingList(true);
-    try {
-      const { posts: rows } = await listPosts();
-      setPosts(rows);
-    } catch {
-      // Un échec ici signifie presque toujours une session expirée, cas déjà
-      // traité par l'événement ci-dessous. On n'affiche donc pas d'erreur en
-      // plus : ce serait redondant.
-      setPosts([]);
-    } finally {
-      setLoadingList(false);
-    }
-  }, []);
 
   // Vérification initiale de la session.
   useEffect(() => {
@@ -89,11 +74,6 @@ const AdminApp = () => {
     return () => window.removeEventListener('admin:unauthorized', onUnauthorized);
   }, []);
 
-  // La liste est chargée dès que la session est ouverte.
-  useEffect(() => {
-    if (authenticated) refreshList();
-  }, [authenticated, refreshList]);
-
   /**
    * Ouvre une note dans l'éditeur.
    *
@@ -124,7 +104,6 @@ const AdminApp = () => {
       setAuthenticated(false);
       setEditing(null);
       setProject(null);
-      setPosts([]);
     }
   };
 
@@ -140,22 +119,19 @@ const AdminApp = () => {
     return <Login onSuccess={() => setAuthenticated(true)} />;
   }
 
+  const closeNote = () => {
+    setEditing(null);
+    site.refresh();
+  };
+
   if (editing) {
     return (
       <NoteEditor
         post={editing}
-        onSaved={(saved) => {
-          setEditing(saved);
-          refreshList();
-        }}
-        onCancel={() => {
-          setEditing(null);
-          refreshList();
-        }}
-        onDeleted={() => {
-          setEditing(null);
-          refreshList();
-        }}
+        onSaved={setEditing}
+        onPublished={site.follow}
+        onCancel={closeNote}
+        onDeleted={closeNote}
       />
     );
   }
@@ -180,20 +156,27 @@ const AdminApp = () => {
 
   return (
     <Shell
-      sections={[
-        { id: 'projets', label: 'Projets', count: site.projects?.length },
-        { id: 'notes', label: 'Notes', count: loadingList ? undefined : posts.length },
-        { id: 'cv', label: 'CV' },
-      ]}
+      sections={SECTIONS.map((item) => ({
+        ...item,
+        count: { projets: site.projects?.length, notes: site.posts?.length }[item.id],
+      }))}
       current={section}
       onSelect={openSection}
       onLogout={handleLogout}
     >
-      {section === 'notes' && (
-        <NoteList posts={posts} loading={loadingList} onOpen={openPost} onRefresh={refreshList} />
+      {!site.loaded && (
+        <>
+          <PageHead title={SECTIONS.find(({ id }) => id === section).label} />
+          <p role={site.error ? 'alert' : undefined} className={site.error ? 'text-red-700' : 'text-os-body'}>
+            {site.error ?? 'Chargement…'}
+          </p>
+        </>
       )}
-      {section === 'cv' && <CvPage site={site} />}
-      {section === 'projets' && !project && <ProjectList site={site} onOpen={setProject} />}
+      {site.loaded && section === 'notes' && <NoteList site={site} onOpen={openPost} />}
+      {site.loaded && section === 'cv' && <CvPage site={site} />}
+      {site.loaded && section === 'projets' && !project && (
+        <ProjectList site={site} onOpen={setProject} />
+      )}
       {section === 'projets' && project && (
         <ProjectEditor
           key={project.id ?? 'nouveau'}

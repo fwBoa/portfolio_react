@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { createPost } from '../api';
 import { themeLabels } from '../../lib/themes';
+import PublishBar from '../PublishBar';
 import { PageHead } from '../Shell';
+import { noteIsLive } from '../live';
 
 /**
  * Liste des notes, brouillons compris.
@@ -20,7 +22,8 @@ const fmtDate = (value) =>
       })
     : '—';
 
-const NoteList = ({ posts, loading, onOpen, onRefresh }) => {
+const NoteList = ({ site, onOpen }) => {
+  const { posts, live } = site;
   const [creating, setCreating] = useState(false);
 
   const create = async () => {
@@ -38,7 +41,7 @@ const NoteList = ({ posts, loading, onOpen, onRefresh }) => {
       onOpen(post);
     } catch {
       setCreating(false);
-      onRefresh();
+      site.refresh();
     }
   };
 
@@ -50,16 +53,21 @@ const NoteList = ({ posts, loading, onOpen, onRefresh }) => {
         </button>
       </PageHead>
 
-      {loading && posts.length === 0 && <p className="text-os-body">Chargement…</p>}
-      {!loading && posts.length === 0 && <p>Aucune note pour l’instant.</p>}
+      <PublishBar site={site} />
 
+      {posts.length === 0 && <p>Aucune note pour l’instant.</p>}
       <Group title="Brouillons" posts={posts.filter((post) => post.status === 'draft')} onOpen={onOpen} />
-      <Group title="Publiées" posts={posts.filter((post) => post.status === 'published')} onOpen={onOpen} />
+      <Group
+        title="Publiées"
+        posts={posts.filter((post) => post.status === 'published')}
+        live={live}
+        onOpen={onOpen}
+      />
     </>
   );
 };
 
-const Group = ({ title, posts, onOpen }) =>
+const Group = ({ title, posts, live, onOpen }) =>
   posts.length > 0 && (
     <section className="mb-9">
       <h2 className="mb-2.5 text-sm text-os-body">{title}</h2>
@@ -85,6 +93,9 @@ const Group = ({ title, posts, onOpen }) =>
                   .filter(Boolean)
                   .join(' · ')}
               </span>
+              {post.status === 'published' && !noteIsLive(post, live) && (
+                <span className="text-[13px] text-[#8a4b12]">À mettre en ligne</span>
+              )}
             </button>
           </li>
         ))}

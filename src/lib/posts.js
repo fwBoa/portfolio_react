@@ -5,6 +5,7 @@
  * quittent jamais la base par cette voie. Les fonctions admin (phase 4)
  * utilisent leur propre module, au même driver.
  */
+import { createHash } from 'node:crypto';
 import { getPool, hasDatabase } from './db.js';
 
 /**
@@ -96,4 +97,44 @@ export async function getNeighbours(slug) {
     previous: previous.rows[0] ?? null,
     next: next.rows[0] ?? null,
   };
+}
+
+/** Ce qu'il faut lire d'une note, en plus de ses champs, pour en calculer l'empreinte. */
+export const CONTENT_HASH = 'md5(content) as content_hash';
+
+/**
+ * Empreinte de ce que le site montre d'une note.
+ *
+ * Elle porte sur le contenu et non sur `updated_at` : enregistrer sans rien
+ * changer ne demande pas de reconstruire le site. Voir `projectRev`.
+ */
+export function noteRev(row) {
+  const shown = [
+    row.slug,
+    row.title,
+    row.summary,
+    row.content_hash,
+    row.theme_slugs,
+    row.reading_minutes,
+    row.meta_title,
+    row.meta_description,
+    row.og_image,
+  ];
+  return createHash('sha256').update(JSON.stringify(shown)).digest('hex').slice(0, 12);
+}
+
+/**
+ * Notes publiées et leur empreinte, pour /etat.json. Identifiées par leur `id` :
+ * un lien permanent modifié reste ainsi un changement de la même note.
+ */
+export async function listNoteRevs() {
+  if (!hasDatabase) return [];
+  const { rows } = await getPool().query(
+    `select id, slug, title, summary, theme_slugs, reading_minutes,
+            meta_title, meta_description, og_image, ${CONTENT_HASH}
+     from posts
+     where status = 'published'
+     order by id`
+  );
+  return rows.map((row) => ({ id: String(row.id), rev: noteRev(row) }));
 }

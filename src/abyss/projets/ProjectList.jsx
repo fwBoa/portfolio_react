@@ -18,7 +18,7 @@ const STATUS = {
  * qui n'est pas en ligne.
  */
 const ProjectList = ({ site, onOpen }) => {
-  const { projects, live, error, move } = site;
+  const { projects, live, move } = site;
 
   // Déplacer une ligne lui fait perdre le focus : on le rend au même bouton,
   // ou à son voisin quand la ligne arrive au bout.
@@ -31,17 +31,6 @@ const ProjectList = ({ site, onOpen }) => {
     const buttons = [delta, -delta].map((d) => list.current.querySelector(`[data-move="${id}:${d}"]`));
     buttons.find((button) => button && !button.disabled)?.focus();
   }, [projects]);
-
-  if (!projects) {
-    return (
-      <>
-        <PageHead title="Projets" />
-        <p role={error ? 'alert' : undefined} className={error ? 'text-red-700' : 'text-os-body'}>
-          {error ?? 'Chargement…'}
-        </p>
-      </>
-    );
-  }
 
   const onSite = projects.filter((project) => project.on_site);
   const rows = (items) =>

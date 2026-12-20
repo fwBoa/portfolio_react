@@ -1,56 +1,62 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getCv, listProjects, orderProjects, publishSite } from './api';
-import { countChanges, fetchLive } from './live';
+import { getCv, listPosts, listProjects, orderProjects, publishSite } from './api';
+import { countChanges, fetchLive, liveSignature, savedSignature } from './live';
 
 const POLL_MS = 8000;
 /** Un build dure une à deux minutes. Au-delà de six, on rend la main. */
 const GIVE_UP_MS = 6 * 60 * 1000;
 
-/** Ce que le site doit montrer une fois reconstruit. */
-const signature = (projects, cv) =>
-  JSON.stringify([projects.map(({ slug, rev }) => [slug, rev]), cv]);
-
 /**
- * Projets et CV enregistrés, état du site en ligne, et mise en ligne.
+ * Tout ce qui est enregistré, l'état du site en ligne, et la mise en ligne.
  *
  * Vit au-dessus des écrans : la reconstruction continue d'être suivie quand on
- * change de rubrique.
+ * change de rubrique ou qu'on ouvre un éditeur.
  */
 export function useSite(enabled) {
-  const [projects, setProjects] = useState(null);
-  const [cv, setCv] = useState(null);
+  const [saved, setSaved] = useState(null); // { projects, posts, cv }
   const [live, setLive] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [awaited, setAwaited] = useState(null);
+  const [awaited, setAwaited] = useState(null); // signature attendue en ligne
 
+  /** Relit la base et l'état du site. Renvoie ce qui a été lu, ou null. */
   const refresh = useCallback(async () => {
     try {
-      const [list, file, online] = await Promise.all([listProjects(), getCv(), fetchLive()]);
-      setProjects(list.projects);
-      setCv(file.cv);
+      const [{ projects }, { posts }, { cv }, online] = await Promise.all([
+        listProjects(),
+        listPosts(),
+        getCv(),
+        fetchLive(),
+      ]);
+      const read = { projects, posts, cv };
+      setSaved(read);
       setLive(online);
       setError(null);
+      return { read, online };
     } catch (err) {
       setError(err.message);
+      return null;
     }
   }, []);
 
   useEffect(() => {
     if (enabled) refresh();
+    else setSaved(null);
   }, [enabled, refresh]);
+
+  const setProjects = (projects) => setSaved((prev) => ({ ...prev, projects }));
 
   /** Déplace un projet d'un cran. L'écran n'attend pas le serveur. */
   const move = async (id, delta) => {
-    const order = projects.filter((project) => project.on_site);
+    const order = saved.projects.filter((project) => project.on_site);
     const from = order.findIndex((project) => project.id === id);
     const [moved] = order.splice(from, 1);
     order.splice(from + delta, 0, moved);
     setNotice(null);
-    setProjects([...order, ...projects.filter((project) => !project.on_site)]);
+    setProjects([...order, ...saved.projects.filter((project) => !project.on_site)]);
     try {
-      const { projects: rows } = await orderProjects(order.map((project) => project.id));
-      setProjects(rows);
+      const { projects } = await orderProjects(order.map((project) => project.id));
+      setProjects(projects);
       setError(null);
     } catch (err) {
       await refresh();
@@ -58,13 +64,17 @@ export function useSite(enabled) {
     }
   };
 
+  /** Suit une reconstruction déjà lancée, comme le fait la publication d'une note. */
+  const follow = async () => {
+    setNotice(null);
+    const state = await refresh();
+    if (state) setAwaited(savedSignature(state.read, state.online));
+  };
+
   const publish = async () => {
     setError(null);
     setNotice(null);
-    setAwaited({
-      projects: projects.filter((project) => project.on_site),
-      cv: cv?.hash,
-    });
+    setAwaited(savedSignature(saved, live));
     try {
       await publishSite();
     } catch (err) {
@@ -73,17 +83,14 @@ export function useSite(enabled) {
     }
   };
 
-  // Le site est à jour quand il montre ce qui était enregistré au clic.
+  // Le site est à jour quand il montre ce qui était enregistré au lancement.
   useEffect(() => {
-    if (!awaited) return undefined;
+    if (awaited === null) return undefined;
     const since = Date.now();
     const timer = setInterval(async () => {
       const online = await fetchLive();
       if (online) setLive(online);
-      if (
-        online &&
-        signature(online.projects, online.cv) === signature(awaited.projects, awaited.cv ?? online.cv)
-      ) {
+      if (online && liveSignature(online) === awaited) {
         setAwaited(null);
         setNotice('C’est en ligne.');
       } else if (Date.now() - since > GIVE_UP_MS) {
@@ -95,17 +102,18 @@ export function useSite(enabled) {
   }, [awaited]);
 
   return {
-    projects,
-    cv,
-    setCv,
+    loaded: saved !== null,
+    ...saved,
+    setCv: (cv) => setSaved((prev) => ({ ...prev, cv })),
     live,
     error,
     notice,
     setNotice,
     publishing: awaited !== null,
-    changes: projects ? countChanges({ projects, cv }, live) : 0,
+    changes: saved ? countChanges(saved, live) : 0,
     refresh,
     move,
+    follow,
     publish,
   };
 }
