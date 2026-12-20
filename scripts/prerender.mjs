@@ -213,6 +213,13 @@ const applyMeta = (html, meta) => {
       /<meta name="twitter:image" content="[^"]*"/,
       `<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}"`
     );
+    // Le texte alternatif du gabarit décrit l'image par défaut.
+    for (const attribute of ['property="og:image:alt"', 'name="twitter:image:alt"']) {
+      out = out.replace(
+        new RegExp(`<meta ${attribute} content="[^"]*"`),
+        () => `<meta ${attribute} content="${escapeAttr(meta.ogImageAlt)}"`
+      );
+    }
     for (const attribute of ['og:image:width', 'og:image:height', 'og:image:type']) {
       out = out.replace(
         new RegExp(`\\s*<meta property="${attribute}" content="[^"]*"\\s*/?>`),
@@ -309,6 +316,8 @@ const metaFor = (route, postByRoute) => {
       title: `Projets web 3D, applications et IA — ${siteName}`,
       description: PROJECTS_DESCRIPTION,
       canonical: `${SITE_URL}/projets`,
+      ogImage: `${SITE_URL}/og-projets.jpg`,
+      ogImageAlt: `Le classeur des projets de ${siteName}, tiroir ouvert`,
     };
   }
   if (route === '/blog') {
@@ -334,6 +343,7 @@ const metaFor = (route, postByRoute) => {
       description: post.meta_description || post.summary || '',
       canonical: `https://zamblezie.fr${route}`,
       ogImage: post.og_image,
+      ogImageAlt: post.title,
       type: 'article',
       article: {
         publishedTime: isoDate(post.published_at),
