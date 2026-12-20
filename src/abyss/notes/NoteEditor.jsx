@@ -94,12 +94,11 @@ const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
     }
   }, [deferredContent]);
 
-  /** Enregistre sans publier. */
-  const save = async () => {
-    setError(null);
-    setNotice(null);
-    setPending(true);
-
+  /**
+   * Écrit la note en base et renvoie la ligne enregistrée. L'API ne renvoie pas
+   * le contenu, trop lourd : on garde celui de l'écran.
+   */
+  const persist = async () => {
     const values = {
       title,
       slug: effectiveSlug,
@@ -110,13 +109,20 @@ const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
       meta_description: metaDescription || null,
       og_image: ogImage || null,
     };
+    const { post: row } = isNew ? await createPost(values) : await updatePost(post.id, values);
+    const saved = { ...row, content };
+    onSaved(saved);
+    return saved;
+  };
 
+  /** Enregistre sans publier. */
+  const save = async () => {
+    setError(null);
+    setNotice(null);
+    setPending(true);
     try {
-      const saved = isNew
-        ? await createPost(values)
-        : await updatePost(post.id, values);
-      setNotice(isNew ? 'Note créée.' : 'Modifications enregistrées.');
-      onSaved(saved);
+      await persist();
+      setNotice('Modifications enregistrées.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -124,37 +130,20 @@ const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
     }
   };
 
-  /** Enregistre puis publie, en déclenchant la reconstruction du site. */
+  /**
+   * Enregistre puis publie, en déclenchant la reconstruction du site. On
+   * enregistre d'abord : publier une version antérieure à ce qui est affiché
+   * serait déroutant.
+   */
   const publish = async () => {
     setError(null);
     setNotice(null);
     setPending(true);
-
     try {
-      // On enregistre d'abord : publier une version antérieure à ce qui est
-      // affiché serait déroutant.
-      const values = {
-        title,
-        slug: effectiveSlug,
-        summary,
-        theme_slugs: themeSlugs,
-        content,
-        meta_title: metaTitle || null,
-        meta_description: metaDescription || null,
-        og_image: ogImage || null,
-      };
-
-      const saved = isNew ? await createPost(values) : await updatePost(post.id, values);
-
-      if (!saved.summary || !saved.content) {
-        setError('Renseignez le résumé et le contenu avant de publier.');
-        onSaved(saved);
-        return;
-      }
-
-      const result = await publishPost(saved.id);
+      const { id } = await persist();
+      const result = await publishPost(id);
       setNotice(result.message);
-      onSaved(result.post);
+      onSaved({ ...result.post, content });
     } catch (err) {
       setError(err.message);
     } finally {
