@@ -1,16 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import Login from './Login';
-import PostList from './PostList';
-import Editor from './Editor';
+import Shell from './Shell';
+import NoteList from './notes/NoteList';
+import NoteEditor from './notes/NoteEditor';
 import { getSession, listPosts, getPost, logout } from './api';
 
 /**
  * Application d'administration.
  *
- * Trois états, et rien d'autre : connexion, liste, éditeur. Pas de routeur —
- * l'administration n'a pas d'URL à partager ni de bouton « précédent » à
- * honorer, et un routeur ne ferait qu'ajouter une couche de synchronisation
- * entre l'URL et l'affichage.
+ * Les rubriques partagent un même cadre (`Shell`). Pour l'instant : les notes.
  *
  * La session est vérifiée au montage. C'est un confort, pas une protection :
  * chaque appel d'API revérifie la session côté serveur pour son propre compte.
@@ -24,8 +22,7 @@ const AdminApp = () => {
   const [posts, setPosts] = useState([]);
   const [loadingList, setLoadingList] = useState(false);
 
-  const [editing, setEditing] = useState(null);
-
+  const [editing, setEditing] = useState(null); // note ouverte
   /** Charge la liste complète depuis le serveur. */
   const refreshList = useCallback(async () => {
     setLoadingList(true);
@@ -123,7 +120,7 @@ const AdminApp = () => {
 
   if (editing) {
     return (
-      <Editor
+      <NoteEditor
         post={editing}
         onSaved={(saved) => {
           setEditing(saved);
@@ -142,36 +139,14 @@ const AdminApp = () => {
   }
 
   return (
-    <>
-      <PostList
-        posts={posts}
-        loading={loadingList}
-        onOpen={openPost}
-        onRefresh={refreshList}
-      />
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 pb-12">
-        <div className="pt-6 border-t border-os-border flex flex-wrap items-center gap-6">
-          <a
-            href="/"
-            className="py-2 text-xs text-os-body hover:text-os-text transition-colors duration-300"
-          >
-            Voir le site
-          </a>
-          <a
-            href="/blog"
-            className="py-2 text-xs text-os-body hover:text-os-text transition-colors duration-300"
-          >
-            Voir le blog
-          </a>
-          <button
-            onClick={handleLogout}
-            className="py-2 text-xs text-os-body hover:text-red-700 transition-colors duration-300"
-          >
-            Se déconnecter
-          </button>
-        </div>
-      </div>
-    </>
+    <Shell
+      sections={[{ id: 'notes', label: 'Notes', count: loadingList ? undefined : posts.length }]}
+      current="notes"
+      onSelect={() => {}}
+      onLogout={handleLogout}
+    >
+      <NoteList posts={posts} loading={loadingList} onOpen={openPost} onRefresh={refreshList} />
+    </Shell>
   );
 };
 
