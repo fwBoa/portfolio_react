@@ -10,17 +10,18 @@ import { useState, useEffect } from 'react';
  *
  * On parcourt les sections de la fin vers le début et on retient la dernière
  * dont le haut est passé au-dessus du seuil : c'est la section courante.
+ * En bas de page, c'est toujours la dernière : le pied de page (`#contact`) est
+ * plus court que l'écran, son haut n'atteint jamais le seuil.
  *
  * Deux précautions, qui font toute la différence en défilement rapide :
  *
- * 1. Les positions sont mesurées **une fois** à l'installation, puis à chaque
- *    redimensionnement. La version précédente lisait `element.offsetTop` à
+ * 1. Les positions sont mesurées à l'installation, puis seulement quand la
+ *    fenêtre ou la page change de taille. La version précédente lisait `element.offsetTop` à
  *    chaque événement de défilement — soit une lecture de mise en page forcée
  *    par frame, le navigateur devant recalculer la géométrie pour répondre.
  *
- *    Les hauteurs changent après le premier rendu, parce que le chargement des
- *    polices décale le texte. `document.fonts.ready` redonne donc une mesure
- *    juste une fois les polices arrivées.
+ *    Les hauteurs changent après le premier rendu (polices, détails dépliés) :
+ *    un `ResizeObserver` sur la page redonne alors une mesure juste.
  *
  * 2. L'état n'est réécrit que lorsque la section **change**. La version
  *    précédente réécrivait la valeur à chaque frame : React écartait le rendu
@@ -41,6 +42,7 @@ export function useScrollSpy(ids, offset = 150) {
   useEffect(() => {
     const idList = key.split('|');
     let tops = [];
+    let bottom = Infinity;
 
     const measure = () => {
       tops = idList
@@ -49,6 +51,7 @@ export function useScrollSpy(ids, offset = 150) {
           return element ? { id, top: element.offsetTop } : null;
         })
         .filter(Boolean);
+      bottom = document.documentElement.scrollHeight - window.innerHeight - 2;
     };
 
     // Retenu hors du rendu : c'est la comparaison qui évite la mise à jour.
@@ -58,14 +61,11 @@ export function useScrollSpy(ids, offset = 150) {
       if (tops.length === 0) return;
 
       const scrollPos = window.scrollY + offset;
-      let found = tops[0].id;
-
-      for (let i = tops.length - 1; i >= 0; i--) {
-        if (tops[i].top <= scrollPos) {
-          found = tops[i].id;
-          break;
-        }
+      let i = tops.length - 1;
+      if (window.scrollY < bottom) {
+        while (i > 0 && tops[i].top > scrollPos) i--;
       }
+      const found = tops[i].id;
 
       if (found !== current) {
         current = found;
@@ -82,15 +82,15 @@ export function useScrollSpy(ids, offset = 150) {
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
-    // Les polices arrivent après le premier rendu et déplacent les sections.
-    // Une seule remesure suffit, une fois qu'elles sont là.
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(onResize).catch(() => {});
-    }
+    // La page change de hauteur quand les polices arrivent ou qu'un détail se
+    // déplie : les sections se déplacent, on remesure.
+    const observer = new ResizeObserver(onResize);
+    observer.observe(document.body);
 
     update();
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', onResize);
     };

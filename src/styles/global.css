@@ -514,8 +514,10 @@ body {
   }
 }
 
-/* Le tiroir est teal : le focus teal global y serait invisible. */
-#fusion-menu :focus-visible {
+/* Le tiroir et le pied de page sont teal : le focus teal global y serait
+   invisible. */
+#fusion-menu :focus-visible,
+footer :focus-visible {
   outline-color: #ffffff;
 }
 
@@ -746,4 +748,90 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* ===== PIED DE PAGE ===== */
+
+/* La fenêtre s'arrête au bord du pied de page et n'est haute que de ce que le
+   personnage montre une fois levé : elle coupe ses jambes. */
+.foot-window {
+  align-self: flex-end;
+  flex: none;
+  width: clamp(150px, 17vw, 245px);
+  aspect-ratio: 320 / 350;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.foot-avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(36%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-foot:has(a:hover, button:hover, a:focus-visible, button:focus-visible) .foot-avatar {
+  transform: none;
+}
+
+@media (hover: none) {
+  .foot-avatar {
+    transform: none;
+  }
+}
+
+/* Le contour de focus du site est teal : invisible sur ce fond. */
+.site-foot .bg-os-text :focus-visible {
+  outline-color: #fff;
+  outline-offset: 4px;
+}
+
+/* L'adresse occupe toute la largeur de la grille, de la tablette au bureau :
+   elle mesure environ 14,1 fois sa taille de police. */
+.foot-measure {
+  container-type: inline-size;
+}
+
+.foot-mail {
+  display: inline-block;
+  font-size: calc(100cqw / 14.3);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.foot-mail span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 max(2px, 0.04em) no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.foot-mail:hover span,
+.foot-mail:focus-visible span {
+  background-size: 100% max(2px, 0.04em);
+}
+
+/* Retour au toucher : la ligne s'éclaire sous le doigt. */
+.foot-row:active {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.foot-link {
+  padding-block: 0.75rem;
+  color: rgb(255 255 255 / 0.85);
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+
+.foot-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot-avatar,
+  .foot-mail span {
+    transition: none;
+  }
 }

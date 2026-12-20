@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaTimes } from 'react-icons/fa';
+import { FaEnvelope, FaGithub, FaLinkedin, FaTimes } from 'react-icons/fa';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site, LEGAL_LAST_UPDATED } from '../../data/site';
 import { legalSections, privacySections } from '../../data/legal';
+import avatar from '../../assets/Img/avatarportfoliobackgroundremove.png';
+import avatarWebp from '../../assets/Img/avatar.webp';
 
 /**
- * Pied de page du site, partagé par toutes les pages.
+ * Pied de page du site, partagé par toutes les pages. C'est aussi la section
+ * Contact (`#contact`) : l'email, GitHub et LinkedIn n'existent qu'ici.
  *
  * Il porte aussi l'accès aux mentions légales et à la politique de
  * confidentialité : ces informations doivent rester joignables depuis
@@ -20,6 +23,19 @@ import { legalSections, privacySections } from '../../data/legal';
 const legalTabs = [
   { id: 'legal', label: 'Mentions légales', sections: legalSections },
   { id: 'privacy', label: 'Confidentialité', sections: privacySections },
+];
+
+// Sur mobile, chaque contact a sa ligne : une cible large, facile au pouce.
+const contactRows = [
+  { label: 'Email', value: site.email, href: `mailto:${site.email}`, icon: FaEnvelope },
+  { label: 'GitHub', value: site.githubLabel, href: site.github, icon: FaGithub, external: true },
+  {
+    label: 'LinkedIn',
+    value: site.linkedinLabel.replace('linkedin.com/', ''),
+    href: site.linkedin,
+    icon: FaLinkedin,
+    external: true,
+  },
 ];
 
 const SiteFooter = () => {
@@ -58,54 +74,77 @@ const SiteFooter = () => {
 
   return (
     <>
-      <footer className="px-5 sm:px-10 lg:px-20 xl:px-24 py-10 sm:py-14 lg:py-20 border-t border-os-border bg-os-surface/30">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 lg:gap-12">
-            <div className="space-y-4">
-              <p className="text-os-text text-xl sm:text-2xl lg:text-3xl font-display font-bold leading-tight">
-                Jean-David
-                <br />
-                Zamblezie
-              </p>
-              <p className="text-os-body text-sm">
-                © {new Date().getFullYear()} — Tous droits réservés.
-              </p>
+      <footer id="contact" className="site-foot bg-white text-os-text">
+        <div className="site-container flex flex-col pt-20 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-14">
+          <h2 className="font-display text-4xl font-bold leading-[1.03] tracking-tight sm:pb-12 sm:text-5xl lg:pb-16 lg:text-6xl xl:text-7xl">
+            Travaillons
+            <br />
+            ensemble.
+          </h2>
+          {/* Le personnage du hero, caché derrière le bord du pied de page.
+              Il se lève au survol ou au focus d'un lien (`.site-foot`,
+              global.css) ; sans survol possible, il est déjà levé. */}
+          <div className="foot-window mt-5 sm:mt-0" aria-hidden="true">
+            <picture>
+              <source srcSet={avatarWebp} type="image/webp" />
+              <img src={avatar} alt="" width="320" height="480" loading="lazy" className="foot-avatar" />
+            </picture>
+          </div>
+        </div>
+
+        <div className="bg-os-text text-white">
+          <div className="site-container pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-2 sm:pb-6 sm:pt-12 lg:pt-14">
+            <ul className="sm:hidden">
+              {contactRows.map((row) => (
+                <li key={row.label} className="border-b border-white/20">
+                  <a
+                    href={row.href}
+                    target={row.external ? '_blank' : undefined}
+                    rel={row.external ? 'noopener noreferrer' : undefined}
+                    className="foot-row flex items-center gap-3 py-4 min-[360px]:gap-4"
+                  >
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-white/35">
+                      <row.icon size={18} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs text-white/85">{row.label}</span>
+                      <span className="block whitespace-nowrap text-sm font-medium min-[360px]:text-base">
+                        {row.value}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="foot-measure hidden sm:block">
+              <a href={`mailto:${site.email}`} className="foot-mail">
+                <span>{site.email}</span>
+              </a>
             </div>
 
-            {/* `inline-block py-2` : le libellé seul fait 20px de haut, sous
-                le minimum de 24px exigé par WCAG 2.2 (SC 2.5.8). Le padding
-                vertical porte la cible à 36px sans déplacer le texte, et
-                reste invisible puisque la couleur de fond ne change pas. */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-5">
-              <a
-                href={site.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-              >
-                GitHub
-              </a>
-              <a
-                href={site.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-              >
-                LinkedIn
-              </a>
-              <button
-                onClick={() => openLegal('privacy')}
-                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-              >
-                Confidentialité
-              </button>
-              <button
-                onClick={() => openLegal('legal')}
-                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-              >
-                Mentions légales
-              </button>
-            </div>
+            <nav
+              aria-label="Liens de pied de page"
+              className="mt-3 flex text-[13px] sm:mt-8 sm:justify-between sm:text-sm lg:mt-10"
+            >
+              <div className="hidden gap-x-6 sm:flex">
+                <a href={site.github} target="_blank" rel="noopener noreferrer" className="foot-link">
+                  GitHub
+                </a>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="foot-link">
+                  LinkedIn
+                </a>
+              </div>
+              <div className="flex gap-x-4 sm:gap-x-6">
+                <button type="button" onClick={() => openLegal('privacy')} className="foot-link">
+                  Confidentialité
+                </button>
+                <button type="button" onClick={() => openLegal('legal')} className="foot-link">
+                  Mentions légales
+                </button>
+                <span className="py-3 text-white/85">© {new Date().getFullYear()}</span>
+              </div>
+            </nav>
           </div>
         </div>
       </footer>
@@ -117,35 +156,38 @@ const SiteFooter = () => {
             {isOpen && (
               <motion.div
                 key="legal-modal"
-                className="fixed inset-0 z-[9999]"
+                className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 lg:p-10"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.22 }}
               >
                 <div
                   onClick={() => setIsOpen(false)}
-                  className="absolute inset-0 bg-os-text/20 backdrop-blur-sm"
+                  className="absolute inset-0 bg-os-reading/35 backdrop-blur-sm"
                 />
+                {/* Centrage par flex, pas par `translate` : Framer écrit son
+                    propre `transform` pour l'animation et écraserait la
+                    translation Tailwind, décalant la modale hors écran. */}
                 <motion.div
                   ref={modalRef}
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 40 }}
-                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  exit={{ opacity: 0, y: 16 }}
+                  transition={{ duration: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="legal-modal-title"
-                  className="absolute inset-4 sm:inset-6 lg:inset-auto lg:top-20 lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-2xl bg-white border border-os-text rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh]"
+                  className="relative flex max-h-[92svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-os-border bg-white shadow-[0_30px_80px_-30px_rgba(39,94,94,0.45)] sm:max-h-[85svh] lg:max-h-[80vh]"
                 >
-                  <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-os-border">
+                  <div className="flex items-center justify-between gap-3 border-b border-os-border px-4 py-3 sm:px-6 sm:py-4">
                     <h2 id="legal-modal-title" className="sr-only">
                       Informations légales
                     </h2>
                     <div
                       role="tablist"
                       aria-label="Informations légales"
-                      className="flex items-center gap-1"
+                      className="flex items-center gap-1 rounded-full bg-os-surface p-1"
                     >
                       {legalTabs.map((tab) => {
                         const isActive = tab.id === activeId;
@@ -157,9 +199,9 @@ const SiteFooter = () => {
                             aria-selected={isActive}
                             aria-controls={`legal-panel-${tab.id}`}
                             onClick={() => setActiveId(tab.id)}
-                            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-300 ${
+                            className={`min-h-9 rounded-full px-3 text-xs font-medium transition-colors duration-200 sm:px-4 sm:text-[13px] ${
                               isActive
-                                ? 'bg-os-surface text-os-text'
+                                ? 'bg-white text-os-text shadow-[0_2px_8px_-4px_rgba(39,94,94,0.35)]'
                                 : 'text-os-body hover:text-os-text'
                             }`}
                           >
@@ -169,11 +211,12 @@ const SiteFooter = () => {
                       })}
                     </div>
                     <button
+                      type="button"
                       onClick={() => setIsOpen(false)}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-os-border flex items-center justify-center text-os-body hover:border-os-text hover:text-os-text transition-all duration-300 flex-shrink-0"
+                      className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-os-border text-os-body transition-colors duration-200 hover:border-os-text hover:text-os-text"
                       aria-label="Fermer"
                     >
-                      <FaTimes size={13} />
+                      <FaTimes size={13} aria-hidden="true" />
                     </button>
                   </div>
 
@@ -181,32 +224,33 @@ const SiteFooter = () => {
                     id={`legal-panel-${activeTab.id}`}
                     role="tabpanel"
                     aria-labelledby={`legal-tab-${activeTab.id}`}
-                    className="flex-1 overflow-y-auto p-5 sm:p-10 space-y-6 sm:space-y-8"
+                    className="flex-1 space-y-6 overflow-y-auto p-5 sm:space-y-8 sm:p-8"
                   >
                     {activeTab.sections.map((section) => (
                       <div key={section.title}>
-                        <h3 className="text-sm font-bold mb-2 sm:mb-3 text-os-text">
+                        <h3 className="mb-2 text-sm font-bold text-os-text sm:mb-3">
                           {section.title}
                         </h3>
-                        <p className="text-os-body text-sm leading-relaxed whitespace-pre-line">
+                        <p className="whitespace-pre-line text-sm leading-[1.7] text-os-body">
                           {section.body}
                         </p>
                       </div>
                     ))}
-                    <div className="pt-3 sm:pt-4 border-t border-os-border">
+                    <div className="border-t border-os-border pt-4">
                       <p className="text-xs text-os-body">
                         Dernière mise à jour : {LEGAL_LAST_UPDATED}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-5 sm:px-6 py-3 sm:py-4 border-t border-os-border flex justify-end">
+                  <div className="flex justify-end border-t border-os-border px-4 py-3 sm:px-6 sm:py-4">
                     {/* `hover:bg-os-reading` et non `hover:bg-os-muted` :
                         os-muted est clair (#6b9e9e), le libellé blanc dessus
                         tombait à 3.00:1 en survol. os-reading donne 7.37:1. */}
                     <button
+                      type="button"
                       onClick={() => setIsOpen(false)}
-                      className="px-5 sm:px-6 py-2 sm:py-2.5 bg-os-text text-white rounded-lg text-sm font-medium hover:bg-os-reading transition-colors duration-300"
+                      className="portfolio-action portfolio-action-primary"
                     >
                       Fermer
                     </button>
