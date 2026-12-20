@@ -30,7 +30,7 @@
 
 /* Le classeur prévoit déjà la place de l'en-tête : l'ancre vise le bord. */
 .pj-section[id] {
-  scroll-margin-top: 0;
+  scroll-margin-top: env(safe-area-inset-top, 0px);
 }
 
 /* Dans le fil de l'accueil, la section suivante dépasse : c'est un aperçu. Sur
@@ -77,7 +77,7 @@
   position: absolute;
   top: 72px;
   bottom: 0;
-  left: max(48px, calc((100cqw - 1240px) / 2 + 48px));
+  left: max(48px + env(safe-area-inset-left, 0px), (100cqw - 1240px) / 2 + 48px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -216,7 +216,7 @@
   .pj-intro {
     position: absolute;
     top: 88px;
-    left: 20px;
+    left: calc(20px + env(safe-area-inset-left, 0px));
   }
 
   .pj-heading {
@@ -225,9 +225,9 @@
 
   .pj-index {
     position: absolute;
-    right: 20px;
+    right: calc(20px + env(safe-area-inset-right, 0px));
     bottom: 24px;
-    left: 20px;
+    left: calc(20px + env(safe-area-inset-left, 0px));
   }
 
   .pj-index ul {
