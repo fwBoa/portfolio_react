@@ -165,24 +165,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Grain texture overlay — editorial magazine feel */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-/* Un calque fixed plein écran avec un filtre SVG est coûteux sur iPhone et
-   provoque des artefacts pendant le défilement. Le grain reste sur bureau. */
-@media (max-width: 767px), (hover: none) {
-  .grain-overlay {
-    display: none;
-  }
-}
-
 /* ── Entrée en cascade des notes du blog ────────────────────────────────
    En CSS et non avec Framer Motion : le HTML est figé au build, et une
    animation pilotée par JavaScript laisse « opacity: 0 » dans le fichier.
@@ -233,7 +215,7 @@ body {
    iPhone, l'animation était terminée avant le premier écran visible. Le HTML
    statique reste lisible sans JavaScript. */
 .hero-enter .hero-letter {
-  animation: hero-letter-enter 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+  animation: hero-letter-enter 0.52s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
 }
 
 @keyframes hero-avatar-enter {
@@ -250,7 +232,7 @@ body {
 }
 
 .hero-enter .hero-avatar-enter {
-  animation: hero-avatar-enter 0.9s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+  animation: hero-avatar-enter 0.65s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
 }
 
 /* Variante sans déplacement, utilisée quand le système demande moins de
