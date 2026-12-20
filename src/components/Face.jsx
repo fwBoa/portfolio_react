@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaEnvelope, FaDownload } from 'react-icons/fa';
 import avatar from '../assets/Img/avatarportfoliobackgroundremove.png';
 import avatarWebp from '../assets/Img/avatar.webp';
@@ -14,13 +14,13 @@ import NotesSection from './NotesSection';
  * et peuvent épeler le nom ; le nom complet est fourni en `sr-only` par le h1.
  */
 const AnimatedLetters = ({ text, className = '', delayOffset = 0 }) => (
-  <span className={`${className} inline-block overflow-hidden`} aria-hidden="true">
+  <span className={`${className} inline-block overflow-hidden whitespace-nowrap`} aria-hidden="true">
     {text.split('').map((char, i) => (
       <span
         key={`${char}-${i}`}
         className="hero-letter inline-block"
         style={{
-          animationDelay: `${(i + delayOffset) * 0.03}s`,
+          animationDelay: `${(i + delayOffset) * 0.022}s`,
           whiteSpace: char === ' ' ? 'pre' : undefined,
         }}
       >
@@ -31,6 +31,7 @@ const AnimatedLetters = ({ text, className = '', delayOffset = 0 }) => (
 );
 
 const Face = ({ posts = [] }) => {
+  const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const rawAvatarY = useTransform(scrollY, [0, 800], [0, -50]);
   const avatarY = useSpring(rawAvatarY, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -64,20 +65,16 @@ const Face = ({ posts = [] }) => {
       tabIndex={-1}
       className="bg-os-bg text-os-text pt-20 overflow-x-clip focus:outline-none"
     >
-      <div className="grain-overlay" />
-
       {/* ===== HERO ===== */}
       <section
         id="about"
-        className={`relative px-5 sm:px-10 lg:px-20 xl:px-24 pt-12 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 lg:pb-32 ${
-          heroEnter ? 'hero-enter' : ''
-        }`}
+        className={`relative ${heroEnter ? 'hero-enter' : ''}`}
       >
-        <div className="max-w-[1400px] mx-auto relative">
+        <div className="site-container relative pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16">
 
           {/* Name + Avatar — un seul h1, ses deux lignes sont des spans */}
           <div className="relative">
-            <h1 className="text-[clamp(2.8rem,13vw,14rem)] font-display font-bold leading-[0.82] tracking-[-0.04em] text-center">
+            <h1 className="text-center font-display text-[clamp(2.75rem,12vw,11.5rem)] font-bold leading-[0.82] tracking-[-0.04em]">
               {/* Les lettres visuelles sont décoratives : le nom complet est
                   fourni ici, en un seul bloc, pour les lecteurs d'écran. */}
               <span className="sr-only">Jean-David Zamblezie</span>
@@ -91,7 +88,7 @@ const Face = ({ posts = [] }) => {
                 </span>
 
                 <motion.span
-                  style={{ y: avatarY }}
+                  style={{ y: reduceMotion ? 0 : avatarY }}
                   className="lg:absolute lg:bottom-[-1rem] lg:left-[-2%] xl:left-[0%] flex-shrink-0 self-center lg:self-auto mt-6 lg:mt-0 block"
                 >
                   {/* Image décorative : le nom est déjà porté par le h1.
@@ -122,30 +119,20 @@ const Face = ({ posts = [] }) => {
             </h1>
           </div>
 
-          {/* Tagline + CV */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.7 }}
-            className="mt-16 sm:mt-20 lg:mt-28 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 sm:gap-8"
-          >
-            <p className="text-os-body text-sm sm:text-base lg:text-lg max-w-sm leading-relaxed">
+          <div className="mt-10 flex flex-col justify-between gap-6 sm:mt-14 md:flex-row md:items-center md:gap-8 lg:mt-20">
+            <p className="max-w-md text-sm leading-relaxed text-os-reading sm:text-base lg:text-lg">
               Web Developer · AI Automation · Agentic Engineer
             </p>
 
             <a
               href={cv}
               download="cv_jeandavidzamblezie.pdf"
-              className="group flex items-center gap-3 text-sm font-medium"
+              className="portfolio-action portfolio-action-primary self-start md:self-auto"
             >
-              <span className="border-b border-os-text pb-0.5 group-hover:text-os-body group-hover:border-os-body transition-colors duration-500">
-                Télécharger le CV
-              </span>
-              <span className="w-9 h-9 rounded-full border border-os-border flex items-center justify-center group-hover:border-os-text group-hover:bg-os-text group-hover:text-white transition-all duration-500">
-                <FaDownload size={12} />
-              </span>
+              Télécharger le CV
+              <FaDownload size={11} aria-hidden="true" />
             </a>
-          </motion.div>
+          </div>
         </div>
       </section>
 
