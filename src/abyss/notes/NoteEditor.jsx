@@ -6,7 +6,7 @@ import {
   publishPost,
   deletePost,
   slugify,
-} from './api-helpers';
+} from '../api-helpers';
 
 /**
  * Éditeur d'une note.
@@ -35,7 +35,7 @@ import {
  * Le choix est multiple : une note sur « LangChain chez un client » relève à la
  * fois de l'IA et des Projets, et le singulier forçait à en sacrifier un.
  */
-import { THEMES, normalizeThemes } from '../lib/themes';
+import { THEMES, normalizeThemes } from '../../lib/themes';
 
 const fmtDate = (value) =>
   value
@@ -46,7 +46,7 @@ const fmtDate = (value) =>
       })
     : null;
 
-const Editor = ({ post, onSaved, onCancel, onDeleted }) => {
+const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
   const isNew = !post?.id;
 
   const [title, setTitle] = useState(post?.title ?? '');
@@ -442,4 +442,4 @@ const Editor = ({ post, onSaved, onCancel, onDeleted }) => {
   );
 };
 
-export default Editor;
+export default NoteEditor;
