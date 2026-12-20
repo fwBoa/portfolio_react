@@ -1,10 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useSpring,
-} from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site } from '../../data/site';
@@ -13,14 +8,25 @@ import logo from '../../assets/Img/logo.png';
 import logoWebp from '../../assets/Img/logo.webp';
 
 const NAV_LINKS = [
-  { label: 'À propos', href: '/#about', section: 'about', num: '01' },
-  { label: 'Compétences', href: '/#skills', section: 'skills', num: '02' },
-  { label: 'Notes', href: '/blog', section: 'notes', num: '03' },
-  { label: 'Contact', href: '/#contact', section: 'contact', num: '04' },
+  { label: 'À propos', href: '/#about', section: 'about' },
+  { label: 'Compétences', href: '/#skills', section: 'skills' },
+  { label: 'Notes', href: '/blog', section: 'notes' },
+  { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
 
-const Logo = () => (
-  <span className="flex items-center justify-center rounded-full bg-os-surface/90">
+/**
+ * Logo du site. Trois contextes :
+ * - capsule publique : 32 px sans pastille sur mobile, 28 px dans sa pastille
+ *   grise sur desktop (inchangé) ;
+ * - menu mobile plein écran (`onDark`) : pastille blanche de 40 px, le teal
+ *   du logo serait illisible sur le fond teal.
+ */
+const Logo = ({ onDark = false }) => (
+  <span
+    className={`flex flex-none items-center justify-center ${
+      onDark ? 'h-10 w-10 rounded-full bg-white' : 'lg:rounded-full lg:bg-os-surface/90'
+    }`}
+  >
     <picture>
       <source srcSet={logoWebp} type="image/webp" />
       <img
@@ -28,7 +34,7 @@ const Logo = () => (
         alt=""
         width="192"
         height="192"
-        className="h-7 w-7 object-contain"
+        className={`object-contain ${onDark ? 'h-7 w-7' : 'h-8 w-8 lg:h-7 lg:w-7'}`}
       />
     </picture>
   </span>
@@ -90,6 +96,7 @@ const NavPill = ({ section, linkRefs }) => {
  * reste la seule source de l'état `aria-current`.
  */
 const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
+  const ownHref = { notes: notesHref };
   const currentSection = activeSection;
   const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
@@ -97,17 +104,7 @@ const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
   const linkRefs = useRef({});
   const drawerRef = useFocusTrap(open);
 
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
   const pillSection = hovered ?? currentSection;
-  const ghost =
-    NAV_LINKS.find((link) => link.section === (hovered ?? currentSection))?.num ??
-    '01';
 
   useEffect(() => setMounted(true), []);
 
@@ -140,20 +137,22 @@ const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
 
   return (
     <>
-      <motion.div
-        aria-hidden="true"
-        className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-os-text"
-        style={{ scaleX: progress }}
-      />
-
       <header className="fixed left-3 right-3 top-3 z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:-translate-x-1/2">
-        <div className="fusion-capsule flex w-full items-center gap-2 rounded-full border border-os-text/15 bg-white p-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:bg-white/70 lg:backdrop-blur-lg lg:backdrop-saturate-150">
+        <div className="fusion-capsule flex w-full items-center gap-2 rounded-full border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
           <a
             href="/"
             aria-label="Accueil, Jean-David Zamblezie"
-            className="flex flex-none items-center"
+            className="flex min-w-0 flex-none items-center gap-2.5"
           >
             <Logo />
+            {/* Nom court sous 380 px, nom complet au-dessus : le mot-symbole
+                tient dans la capsule avec le bouton Menu dès 320 px. */}
+            <span className="font-display text-[14px] font-bold leading-none tracking-[-0.02em] text-os-text min-[380px]:hidden">
+              {site.firstName}
+            </span>
+            <span className="hidden font-display text-[14px] font-bold leading-none tracking-[-0.02em] text-os-text min-[380px]:inline lg:hidden">
+              {site.name}
+            </span>
           </a>
 
           <nav
@@ -173,12 +172,12 @@ const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
                   ref={(el) => {
                     linkRefs.current[link.section] = el;
                   }}
-                  href={link.section === 'notes' ? notesHref : link.href}
+                  href={ownHref[link.section] ?? link.href}
                   aria-current={isActive ? 'true' : undefined}
                   onMouseEnter={() => setHovered(link.section)}
                   onFocus={() => setHovered(link.section)}
                   onBlur={() => setHovered(null)}
-                  className={`relative z-10 inline-flex h-11 items-center rounded-full px-3.5 font-display text-sm font-bold transition-colors duration-300 ${
+                  className={`relative z-10 inline-flex h-11 items-center rounded-full px-3.5 font-display text-sm font-bold transition-colors duration-200 ${
                     isPill ? 'text-white' : 'text-os-reading hover:text-os-text'
                   }`}
                 >
@@ -198,31 +197,18 @@ const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
             aria-controls="fusion-menu"
             aria-haspopup="dialog"
             aria-label="Ouvrir le menu"
-            className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-display text-xs font-medium uppercase tracking-[0.1em] text-os-reading transition-[color,transform] duration-200 hover:text-os-text active:scale-95 lg:hidden"
+            className="ml-auto inline-flex min-h-11 flex-none items-center gap-2 rounded-full bg-os-surface px-3.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-os-text transition-colors duration-200 hover:bg-os-border/70 focus-visible:bg-os-text focus-visible:text-white focus-visible:outline-none lg:hidden"
           >
             <span>Menu</span>
-            <span className="flex flex-col gap-1" aria-hidden="true">
-              <i className="block h-px w-4 bg-current" />
-              <i className="block h-px w-4 bg-current" />
+            <span className="flex flex-col gap-[5px]" aria-hidden="true">
+              <i className="block h-[1.5px] w-4 rounded-full bg-current" />
+              <i className="block h-[1.5px] w-4 rounded-full bg-current" />
             </span>
           </button>
         </div>
       </header>
 
       <AnimatePresence>
-        {open && (
-          <motion.div
-            key="fusion-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={close}
-            aria-hidden="true"
-            className="fixed inset-0 z-[9997] bg-os-reading/40 lg:hidden"
-          />
-        )}
-
         {open && (
           <motion.aside
             key="fusion-menu"
@@ -231,136 +217,108 @@ const SiteHeaderFusion = ({ activeSection = null, notesHref = '/#notes' }) => {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            initial={{ x: '-100%' }}
+            initial={{ x: '100%' }}
             animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            drag="x"
-            dragDirectionLock
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={{ left: 0.45, right: 0 }}
-            dragMomentum={false}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -70 || info.velocity.x < -500) close();
-            }}
-            className="fixed inset-y-0 left-0 z-[9998] flex w-[min(88vw,380px)] flex-col overflow-y-auto overflow-x-hidden bg-os-text px-6 pb-6 pt-5 text-white lg:hidden"
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[9998] flex h-[100dvh] w-screen flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-os-text px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-white lg:hidden"
           >
-            <span className="drawer-ghost absolute right-2 top-24" aria-hidden="true">
-              {ghost}
-            </span>
+            <div className="mx-auto flex w-full max-w-[600px] flex-1 flex-col">
+              <div className="flex flex-none items-center justify-between gap-4">
+                <a
+                  href="/"
+                  onClick={close}
+                  aria-label="Accueil, Jean-David Zamblezie"
+                  className="flex items-center"
+                >
+                  <Logo onDark />
+                </a>
 
-            {/* Poignée de glissement : indique que le tiroir se ferme en le
-                faisant glisser vers la gauche. */}
-            <span
-              aria-hidden="true"
-              className="relative mx-auto mb-4 block h-1 w-10 flex-none rounded-full bg-white/30"
-            />
+                <button
+                  type="button"
+                  onClick={close}
+                  aria-label="Fermer le menu"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-xs font-medium uppercase tracking-[0.12em] text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/10"
+                >
+                  <span>Fermer</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ×
+                  </span>
+                </button>
+              </div>
 
-            <div className="relative flex flex-row-reverse items-center justify-between">
-              <button
-                type="button"
-                onClick={close}
-                aria-label="Fermer le menu"
-                className="inline-flex min-h-11 items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-white/90 transition-opacity duration-200 hover:text-white active:opacity-70"
+              <nav
+                aria-label="Navigation mobile"
+                className="mt-8 flex flex-1 flex-col justify-center sm:mt-10"
               >
-                <span>Fermer</span>
-                <span aria-hidden="true" className="text-lg leading-none">
-                  ×
-                </span>
-              </button>
+                {NAV_LINKS.map((link, index) => {
+                  const isActive = currentSection === link.section;
 
-              <a
-                href="/"
-                onClick={close}
-                aria-label="Accueil, Jean-David Zamblezie"
-                className="flex items-center"
-              >
-                <Logo />
-              </a>
-            </div>
-
-            <nav
-              aria-label="Navigation mobile"
-              className="relative mt-10 flex flex-1 flex-col justify-center"
-            >
-              {NAV_LINKS.map((link, index) => {
-                const isActive = currentSection === link.section;
-
-                return (
-                  <a
-                    key={link.section}
-                    href={link.section === 'notes' ? notesHref : link.href}
-                    onClick={close}
-                    aria-current={isActive ? 'true' : undefined}
-                    onMouseEnter={() => setHovered(link.section)}
-                    onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered(link.section)}
-                    onBlur={() => setHovered(null)}
-                    className="grid grid-cols-[34px_minmax(0,1fr)_10px] items-center gap-3 border-b border-white/20 py-4 font-display text-[clamp(1.7rem,7.4vw,2.3rem)] font-bold leading-none tracking-[-0.045em] first:border-t first:border-white/20"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="text-[11px] font-medium tracking-[0.12em] text-white/80"
-                    >
-                      {link.num}
-                    </span>
-                    <span className="block overflow-hidden">
-                      <motion.span
-                        initial={{ y: '110%' }}
-                        animate={{ y: 0 }}
-                        transition={{
-                          duration: 0.5,
-                          delay: 0.15 + index * 0.06,
-                          ease: [0.23, 1, 0.32, 1],
-                        }}
-                        className="block"
-                      >
-                        {link.label}
-                      </motion.span>
-                    </span>
-                    <i
-                      aria-hidden="true"
-                      className={`h-[7px] w-[7px] rounded-full bg-white transition-opacity duration-300 ${
-                        isActive ? 'opacity-100' : 'opacity-0'
+                  return (
+                    <motion.a
+                      key={link.section}
+                      href={ownHref[link.section] ?? link.href}
+                      onClick={close}
+                      aria-current={isActive ? 'true' : undefined}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: 0.1 + index * 0.055,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`group flex items-center justify-between gap-4 border-b border-white/15 py-[clamp(0.95rem,2.4svh,1.4rem)] font-display text-[clamp(2.1rem,9.5vw,3rem)] font-bold leading-[1.05] tracking-[-0.045em] transition-colors duration-200 first:border-t first:border-white/15 ${
+                        isActive ? 'text-white' : 'text-white/70 hover:text-white'
                       }`}
-                    />
-                  </a>
-                );
-              })}
-            </nav>
+                    >
+                      <span>{link.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 flex-none rounded-full bg-white transition-transform duration-200 ${
+                          isActive ? 'scale-100' : 'scale-0'
+                        }`}
+                      />
+                    </motion.a>
+                  );
+                })}
+              </nav>
 
-            <div className="relative mt-10 flex flex-col gap-3 border-t border-white/20 pt-5 text-[13px] text-white/90">
-              <a
-                href={cv}
-                download="cv_jeandavidzamblezie.pdf"
-                className="inline-flex min-h-11 items-center justify-between gap-3 font-medium text-white"
-              >
-                Télécharger le CV
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a
-                href={`mailto:${site.email}`}
-                className="min-h-11 break-all py-2 text-sm text-white"
-              >
-                {site.email}
-              </a>
-              <div className="flex flex-wrap gap-5 py-1">
+              <div className="mt-8 flex-none border-t border-white/15 pt-6 sm:mt-10">
                 <a
-                  href={site.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center text-white"
+                  href={cv}
+                  download="cv_jeandavidzamblezie.pdf"
+                  className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-white px-5 text-sm font-medium text-os-text transition-colors duration-200 hover:bg-os-surface sm:w-auto sm:min-w-[260px]"
                 >
-                  GitHub
+                  Télécharger le CV
+                  <span aria-hidden="true">↓</span>
                 </a>
-                <a
-                  href={site.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center text-white"
-                >
-                  LinkedIn
-                </a>
+
+                <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <a
+                    href={`mailto:${site.email}`}
+                    className="inline-flex min-h-11 items-center break-all text-sm text-white/80 transition-colors duration-200 hover:text-white"
+                  >
+                    {site.email}
+                  </a>
+                  <div className="flex items-center gap-6">
+                    <a
+                      href={site.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-sm text-white/80 transition-colors duration-200 hover:text-white"
+                    >
+                      GitHub
+                    </a>
+                    <a
+                      href={site.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-sm text-white/80 transition-colors duration-200 hover:text-white"
+                    >
+                      LinkedIn
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </motion.aside>
