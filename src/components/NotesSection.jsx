@@ -20,10 +20,12 @@ const fmtDate = (value) =>
 
 const NotesSection = ({ posts = [] }) => (
   <section id="notes" className="bg-os-bg text-os-text">
-    <div className="site-container section-pad">
-      <header className="section-head">
-        <h2 className="section-title text-os-text">Notes.</h2>
-        <p className="max-w-[44ch] text-[15px] leading-[1.75] text-os-body lg:max-w-none lg:justify-self-end lg:text-base">
+    <div className="site-container py-[72px] sm:py-24 lg:py-[120px]">
+      <header className="note-enter mb-8 grid gap-[22px] lg:mb-14">
+        <h2 className="font-display text-[clamp(2.6rem,7.5vw,7rem)] font-bold leading-[0.9] tracking-[-0.055em] text-os-text">
+          Notes.
+        </h2>
+        <p className="max-w-[44ch] text-[15px] leading-[1.75] text-os-body sm:text-[16px] sm:leading-[1.75] lg:justify-self-end">
           Ce que j&apos;apprends en construisant. Une note quand le sujet tient
           debout, pas un flux.
         </p>
@@ -46,29 +48,27 @@ const NotesSection = ({ posts = [] }) => (
               <li key={post.slug} className="border-b border-os-border">
                 <a
                   href={`/blog/${post.slug}`}
-                  className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-6 sm:grid-cols-[140px_minmax(0,1fr)_24px] sm:items-baseline sm:gap-6 sm:py-7"
+                  className="group grid gap-3 py-6 sm:grid-cols-[150px_minmax(0,1fr)_22px] sm:items-baseline sm:gap-6"
                 >
                   <time
                     dateTime={new Date(post.published_at).toISOString()}
-                    className="eyebrow col-span-2 text-os-body sm:col-span-1"
+                    className="text-[12px] font-medium uppercase tracking-[0.1em] text-os-body"
                   >
                     {fmtDate(post.published_at)}
                   </time>
-
                   <span className="min-w-0">
-                    <span className="block font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-bold leading-[1.12] tracking-[-0.03em] text-os-text transition-colors duration-200 group-hover:text-os-body">
+                    <span className="block font-display text-[clamp(1.4rem,2.6vw,2.1rem)] font-bold leading-[1.1] tracking-[-0.03em] text-os-text transition-colors duration-300 group-hover:text-os-body">
                       {post.title}
                     </span>
                     {post.summary && (
-                      <span className="mt-2 block max-w-[68ch] text-[15px] leading-[1.7] text-os-body">
+                      <span className="mt-2 block max-w-[68ch] text-[14px] leading-[1.7] text-os-body">
                         {post.summary}
                       </span>
                     )}
                   </span>
-
                   <span
                     aria-hidden="true"
-                    className="text-lg text-os-text motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
+                    className="hidden text-lg text-os-text transition-transform duration-300 group-hover:translate-x-1 sm:block"
                   >
                     ↗
                   </span>
@@ -78,7 +78,10 @@ const NotesSection = ({ posts = [] }) => (
           </ol>
         )}
 
-        <a href="/blog" className="portfolio-action mt-7">
+        <a
+          href="/blog"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-os-text transition-colors duration-300 hover:text-os-body active:opacity-70"
+        >
           Toutes les notes
           <span aria-hidden="true">↗</span>
         </a>
