@@ -230,7 +230,8 @@ console.log('\n7. Projets : règles et comparaison avec le site\n');
 const { inkFor, missingForSite, LIMITS } = await import('../src/lib/project-format.js');
 const { validateProjectInput } = await import('../api/_lib/projects-admin.js');
 const { projectRev } = await import('../src/lib/projects.js');
-const { countChanges, statusOf } = await import('../src/abyss/live.js');
+const { noteRev } = await import('../src/lib/posts.js');
+const { countChanges, liveSignature, savedSignature, statusOf } = await import('../src/abyss/live.js');
 
 check('texte blanc sur un onglet foncé', inkFor('#1d5a3e') === '#fff');
 check('texte foncé sur un onglet clair', inkFor('#9fd8c6') === '#12302c');
@@ -253,8 +254,9 @@ check("l'empreinte ignore le texte long", projectRev(row) === projectRev({ ...ro
 check("l'empreinte suit le nom", projectRev(row) !== projectRev({ ...row, name: 'B' }));
 
 const saved = (slug, rev, onSite = true) => ({ slug, rev, on_site: onSite });
-const live = { projects: [{ slug: 'a', rev: '1' }, { slug: 'b', rev: '1' }], cv: 'h1' };
-const changes = (projects, cv = null) => countChanges({ projects, cv }, live);
+const live = { projects: [{ slug: 'a', rev: '1' }, { slug: 'b', rev: '1' }], notes: [{ id: '7', rev: 'n1' }], cv: 'h1' };
+const note = (rev, id = '7', status = 'published') => ({ id, rev, status });
+const changes = (projects, cv = null, posts = [note('n1')]) => countChanges({ projects, cv, posts }, live);
 check('rien à mettre en ligne', changes([saved('a', '1'), saved('b', '1')]) === 0);
 check('un nouvel ordre compte pour un', changes([saved('b', '1'), saved('a', '1')]) === 1);
 check('un projet modifié', statusOf(saved('a', '2'), live) === 'toPublish');
@@ -266,6 +268,18 @@ const same = [saved('a', '1'), saved('b', '1')];
 check('le CV du dépôt ne compte pas', changes(same, null) === 0);
 check('un nouveau CV compte pour un', changes(same, { hash: 'h2' }) === 1);
 check('le CV déjà en ligne ne compte pas', changes(same, { hash: 'h1' }) === 0);
+check('une note publiée modifiée compte', changes(same, null, [note('n2')]) === 1);
+check('un brouillon de note ne compte pas', changes(same, null, [note('n1'), note('x', '8', 'draft')]) === 0);
+check('une note supprimée mais encore en ligne compte', changes(same, null, []) === 1);
+check('un identifiant numérique est reconnu', changes(same, null, [note('n1', 7)]) === 0);
+check("l'attente se termine quand tout est en ligne",
+  savedSignature({ projects: same, posts: [note('n1', 7)], cv: null }, live) === liveSignature(live));
+check("l'attente dure tant qu'une note diffère",
+  savedSignature({ projects: same, posts: [note('n2')], cv: null }, live) !== liveSignature(live));
+
+const noteRow = { slug: 'a', title: 'A', content_hash: 'c', theme_slugs: ['ia'], updated_at: 1 };
+check('enregistrer une note sans rien changer ne compte pas', noteRev(noteRow) === noteRev({ ...noteRow, updated_at: 2 }));
+check("l'empreinte d'une note suit son contenu", noteRev(noteRow) !== noteRev({ ...noteRow, content_hash: 'd' }));
 
 console.log(`\n${'─'.repeat(60)}`);
 console.log(`${passed} réussi(s), ${failed} échoué(s)`);

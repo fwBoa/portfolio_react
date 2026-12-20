@@ -46,7 +46,7 @@ const fmtDate = (value) =>
       })
     : null;
 
-const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
+const NoteEditor = ({ post, onSaved, onPublished, onCancel, onDeleted }) => {
   const isNew = !post?.id;
 
   const [title, setTitle] = useState(post?.title ?? '');
@@ -122,7 +122,11 @@ const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
     setPending(true);
     try {
       await persist();
-      setNotice('Modifications enregistrées.');
+      setNotice(
+        isPublished
+          ? 'Modifications enregistrées. À mettre en ligne depuis la liste des notes.'
+          : 'Brouillon enregistré.'
+      );
     } catch (err) {
       setError(err.message);
     } finally {
@@ -144,6 +148,7 @@ const NoteEditor = ({ post, onSaved, onCancel, onDeleted }) => {
       const result = await publishPost(id);
       setNotice(result.message);
       onSaved({ ...result.post, content });
+      if (result.deploy.triggered) onPublished();
     } catch (err) {
       setError(err.message);
     } finally {

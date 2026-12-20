@@ -39,7 +39,7 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  * Les routes du blog sont lues depuis la base : si la base est injoignable, on
  * retombe sur les routes statiques et le site reste déployable.
  */
-import { listPublished, getPublishedBySlug, getNeighbours } from '../src/lib/posts.js';
+import { listPublished, getPublishedBySlug, getNeighbours, listNoteRevs } from '../src/lib/posts.js';
 import { themeLabels } from '../src/lib/themes.js';
 import { listOnSite } from '../src/lib/projects.js';
 import { hashOf, readSiteFile } from '../src/lib/files.js';
@@ -143,14 +143,15 @@ const describeError = (error, depth = 0) => {
 
 const resolveRoutes = async () => {
   try {
-    const [posts, projects, cv] = await Promise.all([
+    const [posts, noteRevs, projects, cv] = await Promise.all([
       listPublished(),
+      listNoteRevs(),
       listOnSite(),
       readSiteFile('cv'),
     ]);
     const routes = ['/', '/projets', '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
     log(`${posts.length} article(s) et ${projects.length} projet(s) lus depuis la base.`);
-    return { routes, posts, projects, cv };
+    return { routes, posts, noteRevs, projects, cv };
   } catch (error) {
     const reason = describeError(error);
 
@@ -165,7 +166,7 @@ const resolveRoutes = async () => {
     }
 
     log(`base injoignable (${reason}) — pré-rendu du portfolio et de la liste du blog.`);
-    return { routes: ['/', '/projets', '/blog'], posts: [], projects: [], cv: null };
+    return { routes: ['/', '/projets', '/blog'], posts: [], noteRevs: [], projects: [], cv: null };
   }
 };
 
@@ -537,7 +538,7 @@ try {
     throw new Error('dist/index.html introuvable — lancez `vite build` avant.');
   }
 
-  const { routes, posts, projects, cv } = await resolveRoutes();
+  const { routes, posts, noteRevs, projects, cv } = await resolveRoutes();
   const cards = projects.map((project) => project.card);
 
   // Données de chaque article, lues une fois : le contenu HTML (markdown
@@ -657,6 +658,7 @@ try {
     join(distDir, 'etat.json'),
     JSON.stringify({
       projects: projects.map(({ card, rev }) => ({ slug: card.id, rev })),
+      notes: noteRevs,
       cv: hashOf(readFileSync(cvFile)),
     })
   );

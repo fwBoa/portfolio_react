@@ -8,6 +8,7 @@
  * de l'auteur, pas celui du public. Garder les deux séparés évite qu'une
  * requête publique hérite par erreur de la portée élargie.
  */
+import { CONTENT_HASH, noteRev } from '../../src/lib/posts.js';
 import { getPool } from './db.js';
 import { normalizeThemes, unknownThemes, THEME_SLUGS } from '../../src/lib/themes.js';
 
@@ -22,14 +23,16 @@ const LIST_COLUMNS = `
  * Tous les articles, brouillons compris, du plus récent au plus ancien.
  * Tri par date de dernière modification : c'est l'ordre utile pour travailler,
  * un brouillon qu'on vient d'éditer remonte en tête.
+ *
+ * `rev` dit à l'interface si la version enregistrée est celle du site.
  */
 export async function listAll() {
   const { rows } = await getPool().query(
-    `select ${LIST_COLUMNS}
+    `select ${LIST_COLUMNS}, ${CONTENT_HASH}
      from posts
      order by coalesce(updated_at, created_at) desc`
   );
-  return rows;
+  return rows.map(({ content_hash, ...row }) => ({ ...row, rev: noteRev({ ...row, content_hash }) }));
 }
 
 /** Un article par son identifiant, contenu markdown inclus. */
