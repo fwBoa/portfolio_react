@@ -15,11 +15,6 @@ import { legalSections, privacySections } from '../../data/legal';
  * n'importe quelle page (obligation LCEN art. 6-III), pas seulement depuis
  * l'accueil. Le pied de page et la modale forment donc un seul composant —
  * le bouton et ce qu'il ouvre ne peuvent pas se désynchroniser.
- *
- * Une variante `isDevMode` existe parce que l'accueil a deux mises en forme
- * (page claire et terminal). Sans elle, la vue terminal finissait avec un
- * pied de page clair, ou avec deux pieds de page. Une seule structure, deux
- * habillages : le contenu et les obligations restent identiques.
  */
 
 const legalTabs = [
@@ -27,7 +22,7 @@ const legalTabs = [
   { id: 'privacy', label: 'Confidentialité', sections: privacySections },
 ];
 
-const SiteFooter = ({ isDevMode = false }) => {
+const SiteFooter = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState('legal');
   // La modale se superpose à la page : le focus reste dedans tant qu'elle est
@@ -63,73 +58,57 @@ const SiteFooter = ({ isDevMode = false }) => {
 
   return (
     <>
-      {isDevMode ? (
-        /* Variante terminal : mêmes informations, mise en forme mono. */
-        <footer className="px-5 sm:px-10 lg:px-20 xl:px-24 pb-12 sm:pb-16 lg:pb-20">
-          <div className="max-w-[1400px] mx-auto pt-6 border-t border-dev-border">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <span className="text-[10px] sm:text-xs text-dev-muted">
-                © {new Date().getFullYear()} {site.name}
-              </span>
-              <span className="text-[10px] sm:text-xs text-dev-muted">
-                jean-david@portfolio:~$ exit → logout
-              </span>
+      <footer className="px-5 sm:px-10 lg:px-20 xl:px-24 py-10 sm:py-14 lg:py-20 border-t border-os-border bg-os-surface/30">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 lg:gap-12">
+            <div className="space-y-4">
+              <p className="text-os-text text-xl sm:text-2xl lg:text-3xl font-display font-bold leading-tight">
+                Jean-David
+                <br />
+                Zamblezie
+              </p>
+              <p className="text-os-body text-sm">
+                © {new Date().getFullYear()} — Tous droits réservés.
+              </p>
             </div>
-          </div>
-        </footer>
-      ) : (
-        <footer className="px-5 sm:px-10 lg:px-20 xl:px-24 py-10 sm:py-14 lg:py-20 border-t border-os-border bg-os-surface/30">
-          <div className="max-w-[1400px] mx-auto">
-            <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 lg:gap-12">
-              <div className="space-y-4">
-                <p className="text-os-text text-xl sm:text-2xl lg:text-3xl font-display font-bold leading-tight">
-                  Jean-David
-                  <br />
-                  Zamblezie
-                </p>
-                <p className="text-os-body text-sm">
-                  © {new Date().getFullYear()} — Tous droits réservés.
-                </p>
-              </div>
 
-              {/* `inline-block py-2` : le libellé seul fait 20px de haut, sous
-                  le minimum de 24px exigé par WCAG 2.2 (SC 2.5.8). Le padding
-                  vertical porte la cible à 36px sans déplacer le texte, et
-                  reste invisible puisque la couleur de fond ne change pas. */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-5">
-                <a
-                  href={site.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-                >
-                  GitHub
-                </a>
-                <a
-                  href={site.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-                >
-                  LinkedIn
-                </a>
-                <button
-                  onClick={() => openLegal('privacy')}
-                  className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-                >
-                  Confidentialité
-                </button>
-                <button
-                  onClick={() => openLegal('legal')}
-                  className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
-                >
-                  Mentions légales
-                </button>
-              </div>
+            {/* `inline-block py-2` : le libellé seul fait 20px de haut, sous
+                le minimum de 24px exigé par WCAG 2.2 (SC 2.5.8). Le padding
+                vertical porte la cible à 36px sans déplacer le texte, et
+                reste invisible puisque la couleur de fond ne change pas. */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-5">
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
+              >
+                GitHub
+              </a>
+              <a
+                href={site.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
+              >
+                LinkedIn
+              </a>
+              <button
+                onClick={() => openLegal('privacy')}
+                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
+              >
+                Confidentialité
+              </button>
+              <button
+                onClick={() => openLegal('legal')}
+                className="inline-block py-2 text-os-body hover:text-os-text transition-colors duration-300 text-sm"
+              >
+                Mentions légales
+              </button>
             </div>
           </div>
-        </footer>
-      )}
+        </div>
+      </footer>
 
       {/* ===== MODALE LÉGALE ===== */}
       {typeof document !== 'undefined' &&

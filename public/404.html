@@ -43,12 +43,7 @@
         --surface: #f0f5f5;
         --border: #d0e0e0;
         --text: #2d6b6b;
-        --muted: #6b9e9e;
-        --dev-bg: #0a0a0a;
-        --dev-border: #222222;
-        --dev-text: #e5e5e5;
-        --dev-muted: #666666;
-        --dev-green: #00ff41;
+        --muted: #457878;
       }
 
       body {
@@ -199,25 +194,6 @@
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem 1.5rem;
-      }
-
-      /* Mode terminal — préférence système */
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: var(--dev-bg);
-          --surface: #111111;
-          --border: var(--dev-border);
-          --text: var(--dev-green);
-          --muted: var(--dev-muted);
-        }
-        body { color: var(--dev-text); }
-        h1 { color: var(--dev-border); }
-        p { color: var(--dev-muted); }
-        .path { color: var(--dev-green); }
-        .btn-primary { background: var(--dev-green); color: #000; border-color: var(--dev-green); }
-        .btn-primary:hover { background: transparent; color: var(--dev-green); }
-        .btn-ghost:hover { color: var(--dev-green); border-color: var(--dev-green); }
-        footer a:hover { color: var(--dev-green); }
       }
     </style>
   </head>
