@@ -35,7 +35,7 @@ minutes avant que la note apparaisse en ligne.
   `/projets/img/`, sous un nom qui change avec elles.
 - **L'ancre** (`/projets#lys`) suit le nom d'un brouillon, puis se fige dès que
   le projet est sur le site.
-- **Choisi dans le classeur, un projet remplit l'écran** : son nom, sa phrase
+- **« Voir plus », sous la fiche, ouvre le projet en plein écran** : son nom, sa phrase
   courte, sa description et ses liens, sur la couleur de son onglet. Une image
   sombre peut occuper tout l'écran. « Voir le plein écran » en montre le résultat.
 - **La page d'un projet** (`/projets/lys`) est une suite de parties : un titre,
