@@ -302,3 +302,55 @@
     padding-inline: max(48px, calc((100vw - 1240px) / 2 + 48px)) !important;
   }
 }
+
+/* ── De la fiche à sa page ───────────────────────────────────────────────
+   Le navigateur agrandit la fiche jusqu'à sa place sur la page, et la range au
+   retour. Ceux qui ne savent pas le faire changent de page comme avant. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.pj-card {
+  view-transition-name: fiche;
+}
+
+/* La nouvelle image se pose sur l'ancienne, qui ne s'efface qu'ensuite. Le
+   fondu du navigateur additionne les deux : la page flashait en blanc. */
+::view-transition-new(*) {
+  animation: vt-in 0.14s both;
+}
+
+::view-transition-old(*) {
+  animation: vt-out 0.1s 0.14s both;
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Même cadre pour les deux : les images restent superposées. */
+::view-transition-old(fiche),
+::view-transition-new(fiche) {
+  height: 100%;
+}
+
+/* L'onglet dépasse du cadre. Sur téléphone il s'élargit : on ne garde que le
+   nouveau, sans quoi le nom se dédouble. */
+::view-transition-old(fiche) {
+  clip-path: inset(0);
+}
+
+::view-transition-group(fiche) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}

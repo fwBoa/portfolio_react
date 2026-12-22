@@ -2,14 +2,11 @@
  * Projets du site, lus dans la base au moment du build.
  *
  * Seuls les projets « sur le site » sortent par ici : un brouillon ne quitte
- * jamais l'administration. Le texte long n'est pas lu, puisqu'aucune page ne
- * l'affiche encore.
+ * jamais l'administration.
  */
 import { createHash } from 'node:crypto';
 import { getPool, hasDatabase } from './db.js';
 import { inkFor } from './project-format.js';
-
-const EXTENSIONS = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
 /**
  * Empreinte de ce que le site montre d'un projet.
@@ -31,6 +28,7 @@ export function projectRev(row) {
     row.code_url,
     row.image_hash,
     Number(row.image_top).toFixed(3),
+    row.page,
   ];
   return createHash('sha256').update(JSON.stringify(shown)).digest('hex').slice(0, 12);
 }
@@ -38,14 +36,15 @@ export function projectRev(row) {
 /**
  * Projets du site, dans l'ordre du classeur.
  *
- * `card` est ce que reçoit la page ; `file` et `data`, l'image à écrire. Le nom
- * du fichier porte son empreinte : il peut rester en cache pour toujours.
+ * `card` est la fiche telle que la reçoit le classeur, `page` le contenu de la
+ * page du projet, et `data` l'image d'origine. Les fichiers qui en sont tirés
+ * portent son empreinte (`stem`) : ils peuvent rester en cache pour toujours.
  */
 export async function listOnSite() {
   if (!hasDatabase) return [];
   const { rows } = await getPool().query(
     `select slug, name, tint, line, what, tools, date_label, url, code_url,
-            image_type, image_hash, image_top, updated_at,
+            image_hash, image_top, page, updated_at,
             encode(image, 'base64') as image_data
      from projects
      where on_site
@@ -53,11 +52,12 @@ export async function listOnSite() {
   );
 
   return rows.map((row) => {
-    const file = `projets/img/${row.slug}-${row.image_hash.slice(0, 10)}.${EXTENSIONS[row.image_type]}`;
+    const stem = `projets/img/${row.slug}-${row.image_hash.slice(0, 10)}`;
     return {
       rev: projectRev(row),
       updatedAt: row.updated_at,
-      file,
+      stem,
+      page: row.page,
       data: Buffer.from(row.image_data, 'base64'),
       card: {
         id: row.slug,
@@ -70,8 +70,20 @@ export async function listOnSite() {
         date: row.date_label ?? undefined,
         url: row.url ?? undefined,
         code: row.code_url ?? undefined,
-        image: { src: `/${file}`, top: Number(row.image_top) },
+        image: { src: `/${stem}.webp`, top: Number(row.image_top) },
+        // Sans page, la fiche mène droit au lien du projet.
+        page: row.page.length > 0,
       },
     };
   });
+}
+
+/** Images des pages : empreinte → contenu. */
+export async function readPageImages(hashes) {
+  if (hashes.length === 0) return new Map();
+  const { rows } = await getPool().query(
+    `select hash, encode(data, 'base64') as data from project_images where hash = any($1)`,
+    [hashes]
+  );
+  return new Map(rows.map((row) => [row.hash, Buffer.from(row.data, 'base64')]));
 }

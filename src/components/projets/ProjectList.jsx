@@ -23,6 +23,11 @@ const ProjectList = ({ items, heading: Heading = 'h2' }) => (
           {[project.tools.join(', '), project.date].filter(Boolean).join('. ')}
         </p>
         <p className="mt-2 flex flex-wrap gap-x-6">
+          {project.page && (
+            <a className="pj-link" href={`/projets/${project.id}`}>
+              Découvrir {project.name}
+            </a>
+          )}
           {project.url && (
             <a className="pj-link" href={project.url} target="_blank" rel="noopener noreferrer">
               Voir le projet ↗

@@ -227,7 +227,7 @@ check(
 
 console.log('\n7. Projets : règles et comparaison avec le site\n');
 
-const { inkFor, missingForSite, LIMITS } = await import('../src/lib/project-format.js');
+const { columnsFor, imagesOf, inkFor, missingForSite, LIMITS } = await import('../src/lib/project-format.js');
 const { validateProjectInput } = await import('../api/_lib/projects-admin.js');
 const { projectRev } = await import('../src/lib/projects.js');
 const { noteRev } = await import('../src/lib/posts.js');
@@ -248,9 +248,21 @@ check('une image déguisée est refusée', refused({ image: Buffer.from('<svg on
 check('une image WebP est acceptée', validateProjectInput({ image: webp.toString('base64') }).values.image?.type === 'image/webp');
 check('un champ absent reste inchangé', Object.keys(validateProjectInput({ name: 'A' }).values).join() === 'name');
 
+const imageHash = 'a'.repeat(64);
+const pageOf = (page) => validateProjectInput({ page }).values.page;
+check('une page complète est acceptée', imagesOf(pageOf([{ title: ' T ', images: [{ hash: imageHash, link: 'https://x.fr' }] }])).join() === imageHash);
+check('une partie vide est écartée', pageOf([{ title: ' ' }, { title: 'T' }]).length === 1);
+check('un champ inconnu est écarté', Object.keys(pageOf([{ title: 'T', style: 'x' }])[0]).join() === 'title,text,images');
+check('une image sans empreinte valide est refusée', refused({ page: [{ images: [{ hash: '../x' }] }] }));
+check('un lien javascript: est refusé dans la page', refused({ page: [{ images: [{ hash: imageHash, link: 'javascript:alert(1)' }] }] }));
+check('trop de parties : refus', refused({ page: Array(LIMITS.parts + 1).fill({ title: 'T' }) }));
+check("trop d'images : refus", refused({ page: [{ images: Array(LIMITS.images + 1).fill({ hash: imageHash }) }] }));
+check('une page qui n’est pas une liste est refusée', refused({ page: 'x' }) && refused({ page: null }));
+check('images par ligne', [1, 2, 3, 4, 5, 6, 7, 8, 9, 12].map(columnsFor).join() === '1,2,3,4,5,3,4,4,3,4');
+
 const row = { slug: 'a', name: 'A', tint: '#112233', line: 'L', tools: ['x'], image_hash: 'h', image_top: 0.42 };
 check("l'empreinte ignore l'arrondi du cadrage en base", projectRev(row) === projectRev({ ...row, image_top: 0.41999998 }));
-check("l'empreinte ignore le texte long", projectRev(row) === projectRev({ ...row, body: 'brouillon' }));
+check("l'empreinte suit la page", projectRev(row) !== projectRev({ ...row, page: [{ title: 'T', text: '', images: [] }] }));
 check("l'empreinte suit le nom", projectRev(row) !== projectRev({ ...row, name: 'B' }));
 
 const saved = (slug, rev, onSite = true) => ({ slug, rev, on_site: onSite });

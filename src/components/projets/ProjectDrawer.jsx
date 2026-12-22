@@ -210,9 +210,9 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
           <a
             ref={rectoRef}
             className="pj-card"
-            href={project.url ?? project.code}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(project.page
+              ? { href: `/projets/${project.id}` }
+              : { href: project.url ?? project.code, target: '_blank', rel: 'noopener noreferrer' })}
             tabIndex={-1}
             aria-hidden="true"
             style={{ width: box.w, height: box.h, left: box.x - box.w / 2, top: box.y - box.h / 2 }}
@@ -228,12 +228,22 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
             <button type="button" className="pj-step" aria-label="Fiche précédente" onClick={() => step(-1)}>
               ←
             </button>
-            {project.url && (
-              <a className="pj-main" href={project.url} target="_blank" rel="noopener noreferrer">
-                Voir le projet ↗
+            {project.page && (
+              <a className="pj-main" href={`/projets/${project.id}`}>
+                Découvrir
               </a>
             )}
-            {project.code && (
+            {project.url && (
+              <a
+                className={project.page ? undefined : 'pj-main'}
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {project.page ? 'Ouvrir' : 'Voir le projet'} ↗
+              </a>
+            )}
+            {project.code && !(project.page && project.url) && (
               <a
                 className={project.url ? undefined : 'pj-main'}
                 href={project.code}
