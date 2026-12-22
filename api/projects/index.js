@@ -2,7 +2,7 @@
  * Projets — administration.
  *
  *   GET    /api/projects       liste (brouillons compris)
- *   GET    /api/projects?id=   un projet, texte long inclus
+ *   GET    /api/projects?id=   un projet
  *   POST   /api/projects       création
  *   PATCH  /api/projects?id=   mise à jour des champs fournis
  *   PUT    /api/projects       ordre du classeur : { order: [ids] }
@@ -17,7 +17,7 @@ import {
   getProject,
   listProjects,
   orderProjects,
-  refusalForSite,
+  refusalFor,
   updateProject,
   validateProjectInput,
 } from '../_lib/projects-admin.js';
@@ -47,7 +47,7 @@ export default route(
 
     if (req.method === 'POST') {
       const { errors, values } = validateProjectInput({ ...body, name: body.name ?? '' });
-      const refusal = errors[0] ?? (await refusalForSite(null, values));
+      const refusal = errors[0] ?? (await refusalFor(null, values));
       if (refusal) return fail(res, 400, refusal);
       return res.status(201).json({ project: await createProject(values) });
     }
@@ -62,7 +62,7 @@ export default route(
 
     if (req.method === 'PATCH') {
       const { errors, values } = validateProjectInput(body);
-      const refusal = errors[0] ?? (await refusalForSite(existing, values));
+      const refusal = errors[0] ?? (await refusalFor(existing, values));
       if (refusal) return fail(res, 400, refusal);
       return res.status(200).json({ project: await updateProject(existing, values) });
     }
