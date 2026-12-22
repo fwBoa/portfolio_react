@@ -149,59 +149,6 @@
   width: 100%;
 }
 
-.pj-bar {
-  position: absolute;
-  right: 0;
-  left: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 22px;
-  font-weight: 500;
-  animation: pj-appear 0.25s backwards;
-}
-
-.pj-bar :is(a, button) {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.pj-bar :is(a, button):hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-
-.pj-bar .pj-step {
-  min-width: 44px;
-  justify-content: center;
-  font-size: 20px;
-}
-
-.pj-bar .pj-step:hover {
-  text-decoration: none;
-}
-
-.pj-bar .pj-main {
-  padding: 0 20px;
-  border-radius: 999px;
-  background: #2d6b6b;
-  color: #ffffff;
-}
-
-.pj-bar .pj-main:hover {
-  background: #1f5555;
-  text-decoration: none;
-}
-
-@keyframes pj-appear {
-  from {
-    opacity: 0;
-  }
-}
-
 /* ── Une colonne : titre, meuble, liste ──────────────────────────────────
    860 px, comme NARROW dans drawerScene.js. */
 @media (max-width: 859px) {
@@ -252,19 +199,6 @@
     width: min(100%, 350px);
     margin-top: 8px;
   }
-
-  .pj-bar {
-    gap: 0 6px;
-    font-size: 14px;
-  }
-
-  .pj-bar .pj-main {
-    padding: 0 14px;
-  }
-
-  .pj-bar > :not(.pj-step, .pj-main) {
-    padding: 0 4px;
-  }
 }
 
 /* Téléphone bas : le meuble garde la place. La liste sort de l'écran mais reste
@@ -304,15 +238,15 @@
 }
 
 /* ── De la fiche à sa page ───────────────────────────────────────────────
-   Le navigateur agrandit la fiche jusqu'à sa place sur la page, et la range au
-   retour. Ceux qui ne savent pas le faire changent de page comme avant. */
+   Le navigateur amène l'image du plein écran à sa place sur la page, et la
+   ramène au retour. Ceux qui ne savent pas le faire changent de page comme avant. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
 }
 
-.pj-card {
+.im-layer:last-of-type img {
   view-transition-name: fiche;
 }
 

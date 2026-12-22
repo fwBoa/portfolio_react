@@ -1,0 +1,218 @@
+/* ── Un projet choisi remplit l'écran ────────────────────────────────────
+   La couleur de son onglet devient celle de l'écran. */
+.im {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.im-layer {
+  --edge: max(4vw, 28px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(250px, 30vw) minmax(0, 1fr);
+  gap: 3vw;
+  padding: var(--edge) 0 0 var(--edge);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  isolation: isolate; /* la couche du dessus cache tout, texte compris */
+  background: var(--tint);
+  color: var(--ink);
+  touch-action: pan-y;
+}
+
+.im-name {
+  z-index: 1;
+  grid-column: 1 / -1;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: min(9.4vw, 20vh);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.im-about {
+  z-index: 1;
+  align-self: end;
+  padding-bottom: calc(var(--edge) + 48px);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.im-line {
+  margin-bottom: 0.5em;
+  font-weight: 600;
+}
+
+.im-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 14px;
+}
+
+.im-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.im-media {
+  min-height: 0;
+}
+
+.im-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 18px 0 0;
+  object-fit: cover;
+}
+
+/* L'image fait tout l'écran ; un voile garde le texte lisible. */
+.im-layer[data-full] .im-media {
+  position: absolute;
+  inset: 0;
+}
+
+.im-layer[data-full] .im-media::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(75deg, rgb(0 0 0 / 0.72), transparent 48%);
+  content: '';
+}
+
+.im-layer[data-full] img {
+  border-radius: 0;
+}
+
+/* Le texte arrive quand la couleur a pris sa place, et part avant elle. */
+.im-name,
+.im-about {
+  animation: im-in 0.55s 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.im-about {
+  animation-delay: 0.36s;
+}
+
+@keyframes im-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+[data-leaving] > :not(.im-media),
+[data-leaving] > .im-media::after,
+.im-tools[data-leaving] {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+/* ── Commandes ─────────────────────────────────────────────────────────── */
+.im-tools {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--ink);
+  pointer-events: none;
+  transition: color 0.4s 0.15s;
+}
+
+.im-tools button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.im-tools svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.im :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.im-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.im-steps {
+  position: absolute;
+  bottom: calc(max(4vw, 28px) - 12px);
+  left: calc(max(4vw, 28px) - 14px);
+  display: flex;
+}
+
+/* ── Une colonne ───────────────────────────────────────────────────────── */
+@media (max-width: 859px) {
+  .im-layer {
+    --edge: 22px;
+    grid-template: auto auto minmax(200px, 1fr) / minmax(0, 1fr);
+    gap: 16px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 82px);
+  }
+
+  .im-name {
+    margin-left: -0.03em;
+    font-size: min(19vw, 13svh, (100vw - 44px) / (var(--letters) * 0.66));
+    white-space: normal;
+  }
+
+  .im-about {
+    align-self: start;
+    padding: 0 var(--edge) 0 0;
+  }
+
+  .im-links {
+    margin-top: 6px;
+  }
+
+  .im-layer[data-full] {
+    align-content: end;
+    grid-template-rows: auto auto;
+    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .im-layer[data-full] .im-media::after {
+    background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.85) 82%);
+  }
+
+  .im-close {
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
+    right: 12px;
+  }
+
+  .im-steps {
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
+    bottom: auto;
+    left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-name,
+  .im-about {
+    animation: none;
+  }
+}

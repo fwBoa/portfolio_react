@@ -46,7 +46,7 @@ export function cardBox(width, height) {
   const narrow = width < NARROW;
   const tabRatio = CARD.tab / CARD.h;
   const topEdge = 80; // sous l'en-tête
-  const bottomEdge = height - 72; // au-dessus des commandes
+  const bottomEdge = height - 72;
   const w = Math.min(
     narrow ? width - 32 : 780,
     ((bottomEdge - topEdge) / (1 + tabRatio)) * 1.6,
@@ -538,6 +538,19 @@ export async function createDrawer({
         picked = index;
         cards[index].outTo = 1;
         if (calm) cards[index].out = 1;
+        wake();
+      }),
+    /** Change la fiche sortie sans mouvement : elle est cachée par le plein écran. */
+    swap: (index) =>
+      enqueue(() => {
+        if (index === picked || picked < 0) return;
+        dismiss();
+        Object.assign(cards[picked], { out: 0, outTo: 0 });
+        picked = index;
+        Object.assign(cards[index], { out: 1, outTo: 1 });
+        shown = true;
+        onShow(index, cards[index].art);
+        cards[index].mesh.visible = false;
         wake();
       }),
     putAway: () =>
