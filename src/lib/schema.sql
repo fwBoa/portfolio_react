@@ -186,8 +186,7 @@ create table if not exists projects (
   name          text        not null,
   tint          text        not null default '#2d6b6b',
 
-  -- Textes. `line` s'affiche sur la page du projet ; `what` ne sert qu'aux
-  -- moteurs, aux IA et aux lecteurs d'écran.
+  -- Textes du projet en plein écran : une phrase, puis quelques lignes.
   line          text,
   what          text,
 
@@ -204,7 +203,9 @@ create table if not exists projects (
   image         bytea,
   image_type    text,
   image_hash    text,
-  image_top     real        not null default 0,  -- cadrage (0 : haut, 1 : bas)
+  image_top     real        not null default 0,    -- cadrage (0 : haut, 1 : bas)
+  image_left    real        not null default 0.5,  -- cadrage (0 : gauche, 1 : droite)
+  image_full    boolean     not null default false, -- l'image remplit l'écran du projet
 
   position      integer     not null default 0,
   on_site       boolean     not null default false,
@@ -226,9 +227,11 @@ create table if not exists projects (
 );
 
 -- MIGRATION 22/12/2026 — `create table if not exists` ne modifie pas une table
--- existante : la colonne s'ajoute donc aussi ici.
+-- existante : ces colonnes s'ajoutent donc aussi ici.
 alter table projects
-  add column if not exists page jsonb not null default '[]';
+  add column if not exists page jsonb not null default '[]',
+  add column if not exists image_left real not null default 0.5,
+  add column if not exists image_full boolean not null default false;
 
 -- `page` remplace `body`, un texte long que rien n'affichait. La colonne ne part
 -- que si elle est vide : un texte déjà écrit n'est jamais effacé.

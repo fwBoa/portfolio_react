@@ -29,6 +29,8 @@ export function projectRev(row) {
     row.image_hash,
     Number(row.image_top).toFixed(3),
     row.page,
+    Number(row.image_left).toFixed(3),
+    row.image_full,
   ];
   return createHash('sha256').update(JSON.stringify(shown)).digest('hex').slice(0, 12);
 }
@@ -44,7 +46,7 @@ export async function listOnSite() {
   if (!hasDatabase) return [];
   const { rows } = await getPool().query(
     `select slug, name, tint, line, what, tools, date_label, url, code_url,
-            image_hash, image_top, page, updated_at,
+            image_hash, image_top, image_left, image_full, page, updated_at,
             encode(image, 'base64') as image_data
      from projects
      where on_site
@@ -70,7 +72,12 @@ export async function listOnSite() {
         date: row.date_label ?? undefined,
         url: row.url ?? undefined,
         code: row.code_url ?? undefined,
-        image: { src: `/${stem}.webp`, top: Number(row.image_top) },
+        image: {
+          src: `/${stem}.webp`,
+          top: Number(row.image_top),
+          left: Number(row.image_left),
+          full: row.image_full,
+        },
         // Sans page, la fiche mène droit au lien du projet.
         page: row.page.length > 0,
       },
