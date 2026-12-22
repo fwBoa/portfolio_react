@@ -1,10 +1,12 @@
-import { useEffect, useId, useMemo, useState } from 'react';
-import { marked } from 'marked';
+import { useEffect, useState } from 'react';
 import { deleteProject, getProject, projectImageUrl, saveProject } from '../api';
 import { LIMITS, missingForSite } from '../../lib/project-format';
+import Field from '../Field';
 import FileDrop from '../FileDrop';
 import { PageHead } from '../Shell';
 import CardPreview from './CardPreview';
+import PageEditor from './PageEditor';
+import PagePreview from './PagePreview';
 import { loadImage, prepareImage } from './image';
 import { repositoryVisibility } from './repository';
 
@@ -15,7 +17,7 @@ const EMPTY = {
   code_url: '',
   line: '',
   what: '',
-  body: '',
+  page: [],
   tools: '',
   date_label: '',
   image_top: 0,
@@ -26,69 +28,7 @@ const toForm = (project) => ({
   tools: (project.tools ?? []).join(', '),
 });
 
-const INPUT =
-  'w-full rounded-lg border border-[#a9c4c4] bg-white px-3 py-2.5 text-os-reading focus-visible:border-os-text';
-
-/** Champ avec son libellé et son aide, reliés pour les lecteurs d'écran. */
-const Field = ({ label, hint, warn, as: Tag = 'input', className = '', ...props }) => {
-  const id = useId();
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
-        {label}
-      </label>
-      <Tag id={id} aria-describedby={hint ? `${id}-aide` : undefined} className={INPUT} {...props} />
-      {hint && (
-        <p id={`${id}-aide`} className={`mt-1.5 text-[13px] ${warn ? 'text-[#8a4b12]' : 'text-os-body'}`}>
-          {hint}
-        </p>
-      )}
-    </div>
-  );
-};
-
-/** Texte long en markdown, avec son aperçu. */
-const LongText = ({ value, onChange }) => {
-  const id = useId();
-  const [preview, setPreview] = useState(false);
-  const html = useMemo(() => (preview ? marked.parse(value || '_Rien à afficher._') : ''), [preview, value]);
-
-  return (
-    <div>
-      <div className="mb-1.5 flex items-end justify-between gap-4">
-        <label htmlFor={id} className="text-sm font-medium">
-          Texte long
-        </label>
-        <button
-          type="button"
-          aria-pressed={preview}
-          onClick={() => setPreview(!preview)}
-          className="min-h-8 text-sm text-os-text underline underline-offset-4"
-        >
-          {preview ? 'Écrire' : 'Aperçu'}
-        </button>
-      </div>
-      {preview ? (
-        <div
-          className="article-body min-h-[300px] rounded-lg border border-os-border p-5"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      ) : (
-        <textarea
-          id={id}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          rows={12}
-          aria-describedby={`${id}-aide`}
-          className={`${INPUT} resize-y font-mono text-[13px] leading-relaxed`}
-        />
-      )}
-      <p id={`${id}-aide`} className="mt-1.5 text-[13px] text-os-body">
-        En markdown, comme une note. Pas encore affiché sur le site : il servira à la future page du projet.
-      </p>
-    </div>
-  );
-};
+const toolList = (text) => [...new Set(text.split(',').map((tool) => tool.trim()).filter(Boolean))];
 
 /**
  * Éditeur d'un projet.
@@ -109,11 +49,15 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
   const [visibility, setVisibility] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(!isNew);
+  const [sending, setSending] = useState(0); // parties dont les images partent
+  const [previewing, setPreviewing] = useState(false);
 
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target?.value ?? event }));
 
-  // La liste ne porte ni le texte long ni l'image : on les charge ici, et on
-  // bloque l'enregistrement d'ici là pour ne pas effacer ce qu'on n'a pas lu.
+  const setPage = (change) => setForm((prev) => ({ ...prev, page: change(prev.page) }));
+
+  // Le projet a pu changer depuis la liste : on le relit, et on bloque
+  // l'enregistrement d'ici là pour ne pas effacer ce qu'on n'a pas lu.
   useEffect(() => {
     if (isNew) return undefined;
     let active = true;
@@ -137,7 +81,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
     };
   }, [isNew, project]);
 
-  const dirty = upload !== null || JSON.stringify(form) !== saved;
+  const dirty = upload !== null || sending > 0 || JSON.stringify(form) !== saved;
   useEffect(() => {
     unsaved.current = dirty;
     return () => {
@@ -193,7 +137,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
       const { project: row } = await saveProject(project.id, {
         ...form,
         image_top: Number(form.image_top),
-        tools: form.tools.split(',').map((tool) => tool.trim()).filter(Boolean),
+        tools: toolList(form.tools),
         on_site: onSite,
         ...(upload && { image: upload }),
       });
@@ -226,7 +170,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
         <p className="text-sm text-os-body">{project.on_site ? 'Sur le site' : 'Brouillon'}</p>
       </PageHead>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-11">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-11">
         <aside className="max-w-[380px] lg:sticky lg:top-9 lg:order-2">
           <h2 className="mb-2.5 text-sm text-os-body">Aperçu de la fiche</h2>
           <CardPreview
@@ -239,8 +183,8 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
           />
         </aside>
 
-        <form onSubmit={(event) => event.preventDefault()}>
-          <fieldset disabled={pending} className="grid gap-6">
+        <form className="min-w-0" onSubmit={(event) => event.preventDefault()}>
+          <fieldset disabled={pending} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
             <div>
               <p className="mb-1.5 text-sm font-medium">Image</p>
               <FileDrop accept="image/*" label="Fichier image" onFile={pickImage}>
@@ -277,7 +221,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                 value={form.name}
                 onChange={set('name')}
                 maxLength={LIMITS.name}
-                hint={project.on_site ? `zamblezie.fr/projets#${project.slug}` : 'C’est l’onglet de la fiche.'}
+                hint={project.on_site ? `zamblezie.fr/projets${form.page.length > 0 ? '/' : '#'}${project.slug}` : 'C’est l’onglet de la fiche.'}
               />
               <Field
                 label="Couleur de l’onglet"
@@ -307,7 +251,13 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               />
             </div>
 
-            <Field label="Phrase courte" value={form.line} onChange={set('line')} maxLength={LIMITS.line} />
+            <Field
+              label="Phrase courte"
+              value={form.line}
+              onChange={set('line')}
+              maxLength={LIMITS.line}
+              hint="Le titre de la page du projet, sous son image."
+            />
             <Field
               as="textarea"
               rows={3}
@@ -315,7 +265,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               value={form.what}
               onChange={set('what')}
               maxLength={LIMITS.what}
-              hint="Ces deux textes ne s’affichent pas sur la page. Ils servent à Google, aux IA et aux lecteurs d’écran."
+              hint="Ne s’affiche pas. Elle sert à Google, aux IA et aux lecteurs d’écran."
             />
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -329,7 +279,34 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               />
             </div>
 
-            <LongText value={form.body} onChange={set('body')} />
+            <section aria-labelledby="page-titre">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4">
+                <div>
+                  <h2 id="page-titre" className="text-sm font-medium">
+                    Page du projet
+                  </h2>
+                  <p className="text-[13px] text-os-body">
+                    {form.page.length > 0
+                      ? 'Un titre et des images par partie suffisent.'
+                      : 'Sans partie, le projet n’a pas de page : sa fiche mène droit à son lien.'}
+                  </p>
+                </div>
+                {form.page.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewing(true)}
+                    className="min-h-11 text-sm text-os-text underline underline-offset-4"
+                  >
+                    Voir l’aperçu
+                  </button>
+                )}
+              </div>
+              <PageEditor
+                page={form.page}
+                onChange={setPage}
+                onBusy={(delta) => setSending((count) => count + delta)}
+              />
+            </section>
 
             <div className="sticky bottom-0 -mx-5 border-t border-os-border bg-white px-5 py-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
               {error && (
@@ -342,7 +319,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                   <>
                     <button
                       type="button"
-                      disabled={missing.length > 0}
+                      disabled={missing.length > 0 || sending > 0}
                       onClick={() => save(true, (name) => `${name} est enregistré.`)}
                       className="portfolio-action portfolio-action-primary disabled:opacity-45"
                     >
@@ -350,7 +327,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                     </button>
                     <button
                       type="button"
-                      disabled={!form.name.trim()}
+                      disabled={!form.name.trim() || sending > 0}
                       onClick={() => save(false, (name) => `${name} quitte le classeur.`)}
                       className="portfolio-action disabled:opacity-45"
                     >
@@ -361,7 +338,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                   <>
                     <button
                       type="button"
-                      disabled={missing.length > 0}
+                      disabled={missing.length > 0 || sending > 0}
                       onClick={() => save(true, (name) => `${name} rejoint le classeur.`)}
                       className="portfolio-action portfolio-action-primary disabled:opacity-45"
                     >
@@ -369,7 +346,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                     </button>
                     <button
                       type="button"
-                      disabled={!form.name.trim()}
+                      disabled={!form.name.trim() || sending > 0}
                       onClick={() => save(false, (name) => `${name} est gardé en brouillon.`)}
                       className="portfolio-action disabled:opacity-45"
                     >
@@ -386,6 +363,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                     )}
                   </>
                 )}
+                {sending > 0 && <p className="text-[13px] text-os-body">Les images partent…</p>}
                 {missing.length > 0 && (
                   <p className="text-[13px] text-os-body">Pour le site, il manque {missing.join(', ')}.</p>
                 )}
@@ -394,6 +372,17 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
           </fieldset>
         </form>
       </div>
+
+      {previewing && (
+        <PagePreview
+          form={form}
+          tools={toolList(form.tools)}
+          image={image}
+          index={index}
+          count={count}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
     </>
   );
 };
