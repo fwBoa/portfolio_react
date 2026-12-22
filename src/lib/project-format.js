@@ -20,7 +20,16 @@ export const LIMITS = {
   tool: 30,
   url: 300,
   /** Taille d'une image enregistrée, en octets. L'administration la réduit avant. */
-  image: 1_500_000,
+  image: 2_500_000,
+  /** Page d'un projet. */
+  parts: 12,
+  partTitle: 60,
+  partText: 1000,
+  images: 12,
+  caption: 60,
+  alt: 200,
+  /** Plus long que celui d'un projet : l'adresse d'une fleur de Lys fait 800 signes. */
+  link: 1200,
   /** Une fonction Vercel reçoit 4,5 Mo au plus, et le base64 ajoute un tiers. */
   cv: 3_000_000,
 };
@@ -44,6 +53,21 @@ export function inkFor(tint) {
   const white = contrast('#ffffff', tint);
   return white >= 4.5 || white >= contrast(DARK_INK, tint) ? '#fff' : DARK_INK;
 }
+
+/**
+ * Page d'un projet : une liste de parties, dans l'ordre.
+ *
+ *   { title, text, images: [{ hash, caption, alt, link }] }
+ *
+ * Tout est facultatif, mais une partie vide n'est pas gardée.
+ */
+export const isFilled = ({ title, text, images }) => Boolean(title || text || images.length);
+
+/** Images par ligne, selon leur nombre : la page n'a rien à régler. */
+export const columnsFor = (count) => (count <= 5 ? count : count % 3 === 0 && count < 12 ? 3 : 4);
+
+/** Empreintes des images d'une page. */
+export const imagesOf = (page) => page.flatMap((part) => part.images.map((image) => image.hash));
 
 /**
  * Ce qui manque à un projet pour aller sur le site, en clair.

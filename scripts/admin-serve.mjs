@@ -39,6 +39,7 @@ const ROUTES = {
   '/api/posts/publish': '../api/posts/publish.js',
   '/api/projects': '../api/projects/index.js',
   '/api/projects/image': '../api/projects/image.js',
+  '/api/projects/media': '../api/projects/media.js',
   '/api/cv': '../api/cv.js',
   '/api/publish': '../api/publish.js',
 };

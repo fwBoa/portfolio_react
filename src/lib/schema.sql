@@ -186,11 +186,15 @@ create table if not exists projects (
   name          text        not null,
   tint          text        not null default '#2d6b6b',
 
-  -- Textes. `line` et `what` servent aux moteurs, aux IA et aux lecteurs
-  -- d'écran ; `body` (markdown) est réservé à la future page du projet.
+  -- Textes. `line` s'affiche sur la page du projet ; `what` ne sert qu'aux
+  -- moteurs, aux IA et aux lecteurs d'écran.
   line          text,
   what          text,
-  body          text,
+
+  -- Page du projet : une liste de parties, voir src/lib/project-format.js.
+  -- Vide, le projet n'a pas de page et sa fiche mène droit à son lien.
+  page          jsonb       not null default '[]',
+
   tools         text[]      not null default '{}',
   date_label    text,
 
@@ -221,6 +225,27 @@ create table if not exists projects (
   )
 );
 
+-- MIGRATION 22/12/2026 — `create table if not exists` ne modifie pas une table
+-- existante : la colonne s'ajoute donc aussi ici.
+alter table projects
+  add column if not exists page jsonb not null default '[]';
+
+-- `page` remplace `body`, un texte long que rien n'affichait. La colonne ne part
+-- que si elle est vide : un texte déjà écrit n'est jamais effacé.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_name = 'projects' and column_name = 'body'
+  ) then
+    if exists (select 1 from projects where coalesce(body, '') <> '') then
+      raise warning 'Migration : projects.body contient du texte, colonne conservée.';
+    else
+      alter table projects drop column body;
+    end if;
+  end if;
+end $$;
+
 create index if not exists projects_sur_le_site_idx
   on projects (position)
   where on_site;
@@ -229,6 +254,19 @@ drop trigger if exists projects_updated_at on projects;
 create trigger projects_updated_at
   before update on projects
   for each row execute function set_updated_at();
+
+-- Images des pages de projet, désignées par leur empreinte. Une image est
+-- envoyée dès qu'on la dépose, avant d'enregistrer le projet : elle n'est donc
+-- rattachée à aucun. Celles que plus aucune page ne montre sont effacées après
+-- un jour (voir api/_lib/page-images.js).
+create table if not exists project_images (
+  hash        text        primary key,
+  type        text        not null,
+  width       integer     not null,
+  height      integer     not null,
+  data        bytea       not null,
+  created_at  timestamptz not null default now()
+);
 
 -- ============================================================================
 -- FICHIERS DU SITE

@@ -4,16 +4,17 @@
  * Le site public passe par `src/lib/projects.js`, qui ne connaît que les
  * projets « sur le site ».
  */
-import { createHash } from 'node:crypto';
-import { LIMITS, missingForSite } from '../../src/lib/project-format.js';
+import { LIMITS, imagesOf, isFilled, missingForSite } from '../../src/lib/project-format.js';
 import { projectRev } from '../../src/lib/projects.js';
 import { getPool } from './db.js';
+import { readImage } from './images.js';
+import { dropUnusedImages, unknownImages } from './page-images.js';
 import { slugify } from './posts-admin.js';
 
-/** Tout sauf l'image et le texte long, trop lourds pour une liste. */
+/** Tout sauf l'image, trop lourde pour une liste. */
 const COLUMNS = `
   id, slug, name, tint, line, what, tools, date_label, url, code_url,
-  image_hash, image_top, position, on_site, created_at, updated_at
+  image_hash, image_top, page, position, on_site, created_at, updated_at
 `;
 
 const withRev = (row) => row && { ...row, rev: projectRev(row) };
@@ -28,7 +29,7 @@ export async function listProjects() {
 }
 
 export async function getProject(id) {
-  const { rows } = await getPool().query(`select ${COLUMNS}, body from projects where id = $1`, [id]);
+  const { rows } = await getPool().query(`select ${COLUMNS} from projects where id = $1`, [id]);
   return withRev(rows[0]) ?? null;
 }
 
@@ -42,8 +43,8 @@ export async function getProjectImage(id) {
   return rows[0] ? { type: rows[0].type, data: Buffer.from(rows[0].data, 'base64') } : null;
 }
 
-/** Identifiants déjà pris par la page : `/projets#contact` mène au pied de page. */
-const RESERVED = ['contact', 'main', 'projets'];
+/** Déjà pris : `/projets#contact` mène au pied de page, `/projets/img/` contient les images. */
+const RESERVED = ['contact', 'main', 'projets', 'img'];
 
 /** Slug libre le plus proche du nom : « lys », puis « lys-2 » s'il est pris. */
 async function freeSlug(name, excludeId = null) {
@@ -58,25 +59,48 @@ async function freeSlug(name, excludeId = null) {
   return slug;
 }
 
-/** Type réel d'une image, lu dans ses premiers octets et non dans ce qu'annonce le client. */
-function imageType(data) {
-  if (data.subarray(0, 4).toString('latin1') === 'RIFF' && data.subarray(8, 12).toString('latin1') === 'WEBP')
-    return 'image/webp';
-  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return 'image/jpeg';
-  if (data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') return 'image/png';
-  return null;
-}
-
 /** Adresse http(s) normalisée, null si vide, undefined si invalide. */
-function webUrl(value) {
+function webUrl(value, max = LIMITS.url) {
   const text = String(value ?? '').trim();
   if (!text) return null;
   try {
     const url = new URL(text);
-    return ['http:', 'https:'].includes(url.protocol) && text.length <= LIMITS.url ? text : undefined;
+    return ['http:', 'https:'].includes(url.protocol) && text.length <= max ? text : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** Page d'un projet, validée : `{ page }`, ou `{ error }`. Les parties vides sont écartées. */
+function readPage(input) {
+  if (!Array.isArray(input)) return { error: 'La page est illisible.' };
+  if (input.length > LIMITS.parts) return { error: `${LIMITS.parts} parties au maximum.` };
+
+  const text = (value) => String(value ?? '').trim();
+  const page = [];
+  for (const part of input) {
+    const next = { title: text(part?.title), text: text(part?.text), images: [] };
+    const name = next.title ? `« ${next.title} »` : 'Une partie sans titre';
+    if (next.title.length > LIMITS.partTitle)
+      return { error: `Un titre de partie ne doit pas dépasser ${LIMITS.partTitle} caractères.` };
+    if (next.text.length > LIMITS.partText)
+      return { error: `${name} : le texte ne doit pas dépasser ${LIMITS.partText} caractères.` };
+    if ((part?.images ?? []).length > LIMITS.images)
+      return { error: `${name} : ${LIMITS.images} images au maximum.` };
+
+    for (const image of part?.images ?? []) {
+      const hash = text(image?.hash);
+      const link = webUrl(image?.link, LIMITS.link);
+      const [caption, alt] = [text(image?.caption), text(image?.alt)];
+      if (!/^[0-9a-f]{64}$/.test(hash)) return { error: `${name} : une image est illisible.` };
+      if (link === undefined) return { error: `${name} : le lien d'une image doit commencer par https://.` };
+      if (caption.length > LIMITS.caption || alt.length > LIMITS.alt)
+        return { error: `${name} : une légende ou une description est trop longue.` };
+      next.images.push({ hash, caption, alt, link });
+    }
+    if (isFilled(next)) page.push(next);
+  }
+  return { page };
 }
 
 /** Champs qu'un client peut fournir, validés. Ce qui est absent reste inchangé. */
@@ -101,7 +125,6 @@ export function validateProjectInput(input) {
     ['line', LIMITS.line, 'La phrase courte'],
     ['what', LIMITS.what, 'La description'],
     ['date_label', LIMITS.date, 'La date'],
-    ['body', Infinity, 'Le texte long'],
   ]) {
     if (input[field] === undefined) continue;
     const text = String(input[field] ?? '').trim();
@@ -134,11 +157,15 @@ export function validateProjectInput(input) {
   }
 
   if (input.image !== undefined) {
-    const data = Buffer.from(String(input.image ?? ''), 'base64');
-    const type = imageType(data);
-    if (!type) errors.push('Cette image est illisible. Formats acceptés : WebP, JPEG, PNG.');
-    else if (data.length > LIMITS.image) errors.push('Cette image est trop lourde.');
-    else values.image = { type, data, hash: createHash('sha256').update(data).digest('hex') };
+    const { image, error } = readImage(input.image);
+    if (error) errors.push(error);
+    else values.image = image;
+  }
+
+  if (input.page !== undefined) {
+    const { page, error } = readPage(input.page);
+    if (error) errors.push(error);
+    else values.page = page;
   }
 
   if (input.on_site !== undefined) values.on_site = input.on_site === true;
@@ -147,10 +174,15 @@ export function validateProjectInput(input) {
 }
 
 /**
- * Raison pour laquelle un projet ne peut pas aller sur le site, ou null.
+ * Raison de refuser un enregistrement, ou null : une image de la page absente
+ * de la base, ou un projet qui ne peut pas aller sur le site.
  * `existing` porte ce que la requête ne modifie pas.
  */
-export async function refusalForSite(existing, values) {
+export async function refusalFor(existing, values) {
+  if (values.page && (await unknownImages(imagesOf(values.page))).length > 0) {
+    return 'Une image de la page est introuvable. Déposez-la à nouveau.';
+  }
+
   const merged = { ...existing, ...values };
   if (!merged.on_site) return null;
 
@@ -165,8 +197,10 @@ export async function refusalForSite(existing, values) {
 }
 
 /** Colonnes et valeurs SQL correspondant aux champs validés. */
-function toColumns({ image, ...values }) {
+function toColumns({ image, page, ...values }) {
   const columns = Object.entries(values).map(([column, value]) => [column, value, '']);
+  // Le driver enverrait un tableau JavaScript comme un tableau Postgres.
+  if (page) columns.push(['page', JSON.stringify(page), '']);
   if (image) {
     columns.push(
       ['image', image.data.toString('base64'), 'base64'],
@@ -187,7 +221,7 @@ export async function createProject(values) {
   const { rows } = await getPool().query(
     `insert into projects (${columns.map(([name]) => name).join(', ')}, position)
      values (${columns.map(([, , encoding], i) => placeholder(encoding, i + 1)).join(', ')}, ${FIRST})
-     returning ${COLUMNS}, body`,
+     returning ${COLUMNS}`,
     columns.map(([, value]) => value)
   );
   return withRev(rows[0]);
@@ -207,9 +241,10 @@ export async function updateProject(existing, values) {
 
   const { rows } = await getPool().query(
     `update projects set ${sets.join(', ')} where id = $${columns.length + 1}
-     returning ${COLUMNS}, body`,
+     returning ${COLUMNS}`,
     [...columns.map(([, value]) => value), existing.id]
   );
+  if (next.page) await dropUnusedImages();
   return withRev(rows[0]) ?? null;
 }
 
@@ -226,5 +261,6 @@ export async function orderProjects(ids) {
 
 export async function deleteProject(id) {
   const { rowCount } = await getPool().query('delete from projects where id = $1 and not on_site', [id]);
+  if (rowCount > 0) await dropUnusedImages();
   return rowCount > 0;
 }
