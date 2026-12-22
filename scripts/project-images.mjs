@@ -54,12 +54,15 @@ async function shareImage(data, top) {
     .toBuffer();
 }
 
-/** Fiche d'un projet et, s'il a une page, sa grande image et son image de partage. */
+/**
+ * Image d'un projet : la fiche, la grande taille du plein écran et, s'il a une
+ * page, son image de partage. La page et le plein écran partent du fichier de
+ * la fiche, déjà chargé par le classeur.
+ */
 export async function coverFiles({ card, stem, data }) {
-  // Sans page, la fiche suffit. Avec, la page reprend son fichier, déjà chargé
-  // par qui vient du classeur.
-  const widths = card.page ? [800, CARD_WIDTH, 2400] : [CARD_WIDTH];
+  const widths = card.page ? [800, CARD_WIDTH, 2400] : [CARD_WIDTH, 2400];
   const { image: cover, files } = await variants(data, stem, widths, CARD_WIDTH);
+  if (cover.src !== card.image.src) card.image.large = cover.src;
   if (!card.page) return { files };
   const share = `${stem}-partage.jpg`;
   files.push({ file: share, data: await shareImage(data, card.image.top) });

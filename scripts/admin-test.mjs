@@ -260,8 +260,10 @@ check("trop d'images : refus", refused({ page: [{ images: Array(LIMITS.images + 
 check('une page qui n’est pas une liste est refusée', refused({ page: 'x' }) && refused({ page: null }));
 check('images par ligne', [1, 2, 3, 4, 5, 6, 7, 8, 9, 12].map(columnsFor).join() === '1,2,3,4,5,3,4,4,3,4');
 
-const row = { slug: 'a', name: 'A', tint: '#112233', line: 'L', tools: ['x'], image_hash: 'h', image_top: 0.42 };
+const row = { slug: 'a', name: 'A', tint: '#112233', line: 'L', tools: ['x'], image_hash: 'h', image_top: 0.42, image_left: 0.5, image_full: false };
 check("l'empreinte ignore l'arrondi du cadrage en base", projectRev(row) === projectRev({ ...row, image_top: 0.41999998 }));
+check("l'empreinte suit le plein écran", projectRev(row) !== projectRev({ ...row, image_full: true }) && projectRev(row) !== projectRev({ ...row, image_left: 0.2 }));
+check('un cadrage hors de l’image est refusé', refused({ image_left: 1.2 }) && refused({ image_top: 'x' }));
 check("l'empreinte suit la page", projectRev(row) !== projectRev({ ...row, page: [{ title: 'T', text: '', images: [] }] }));
 check("l'empreinte suit le nom", projectRev(row) !== projectRev({ ...row, name: 'B' }));
 

@@ -14,7 +14,7 @@ import { slugify } from './posts-admin.js';
 /** Tout sauf l'image, trop lourde pour une liste. */
 const COLUMNS = `
   id, slug, name, tint, line, what, tools, date_label, url, code_url,
-  image_hash, image_top, page, position, on_site, created_at, updated_at
+  image_hash, image_top, image_left, image_full, page, position, on_site, created_at, updated_at
 `;
 
 const withRev = (row) => row && { ...row, rev: projectRev(row) };
@@ -150,11 +150,14 @@ export function validateProjectInput(input) {
     else values.tools = tools;
   }
 
-  if (input.image_top !== undefined) {
-    const top = Number(input.image_top);
-    if (top >= 0 && top <= 1) values.image_top = top;
+  for (const field of ['image_top', 'image_left']) {
+    if (input[field] === undefined) continue;
+    const at = Number(input[field]);
+    if (at >= 0 && at <= 1) values[field] = at;
     else errors.push('Le cadrage est invalide.');
   }
+
+  if (input.image_full !== undefined) values.image_full = input.image_full === true;
 
   if (input.image !== undefined) {
     const { image, error } = readImage(input.image);
