@@ -1,0 +1,204 @@
+/* ── Page d'un projet ────────────────────────────────────────────────────
+   La fiche du classeur, agrandie : son onglet porte le titre. */
+.pf-card {
+  --tab-height: clamp(44px, 6.4vw, 84px);
+  position: relative;
+  display: block;
+  /* L'onglet dépasse du cadre, comme dans le tiroir : la fiche garde ainsi les
+     mêmes proportions d'une page à l'autre. */
+  margin-top: var(--tab-height);
+}
+
+.pf-tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  /* Même répartition que `tabLeft` (cardArt.js), mais un nom long peut élargir
+     l'onglet sans qu'il sorte de la fiche. */
+  --edge: max(3.27%, 24px);
+  left: calc(var(--edge) + var(--tab-at) * (100% - 2 * var(--edge)));
+  display: grid;
+  min-width: var(--tab-width);
+  padding-inline: 14px;
+  transform: translateX(calc(var(--tab-at) * -100%));
+  height: calc(var(--tab-height) + 1px);
+  place-items: center;
+  border-radius: 12px 12px 0 0;
+  background: var(--tint);
+  color: var(--ink);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: clamp(20px, 3.1vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pf-card[data-main] {
+  view-transition-name: fiche;
+}
+
+/* Raccords arrondis entre l'onglet et la fiche. */
+.pf-tab::before,
+.pf-tab::after {
+  position: absolute;
+  bottom: 1px;
+  width: 10px;
+  height: 10px;
+  content: '';
+}
+
+.pf-tab::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--tint) 10px);
+}
+
+.pf-tab::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--tint) 10px);
+}
+
+.pf-cover {
+  display: block;
+  width: 100%;
+  height: min(100vw * 0.625, 100svh - 340px);
+  min-height: 300px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.pf-intro {
+  display: grid;
+  gap: 28px;
+  margin-top: 36px;
+}
+
+.pf-line {
+  max-width: 26ch;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pf-part {
+  margin-top: clamp(72px, 9vw, 128px);
+}
+
+.pf-part > * + * {
+  margin-top: 32px;
+}
+
+.pf-part h2 {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.pf-part .article-body {
+  max-width: 60ch;
+}
+
+/* Images d'une partie : côte à côte, sur toute la largeur. */
+.pf-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 14px);
+}
+
+.pf-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.pf-row a {
+  display: block;
+}
+
+.pf-row a img {
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pf-row figcaption {
+  padding: 8px 2px 10px;
+  font-size: 15px;
+}
+
+@media (hover: hover) {
+  .pf-row a:hover img {
+    transform: translateY(-6px);
+  }
+}
+
+/* La fiche suivante dépasse du bas de la page. */
+.pf-next {
+  overflow: hidden;
+  padding-top: 16px;
+}
+
+.pf-next .pf-cover {
+  height: clamp(110px, 15vw, 190px);
+  min-height: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+.pf-next .pf-card {
+  margin-bottom: -14px;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) {
+  .pf-next .pf-card:hover {
+    transform: translateY(-14px);
+  }
+}
+
+@media (min-width: 860px) {
+  .pf-intro {
+    grid-template-columns: minmax(0, 7fr) auto;
+    gap: 72px;
+    align-items: start;
+  }
+}
+
+@media (max-width: 859px) {
+  .pf-card {
+    --tab-width: max(27%, 112px) !important;
+  }
+
+  .pf-cover {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .pf-row[data-columns='4'] {
+    --cols: 2 !important;
+  }
+
+  .pf-row[data-columns='2'] {
+    --cols: 1 !important;
+  }
+
+  /* Une suite se lit dans l'ordre : elle défile du doigt au lieu de rapetisser. */
+  .pf-row:is([data-columns='3'], [data-columns='5']) {
+    grid-auto-columns: 62%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pf-row:is([data-columns='3'], [data-columns='5']) > * {
+    scroll-snap-align: start;
+  }
+}

@@ -82,6 +82,7 @@ const projectsSection = (projects) => {
     .map(({ card }) => {
       const facts = [
         card.tools.length > 0 && `Construit avec : ${card.tools.join(', ')}`,
+        card.page && `Page : ${site.url}/projets/${card.id}`,
         card.url && `Projet : ${card.url}`,
         card.code && `Code : ${card.code}`,
       ].filter(Boolean);

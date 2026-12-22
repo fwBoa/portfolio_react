@@ -4,13 +4,15 @@ import Home from './pages/Home';
 import Blog from './pages/Blog';
 import Article from './pages/Article';
 import Projets from './pages/Projets';
+import Projet from './pages/Projet';
 import { Analytics } from '@vercel/analytics/react';
 
 /**
  * Routes publiques du site.
  *
  * Le portfolio reste sur `/` — la page unique existante, inchangée.
- * Les projets vivent sur `/projets` : un classeur dont on tire les fiches.
+ * Les projets vivent sur `/projets` : un classeur dont on tire les fiches. Ceux
+ * qui ont une page l'ouvrent sur `/projets/:slug`.
  * Le blog vit sur `/blog` (liste des notes) et `/blog/:slug` (une note).
  *
  * Les données de chaque page ne sont pas lues ici : elles sont résolues au
@@ -46,6 +48,12 @@ const App = ({ ssrPath, data = null }) => (
         </Route>
         <Route path="/projets">
           <Projets projects={data?.projects} />
+        </Route>
+        <Route path="/projets/:slug">
+          {(params) => {
+            if (data?.project?.id !== params.slug) return <NotFound />;
+            return <Projet project={data.project} next={data.next} />;
+          }}
         </Route>
         <Route path="/blog">
           <Blog posts={data?.posts ?? []} />

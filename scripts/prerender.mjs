@@ -33,6 +33,7 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  * Routes à figer. Chaque entrée produit un fichier :
  *   '/'          -> dist/index.html
  *   '/projets'   -> dist/projets/index.html
+ *   '/projets/<slug>' -> dist/projets/<slug>/index.html, si le projet a une page
  *   '/blog'      -> dist/blog/index.html
  *   '/blog/<slug>' -> dist/blog/<slug>/index.html
  *
@@ -41,9 +42,10 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  */
 import { listPublished, getPublishedBySlug, getNeighbours, listNoteRevs } from '../src/lib/posts.js';
 import { themeLabels } from '../src/lib/themes.js';
-import { listOnSite } from '../src/lib/projects.js';
+import { listOnSite, readPageImages } from '../src/lib/projects.js';
 import { hashOf, readSiteFile } from '../src/lib/files.js';
-import { HOME_COUNT } from '../src/lib/project-format.js';
+import { HOME_COUNT, imagesOf } from '../src/lib/project-format.js';
+import { coverFiles, pageImage } from './project-images.mjs';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -155,7 +157,8 @@ const resolveRoutes = async () => {
       listOnSite(),
       readSiteFile('cv'),
     ]);
-    const routes = ['/', '/projets', '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
+    const pages = projects.filter(({ card }) => card.page).map(({ card }) => `/projets/${card.id}`);
+    const routes = ['/', '/projets', ...pages, '/blog', ...posts.map((post) => `/blog/${post.slug}`)];
     log(`${posts.length} article(s) et ${projects.length} projet(s) lus depuis la base.`);
     return { routes, posts, noteRevs, projects, cv };
   } catch (error) {
@@ -343,7 +346,25 @@ const describeProjects = (cards) =>
     ? `Les projets de ${siteName} : ${cards.map((card) => card.name).join(', ')}. Web 3D, applications et outils IA.`
     : `Les projets de ${siteName} : web 3D, applications et outils IA.`;
 
-const metaFor = (route, postByRoute, cards) => {
+/** Phrase courte et description d'un projet, à la suite. */
+const describeProject = (card) => [card.line, card.what].filter(Boolean).join(' ');
+
+/** Projet affiché par une route `/projets/<slug>`. */
+const projectOf = (route, projects) =>
+  projects.find(({ card }) => card.page && route === `/projets/${card.id}`);
+
+const metaFor = (route, postByRoute, projects) => {
+  const cards = projects.map((project) => project.card);
+  const shown = projectOf(route, projects);
+  if (shown) {
+    return {
+      title: `${shown.card.name} — ${siteName}`,
+      description: describeProject(shown.card),
+      canonical: `${SITE_URL}${route}`,
+      ogImage: `${SITE_URL}${shown.share}`,
+      ogImageAlt: shown.card.name,
+    };
+  }
   if (route === '/projets') {
     return {
       title: `Projets web 3D, applications et IA — ${siteName}`,
@@ -394,6 +415,17 @@ const metaFor = (route, postByRoute, cards) => {
 const fileFor = (route) =>
   route === '/' ? join(distDir, 'index.html') : join(distDir, route.replace(/^\//, ''), 'index.html');
 
+/** Un projet, pour les données structurées. */
+const creativeWork = (card) => ({
+  '@type': 'CreativeWork',
+  name: card.name,
+  description: describeProject(card),
+  url: card.page ? `${SITE_URL}/projets/${card.id}` : (card.url ?? card.code),
+  image: `${SITE_URL}${card.image.src}`,
+  keywords: card.tools.join(', ') || undefined,
+  creator: { '@id': `${SITE_URL}/#person` },
+});
+
 /**
  * Données structurées d'une page, au format schema.org.
  *
@@ -410,7 +442,31 @@ const fileFor = (route) =>
  * page le contient déjà, et le répéter doublerait le poids de chaque fichier
  * pour un bénéfice nul.
  */
-const jsonLdFor = (route, postByRoute, posts, cards) => {
+const jsonLdFor = (route, postByRoute, posts, projects) => {
+  const cards = projects.map((project) => project.card);
+  const shown = projectOf(route, projects);
+  if (shown) {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          ...creativeWork(shown.card),
+          '@id': `${SITE_URL}${route}#projet`,
+          sameAs: [shown.card.url, shown.card.code].filter(Boolean),
+          inLanguage: 'fr-FR',
+          isPartOf: { '@id': `${SITE_URL}/projets#page` },
+          mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${route}` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Projets', item: `${SITE_URL}/projets` },
+            { '@type': 'ListItem', position: 2, name: shown.card.name },
+          ],
+        },
+      ],
+    };
+  }
   if (route === '/projets') {
     return {
       '@context': 'https://schema.org',
@@ -427,15 +483,7 @@ const jsonLdFor = (route, postByRoute, posts, cards) => {
         itemListElement: cards.map((project, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          item: {
-            '@type': 'CreativeWork',
-            name: project.name,
-            description: [project.line, project.what].filter(Boolean).join(' '),
-            url: project.url ?? project.code,
-            image: `${SITE_URL}${project.image.src}`,
-            keywords: project.tools.join(', ') || undefined,
-            creator: { '@id': `${SITE_URL}/#person` },
-          },
+          item: creativeWork(project),
         })),
       },
     };
@@ -515,8 +563,10 @@ const writeSitemap = (routes, postByRoute, projects) => {
     const isPost = route.startsWith('/blog/');
     const post = isPost ? postByRoute.get(route.slice('/blog/'.length)) : null;
 
-    const priority = route === '/' ? '1.0' : isPost ? '0.7' : '0.8';
-    const lastmod = post ? updatedAt(post) : knownDates[route];
+    const priority = route === '/' ? '1.0' : isPost || route.startsWith('/projets/') ? '0.7' : '0.8';
+    const lastmod = post
+      ? updatedAt(post)
+      : (knownDates[route] ?? isoDate(projectOf(route, projects)?.updatedAt));
 
     return [
       '  <url>',
@@ -547,6 +597,46 @@ try {
   const { routes, posts, noteRevs, projects, cv } = await resolveRoutes();
   const cards = projects.map((project) => project.card);
 
+  // Images des projets, aux tailles des écrans : voir project-images.mjs.
+  const files = [];
+  const pictures = new Map();
+  for (const project of projects) {
+    const { files: written, ...cover } = await coverFiles(project);
+    files.push(...written);
+    Object.assign(project, cover);
+  }
+  for (const [hash, data] of await readPageImages(projects.flatMap(({ page }) => imagesOf(page)))) {
+    const { files: written, image } = await pageImage(data, hash);
+    files.push(...written);
+    pictures.set(hash, image);
+  }
+
+  /** Page d'un projet, et la fiche qui suit dans le classeur. */
+  const projectData = (shown) => {
+    const place = (index) => ({ ...cards[index], index, count: cards.length });
+    const index = projects.indexOf(shown);
+    const after = (index + 1) % cards.length;
+    const next = cards[after];
+    return {
+      project: {
+        ...place(index),
+        cover: shown.cover,
+        parts: shown.page.map(({ title, text, images }) => ({
+          title,
+          html: text && renderMarkdown(text),
+          // Une image absente de la base ne laisse pas de trou dans la page.
+          images: images
+            .filter(({ hash }) => pictures.has(hash))
+            .map(({ hash, ...image }) => ({ ...image, image: pictures.get(hash) })),
+        })),
+      },
+      next: after !== index && {
+        ...place(after),
+        href: next.page ? `/projets/${next.id}` : `/projets#${next.id}`,
+      },
+    };
+  };
+
   // Données de chaque article, lues une fois : le contenu HTML (markdown
   // assaini au build, jamais dans le navigateur) et les voisins pour la
   // navigation précédent/suivant.
@@ -575,6 +665,8 @@ try {
     // la page d'accueil.
     if (route === '/') return { posts: posts.slice(0, 3), projects: cards.slice(0, HOME_COUNT) };
     if (route === '/projets') return { projects: cards };
+    const shown = projectOf(route, projects);
+    if (shown) return projectData(shown);
     if (route === '/blog') return { posts };
     if (route.startsWith('/blog/')) {
       const stored = postByRoute.get(route.slice('/blog/'.length));
@@ -620,7 +712,7 @@ try {
     const data = dataFor(route);
     const appHtml = render(route, data);
 
-    const meta = metaFor(route, postByRoute, cards);
+    const meta = metaFor(route, postByRoute, projects);
 
     // Les données de la page sont sérialisées dans le document. Le JSON est
     // échappé pour qu'une séquence `</script>` dans un article ne puisse pas
@@ -631,7 +723,7 @@ try {
       : '';
 
     // Données structurées : même échappement que ci-dessus, même raison.
-    const jsonLd = jsonLdFor(route, postByRoute, posts, cards);
+    const jsonLd = jsonLdFor(route, postByRoute, posts, projects);
     const jsonLdScript = jsonLd
       ? `\n    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
       : '';
@@ -652,7 +744,7 @@ try {
   }
 
   mkdirSync(join(distDir, 'projets', 'img'), { recursive: true });
-  for (const { file, data } of projects) writeFileSync(join(distDir, file), data);
+  for (const { file, data } of files) writeFileSync(join(distDir, file), data);
 
   // Vite a copié le CV du dépôt (public/cv.pdf) : celui de la base le remplace.
   const cvFile = join(distDir, 'cv.pdf');
