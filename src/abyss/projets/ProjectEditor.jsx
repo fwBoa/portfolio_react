@@ -21,6 +21,8 @@ const EMPTY = {
   tools: '',
   date_label: '',
   image_top: 0,
+  image_left: 0.5,
+  image_full: false,
 };
 
 const toForm = (project) => ({
@@ -29,6 +31,9 @@ const toForm = (project) => ({
 });
 
 const toolList = (text) => [...new Set(text.split(',').map((tool) => tool.trim()).filter(Boolean))];
+
+const RANGE = '[&_input]:border-0 [&_input]:px-0 [&_input]:accent-os-text';
+const PREVIEW = 'min-h-11 justify-self-start text-sm text-os-text underline underline-offset-4';
 
 /**
  * Éditeur d'un projet.
@@ -50,7 +55,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(!isNew);
   const [sending, setSending] = useState(0); // parties dont les images partent
-  const [previewing, setPreviewing] = useState(false);
+  const [previewing, setPreviewing] = useState(null); // 'screen' ou 'page'
 
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target?.value ?? event }));
 
@@ -115,7 +120,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
       const { element, data } = await prepareImage(file);
       setImage(element);
       setUpload(data);
-      setForm((prev) => ({ ...prev, image_top: 0 }));
+      setForm((prev) => ({ ...prev, image_top: 0, image_left: 0.5 }));
     } catch (err) {
       setError(err.message);
     }
@@ -137,6 +142,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
       const { project: row } = await saveProject(project.id, {
         ...form,
         image_top: Number(form.image_top),
+        image_left: Number(form.image_left),
         tools: toolList(form.tools),
         on_site: onSite,
         ...(upload && { image: upload }),
@@ -211,8 +217,39 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                 step="0.01"
                 value={form.image_top}
                 onChange={set('image_top')}
-                className="[&_input]:border-0 [&_input]:px-0 [&_input]:accent-os-text"
+                className={RANGE}
               />
+            )}
+
+            {image && (
+              <div className="grid gap-4">
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.image_full}
+                    onChange={(event) => setForm((prev) => ({ ...prev, image_full: event.target.checked }))}
+                    className="h-5 w-5 flex-none accent-os-text"
+                  />
+                  <span>
+                    L’image remplit tout l’écran
+                    <span className="block text-[13px] text-os-body">Pour une image sombre : le texte est en blanc.</span>
+                  </span>
+                </label>
+                <Field
+                  label="Cadrage sur téléphone"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={form.image_left}
+                  onChange={set('image_left')}
+                  hint="Un téléphone ne montre qu’une partie de l’image, de gauche à droite."
+                  className={RANGE}
+                />
+                <button type="button" onClick={() => setPreviewing('screen')} className={PREVIEW}>
+                  Voir le plein écran
+                </button>
+              </div>
             )}
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -256,7 +293,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               value={form.line}
               onChange={set('line')}
               maxLength={LIMITS.line}
-              hint="Le titre de la page du projet, sous son image."
+              hint="Elle présente le projet en plein écran et sur sa page."
             />
             <Field
               as="textarea"
@@ -265,7 +302,7 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               value={form.what}
               onChange={set('what')}
               maxLength={LIMITS.what}
-              hint="Ne s’affiche pas. Elle sert à Google, aux IA et aux lecteurs d’écran."
+              hint="Quelques lignes pour comprendre le projet, sous la phrase courte. Google et les IA la lisent aussi."
             />
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -294,8 +331,8 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
                 {form.page.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setPreviewing(true)}
-                    className="min-h-11 text-sm text-os-text underline underline-offset-4"
+                    onClick={() => setPreviewing('page')}
+                    className={PREVIEW}
                   >
                     Voir l’aperçu
                   </button>
@@ -375,12 +412,13 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
 
       {previewing && (
         <PagePreview
+          view={previewing}
           form={form}
           tools={toolList(form.tools)}
           image={image}
           index={index}
           count={count}
-          onClose={() => setPreviewing(false)}
+          onClose={() => setPreviewing(null)}
         />
       )}
     </>
