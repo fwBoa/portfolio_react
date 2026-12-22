@@ -138,6 +138,7 @@
 .pj-card {
   position: absolute;
   z-index: 3;
+  cursor: zoom-in;
   filter: drop-shadow(0 18px 30px rgb(20 60 60 / 0.22));
 }
 
@@ -147,6 +148,63 @@
   left: 0;
   display: block;
   width: 100%;
+}
+
+/* Sous la fiche : voir plus, passer à une autre, ranger. */
+.pj-bar {
+  position: absolute;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+  animation: pj-appear 0.25s backwards;
+}
+
+.pj-bar button {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pj-bar .pj-more {
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #2d6b6b;
+  color: #ffffff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* À l'écart du groupe, qui reste centré sous la fiche. */
+.pj-bar .pj-away {
+  position: absolute;
+  left: calc(100% + 8px);
+}
+
+.pj-icon {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+@media (hover: hover) {
+  .pj-bar .pj-more:hover {
+    background: #1f5555;
+  }
+}
+
+@keyframes pj-appear {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ── Une colonne : titre, meuble, liste ──────────────────────────────────

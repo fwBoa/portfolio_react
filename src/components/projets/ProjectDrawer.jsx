@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import Icon from './Icon';
 import ProjectImmersion from './ProjectImmersion';
 import modelUrl from '../../assets/projets/classeur.glb?url'; // meuble modélisé dans Blender
 
@@ -27,8 +28,8 @@ const setHash = (id) =>
   );
 
 /**
- * Le classeur à fiches : un meuble 3D. La fiche choisie en sort, puis remplit
- * l'écran (voir ProjectImmersion).
+ * Le classeur à fiches : un meuble 3D. La fiche choisie en sort ; « Voir plus »
+ * l'agrandit jusqu'à remplir l'écran (voir ProjectImmersion).
  *
  * Tout ce que fait la souris sur le meuble passe aussi par la liste des noms :
  * elle reste à l'écran, sauf sur un téléphone très bas où elle ne sert plus
@@ -40,6 +41,7 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
   const introRef = useRef(null);
   const listRef = useRef(null);
   const rectoRef = useRef(null);
+  const moreRef = useRef(null);
   const sceneRef = useRef(null);
   const wantedRef = useRef(-1);
 
@@ -94,11 +96,9 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
             buttons[previous].focus({ preventScroll: true, focusVisible: false });
             return;
           }
-          flushSync(() => {
-            setShown({ index, art });
-            setImmersed((current) => (current < 0 ? index : current));
-          });
+          flushSync(() => setShown({ index, art }));
           if (full) setHash(items[index].id);
+          moreRef.current?.focus({ preventScroll: true, focusVisible: false });
         },
         onHide: () => flushSync(() => setShown(null)),
       });
@@ -136,6 +136,31 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
     if (sceneRef.current) sceneRef.current.pick(index);
     else wantedRef.current = index;
   };
+
+  const index = shown?.index ?? -1;
+  const step = useCallback(
+    (delta) => sceneRef.current?.pick((index + delta + items.length) % items.length),
+    [index, items],
+  );
+
+  // Le plein écran a ses propres touches.
+  const listening = index >= 0 && immersed < 0;
+  useEffect(() => {
+    if (!listening) return undefined;
+    const onKeyDown = (event) => {
+      // Le menu et les mentions légales aussi.
+      if (event.target.closest?.('[role="dialog"]') || event.metaKey || event.ctrlKey || event.altKey)
+        return;
+      // Dans le fil de l'accueil, la fiche peut être restée ouverte plus haut.
+      const rect = stageRef.current.getBoundingClientRect();
+      if (rect.bottom < 80 || rect.top > window.innerHeight - 80) return;
+      if (event.key === 'Escape') sceneRef.current?.putAway();
+      if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'ArrowLeft') step(-1);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [listening, step]);
 
   return (
     <div
@@ -183,14 +208,41 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
         </div>
       </div>
 
-      {/* La fiche sortie du tiroir, sous le plein écran qui en part et y revient. */}
       {shown && box && (
-        <div
-          ref={rectoRef}
-          className="pj-card"
-          aria-hidden="true"
-          style={{ width: box.w, height: box.h, left: box.x - box.w / 2, top: box.y - box.h / 2 }}
-        />
+        <>
+          {/* La fiche est un raccourci de souris : le bouton annoncé est dessous. */}
+          <div
+            ref={rectoRef}
+            className="pj-card"
+            aria-hidden="true"
+            onClick={() => setImmersed(index)}
+            style={{ width: box.w, height: box.h, left: box.x - box.w / 2, top: box.y - box.h / 2 }}
+          />
+          <div
+            className="pj-bar"
+            role="group"
+            aria-label={items[index].name}
+            style={{ top: box.y + box.h / 2 + 16 }}
+          >
+            <button type="button" aria-label="Fiche précédente" onClick={() => step(-1)}>
+              <Icon path="M15 4l-8 8 8 8" />
+            </button>
+            <button ref={moreRef} type="button" className="pj-more" onClick={() => setImmersed(index)}>
+              Voir plus
+            </button>
+            <button type="button" aria-label="Fiche suivante" onClick={() => step(1)}>
+              <Icon path="M9 4l8 8-8 8" />
+            </button>
+            <button
+              type="button"
+              className="pj-away"
+              aria-label="Ranger la fiche"
+              onClick={() => sceneRef.current?.putAway()}
+            >
+              <Icon path="M5 5l14 14M19 5L5 19" />
+            </button>
+          </div>
+        </>
       )}
 
       {immersed >= 0 && (
@@ -205,9 +257,9 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
           onStep={(at) => full && setHash(items[at].id)}
           onLeave={(at) => sceneRef.current?.swap(at)}
           onClose={() => {
-            // Le classeur redevient actif avant de recevoir le focus.
+            // La page redevient active avant de recevoir le focus.
             flushSync(() => setImmersed(-1));
-            sceneRef.current?.putAway();
+            moreRef.current?.focus({ preventScroll: true, focusVisible: false });
           }}
         />
       )}

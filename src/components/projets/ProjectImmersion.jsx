@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
+import Icon from './Icon';
 import '../../styles/immersion.css';
 
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
@@ -131,18 +132,12 @@ export const ImmersionLayer = ({ project, from, side = 0, leaving, onGone }) => 
   );
 };
 
-const Icon = ({ path }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={path} />
-  </svg>
-);
-
 /**
  * Le projet choisi remplit l'écran : la fiche grandit depuis le classeur, et y
  * retourne. On passe au suivant du doigt, au clavier ou avec les flèches.
  *
  * `cardRect` donne la place de la fiche au moment voulu. `onLeave(index)` pose
- * la bonne fiche dessous avant le retour, puis `onClose` la range.
+ * la bonne fiche dessous avant le retour, puis `onClose` rend la main.
  *
  * L'ouverture ajoute une entrée à l'historique : le geste « retour » du
  * téléphone ferme le projet au lieu de quitter la page.
@@ -254,7 +249,7 @@ const ProjectImmersion = ({ items, index, cardRect, onStep, onLeave, onClose }) 
           ref={closeRef}
           type="button"
           className="im-close"
-          aria-label="Ranger la fiche"
+          aria-label="Réduire"
           onClick={() => window.history.back()}
         >
           <Icon path="M5 5l14 14M19 5L5 19" />
