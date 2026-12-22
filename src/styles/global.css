@@ -555,27 +555,21 @@ footer :focus-visible {
   }
 }
 
-/* Pastille de navigation. Une seule pastille mesurée, déplacée en CSS : pas
-   de layout Framer au chargement, donc pas de divergence d'hydratation. */
+/* Pastille de navigation : seul son découpage bouge (voir NavPill). */
 .nav-pill {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 0;
-  z-index: 0;
-  width: 0;
-  border-radius: 999px;
+  inset: 0;
   background: #2d6b6b;
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (forced-colors: active) {
   .nav-pill {
     background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }
 

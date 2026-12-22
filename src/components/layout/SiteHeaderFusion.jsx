@@ -23,19 +23,22 @@ const Logo = () => (
   </span>
 );
 
+/** Dessin d'un lien, commun à la barre et à la pastille : les deux se superposent. */
+const LINK = 'inline-flex h-11 items-center rounded-full px-3.5 font-display text-sm font-bold';
+
 /**
- * Pastille de navigation. Elle est montée seulement après l'hydratation :
- * sa largeur vient d'une mesure DOM, impossible à figer côté serveur. Le
- * rendu initial (serveur et client) n'a donc ni pastille ni libellé blanc,
- * ce qui évite toute divergence d'hydratation.
+ * Pastille de navigation : une copie de la barre en blanc sur teal, découpée à
+ * la forme du lien visé. Le découpage glisse d'un lien à l'autre, et chaque
+ * lettre change de couleur au passage exact de la pastille.
+ *
+ * Elle est montée seulement après l'hydratation : sa place vient d'une mesure
+ * DOM, impossible à figer côté serveur.
  */
 const NavPill = ({ section, linkRefs }) => {
   const pillRef = useRef(null);
 
   useLayoutEffect(() => {
     const pill = pillRef.current;
-    const nav = pill?.parentElement;
-    if (!pill || !nav) return;
 
     const update = () => {
       const target = linkRefs.current[section];
@@ -44,13 +47,12 @@ const NavPill = ({ section, linkRefs }) => {
         return;
       }
 
-      const linkRect = target.getBoundingClientRect();
-      const navRect = nav.getBoundingClientRect();
+      const link = target.getBoundingClientRect();
+      const bar = pill.getBoundingClientRect();
       const first = !pill.dataset.ready;
 
       if (first) pill.style.transition = 'none';
-      pill.style.width = `${linkRect.width}px`;
-      pill.style.transform = `translateX(${linkRect.left - navRect.left}px)`;
+      pill.style.clipPath = `inset(2px ${bar.right - link.right}px 2px ${link.left - bar.left}px round 999px)`;
       pill.style.opacity = '1';
 
       if (first) {
@@ -68,7 +70,15 @@ const NavPill = ({ section, linkRefs }) => {
     return () => window.removeEventListener('resize', update);
   }, [section, linkRefs]);
 
-  return <span ref={pillRef} aria-hidden="true" className="nav-pill" />;
+  return (
+    <span ref={pillRef} aria-hidden="true" className="nav-pill flex items-center gap-0.5 p-0.5 text-white">
+      {NAV_LINKS.map((link) => (
+        <span key={link.section} className={LINK}>
+          {link.label}
+        </span>
+      ))}
+    </span>
+  );
 };
 
 /**
@@ -151,10 +161,7 @@ const SiteHeaderFusion = ({
             onMouseLeave={() => setHovered(null)}
             className="relative hidden items-center gap-0.5 p-0.5 lg:flex"
           >
-            {mounted && <NavPill section={pillSection} linkRefs={linkRefs} />}
-
             {NAV_LINKS.map((link) => {
-              const isPill = mounted && pillSection === link.section;
               const isActive = currentSection === link.section;
 
               return (
@@ -168,14 +175,14 @@ const SiteHeaderFusion = ({
                   onMouseEnter={() => setHovered(link.section)}
                   onFocus={() => setHovered(link.section)}
                   onBlur={() => setHovered(null)}
-                  className={`relative z-10 inline-flex h-11 items-center rounded-full px-3.5 font-display text-sm font-bold transition-colors duration-200 ${
-                    isPill ? 'text-white' : 'text-os-reading hover:text-os-text'
-                  }`}
+                  className={`${LINK} text-os-reading`}
                 >
                   {link.label}
                 </a>
               );
             })}
+
+            {mounted && <NavPill section={pillSection} linkRefs={linkRefs} />}
           </nav>
 
           <button
