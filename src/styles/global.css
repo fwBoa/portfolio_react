@@ -544,9 +544,7 @@ body {
   }
 }
 
-/* Le tiroir et le pied de page sont teal : le focus teal global y serait
-   invisible. */
-#fusion-menu :focus-visible,
+/* Le pied de page est teal : le focus teal global y serait invisible. */
 footer :focus-visible {
   outline-color: #ffffff;
 }
@@ -554,10 +552,6 @@ footer :focus-visible {
 @media (forced-colors: active) {
   .fusion-capsule {
     border-color: CanvasText;
-  }
-
-  #fusion-menu {
-    border-right: 1px solid CanvasText;
   }
 }
 
@@ -863,5 +857,109 @@ footer :focus-visible {
   .foot-avatar,
   .foot-mail span {
     transition: none;
+  }
+}
+
+/* ── Menu mobile : la capsule de l'en-tête se déplie en carte ───────────── */
+.menu-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.menu-button svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Le plus pivote et devient une croix. */
+.menu-button[aria-expanded='true'] svg {
+  transform: rotate(135deg);
+}
+
+.menu-panel {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-panel[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.menu-inner {
+  max-height: calc(100svh - 110px);
+  overflow: hidden;
+}
+
+.menu-panel[data-open] .menu-inner {
+  overflow-y: auto;
+}
+
+.menu-inner nav {
+  padding: 14px 10px 0;
+}
+
+.menu-inner nav a {
+  display: block;
+  color: #2d6b6b;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: min(8.6vw, 5.4svh, 36px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.menu-panel[data-open] nav a {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.09s + var(--i) * 0.035s);
+}
+
+.menu-more {
+  display: flex;
+  gap: 24px;
+  padding: 14px 10px 14px;
+}
+
+.menu-more a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.menu-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgb(240 245 245 / 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.menu-veil[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .menu-button,
+  .menu-panel,
+  .menu-veil {
+    display: none;
   }
 }

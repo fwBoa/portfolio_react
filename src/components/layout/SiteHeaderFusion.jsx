@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site } from '../../data/site';
@@ -14,28 +13,12 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact', section: 'contact' },
 ];
 
-/**
- * Logo du site. Trois contextes :
- * - capsule publique : 32 px sans pastille sur mobile, 28 px dans sa pastille
- *   grise sur desktop (inchangé) ;
- * - menu mobile plein écran (`onDark`) : pastille blanche de 40 px, le teal
- *   du logo serait illisible sur le fond teal.
- */
-const Logo = ({ onDark = false }) => (
-  <span
-    className={`flex flex-none items-center justify-center ${
-      onDark ? 'h-10 w-10 rounded-full bg-white' : 'lg:rounded-full lg:bg-os-surface/90'
-    }`}
-  >
+/** Logo : 32 px sur téléphone, 28 px dans sa pastille grise sur ordinateur. */
+const Logo = () => (
+  <span className="flex flex-none items-center justify-center lg:rounded-full lg:bg-os-surface/90">
     <picture>
       <source srcSet={logoWebp} type="image/webp" />
-      <img
-        src={logo}
-        alt=""
-        width="192"
-        height="192"
-        className={`object-contain ${onDark ? 'h-7 w-7' : 'h-8 w-8 lg:h-7 lg:w-7'}`}
-      />
+      <img src={logo} alt="" width="192" height="192" className="h-8 w-8 object-contain lg:h-7 lg:w-7" />
     </picture>
   </span>
 );
@@ -89,11 +72,11 @@ const NavPill = ({ section, linkRefs }) => {
 };
 
 /**
- * En-tête de la face publique — capsule en verre sur bureau, barre haute et
- * tiroir teal sous 1024 px.
+ * En-tête de la face publique : une capsule. Sur ordinateur, elle porte les
+ * liens ; sous 1024 px, elle se déplie en carte.
  *
- * Le tiroir reprend le piège de focus du menu historique, et le lien actif
- * reste la seule source de l'état `aria-current`.
+ * Ouverte, elle garde le focus (piège de focus) et le lien actif reste la seule
+ * source de l'état `aria-current`.
  */
 const SiteHeaderFusion = ({
   activeSection = null,
@@ -141,8 +124,12 @@ const SiteHeaderFusion = ({
 
   return (
     <>
-      <header className="fusion-header fixed z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:w-max lg:-translate-x-1/2">
-        <div className="fusion-capsule flex w-full items-center gap-2 rounded-full border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
+      <div className="menu-veil lg:hidden" data-open={open ? '' : undefined} onClick={close} aria-hidden="true" />
+      <header
+        ref={drawerRef}
+        className="fusion-header fixed z-50 lg:left-1/2 lg:right-auto lg:top-4 lg:w-max lg:-translate-x-1/2"
+      >
+        <div className="fusion-capsule flex w-full flex-wrap items-center gap-x-2 rounded-[29px] border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:flex-nowrap lg:rounded-full lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
           <a
             href="/"
             aria-label="Accueil, Jean-David Zamblezie"
@@ -195,139 +182,50 @@ const SiteHeaderFusion = ({
             type="button"
             onClick={() => {
               setHovered(null);
-              setOpen(true);
+              setOpen(!open);
             }}
             aria-expanded={open}
             aria-controls="fusion-menu"
-            aria-haspopup="dialog"
-            aria-label="Ouvrir le menu"
-            className="ml-auto inline-flex min-h-11 flex-none items-center gap-2 rounded-full bg-os-surface px-3.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-os-text transition-colors duration-200 hover:bg-os-border/70 focus-visible:bg-os-text focus-visible:text-white focus-visible:outline-none lg:hidden"
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            className="menu-button ml-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-os-surface text-os-text lg:hidden"
           >
-            <span>Menu</span>
-            <span className="flex flex-col gap-[5px]" aria-hidden="true">
-              <i className="block h-[1.5px] w-4 rounded-full bg-current" />
-              <i className="block h-[1.5px] w-4 rounded-full bg-current" />
-            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </button>
+
+          {/* La capsule se déplie : le menu reste dans le même objet. */}
+          <div id="fusion-menu" className="menu-panel lg:hidden" data-open={open ? '' : undefined} inert={!open}>
+            <div className="menu-inner">
+              <nav aria-label="Navigation mobile">
+                {NAV_LINKS.map((link, index) => (
+                  <a
+                    key={link.section}
+                    href={ownHref[link.section] ?? link.href}
+                    onClick={close}
+                    aria-current={currentSection === link.section ? 'true' : undefined}
+                    style={{ '--i': index }}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+              <p className="menu-more">
+                <a href={site.cv} download={site.cvFilename}>
+                  CV
+                </a>
+                <a href={site.github} target="_blank" rel="noopener noreferrer">
+                  GitHub
+                </a>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </p>
+            </div>
+          </div>
         </div>
       </header>
 
-      <AnimatePresence>
-        {open && (
-          <motion.aside
-            key="fusion-menu"
-            id="fusion-menu"
-            ref={drawerRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[9998] flex h-[100dvh] w-screen flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-os-text pl-[max(1.5rem,env(safe-area-inset-left,0px))] pr-[max(1.5rem,env(safe-area-inset-right,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-white lg:hidden"
-          >
-            <div className="mx-auto flex w-full max-w-[600px] flex-1 flex-col">
-              <div className="flex flex-none items-center justify-between gap-4">
-                <a
-                  href="/"
-                  onClick={close}
-                  aria-label="Accueil, Jean-David Zamblezie"
-                  className="flex items-center"
-                >
-                  <Logo onDark />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={close}
-                  aria-label="Fermer le menu"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-xs font-medium uppercase tracking-[0.12em] text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/10"
-                >
-                  <span>Fermer</span>
-                  <span aria-hidden="true" className="text-base leading-none">
-                    ×
-                  </span>
-                </button>
-              </div>
-
-              <nav
-                aria-label="Navigation mobile"
-                className="mt-8 flex flex-1 flex-col justify-center sm:mt-10"
-              >
-                {NAV_LINKS.map((link, index) => {
-                  const isActive = currentSection === link.section;
-
-                  return (
-                    <motion.a
-                      key={link.section}
-                      href={ownHref[link.section] ?? link.href}
-                      onClick={close}
-                      aria-current={isActive ? 'true' : undefined}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: 0.1 + index * 0.055,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className={`group flex items-center justify-between gap-4 border-b border-white/15 py-[clamp(0.95rem,2.4svh,1.4rem)] font-display text-[clamp(2.1rem,9.5vw,3rem)] font-bold leading-[1.05] tracking-[-0.045em] transition-colors duration-200 first:border-t first:border-white/15 ${
-                        isActive ? 'text-white' : 'text-white/70 hover:text-white'
-                      }`}
-                    >
-                      <span>{link.label}</span>
-                      <span
-                        aria-hidden="true"
-                        className={`h-2 w-2 flex-none rounded-full bg-white transition-transform duration-200 ${
-                          isActive ? 'scale-100' : 'scale-0'
-                        }`}
-                      />
-                    </motion.a>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-8 flex-none border-t border-white/15 pt-6 sm:mt-10">
-                <a
-                  href={site.cv}
-                  download={site.cvFilename}
-                  className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-white px-5 text-sm font-medium text-os-text transition-colors duration-200 hover:bg-os-surface sm:w-auto sm:min-w-[260px]"
-                >
-                  Télécharger le CV
-                  <span aria-hidden="true">↓</span>
-                </a>
-
-                <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                  <a
-                    href={`mailto:${site.email}`}
-                    className="inline-flex min-h-11 items-center break-all text-sm text-white/80 transition-colors duration-200 hover:text-white"
-                  >
-                    {site.email}
-                  </a>
-                  <div className="flex items-center gap-6">
-                    <a
-                      href={site.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center text-sm text-white/80 transition-colors duration-200 hover:text-white"
-                    >
-                      GitHub
-                    </a>
-                    <a
-                      href={site.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center text-sm text-white/80 transition-colors duration-200 hover:text-white"
-                    >
-                      LinkedIn
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
     </>
   );
 };

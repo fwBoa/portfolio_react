@@ -1,6 +1,6 @@
 /**
  * Contrôle du défilement Lenis depuis les couches qui bloquent la page
- * (tiroir mobile, modale légale). Lenis écrit le scroll au niveau de la
+ * (menu mobile, projet en plein écran, modale légale). Lenis écrit le scroll au niveau de la
  * fenêtre : `body { overflow: hidden }` ne suffit pas à l'arrêter.
  *
  * Une seule instance vit par page. En mouvement réduit, elle est absente et ces
