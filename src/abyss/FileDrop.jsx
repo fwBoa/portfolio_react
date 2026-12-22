@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
 
-/** Zone où choisir, déposer ou coller un fichier. `children` : son libellé. */
-const FileDrop = ({ accept, label, disabled, onFile, children }) => {
+/**
+ * Zone où choisir, déposer ou coller un fichier. `children` : son libellé.
+ * Avec `multiple`, `onFile` reçoit la liste des fichiers.
+ */
+const FileDrop = ({ accept, label, disabled, multiple = false, onFile, children }) => {
   const input = useRef(null);
   const [over, setOver] = useState(false);
-  const take = ([file]) => file && onFile(file);
+  const take = (files) => files.length > 0 && onFile(multiple ? [...files] : files[0]);
 
   return (
     <>
@@ -33,6 +36,7 @@ const FileDrop = ({ accept, label, disabled, onFile, children }) => {
         ref={input}
         type="file"
         accept={accept}
+        multiple={multiple}
         hidden
         aria-label={label}
         onChange={(event) => {

@@ -94,7 +94,7 @@ export const publishPost = (id) =>
 /** Tous les projets, brouillons compris. */
 export const listProjects = () => request('/api/projects');
 
-/** Un projet, texte long inclus. */
+/** Un projet. */
 export const getProject = (id) => request(`/api/projects?id=${id}`);
 
 /** Crée un projet (sans `id`) ou met à jour les champs fournis. */
@@ -120,6 +120,13 @@ export const saveCv = (name, data) =>
 
 /** Reconstruit le site avec tout ce qui est enregistré. */
 export const publishSite = () => request('/api/publish', { method: 'POST' });
+
+/** Dépose une image de page (base64). Renvoie `{ hash }`, qui la désigne ensuite. */
+export const savePageImage = (data) =>
+  request('/api/projects/media', { method: 'POST', body: JSON.stringify({ data }) });
+
+/** Adresse d'une image de page. */
+export const pageImageUrl = (hash) => `/api/projects/media?hash=${hash}`;
 
 /** Adresse de l'image d'un projet. Elle change avec l'image. */
 export const projectImageUrl = ({ id, image_hash: hash }) =>

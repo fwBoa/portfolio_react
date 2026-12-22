@@ -1,14 +1,14 @@
 /**
  * Préparation d'une image avant l'envoi.
  *
- * La fiche la plus grande fait 1 560 px de large : au-delà, on ne ferait que
- * ralentir le site. L'image est donc réduite et convertie dans le navigateur,
- * et l'auteur peut déposer une capture telle quelle.
+ * 2 400 px suffisent au plus grand affichage de la page d'un projet ; le build
+ * en tire les tailles plus petites. L'image est réduite et convertie dans le
+ * navigateur : l'auteur peut déposer une capture telle quelle.
  */
 import { toBase64 } from '../files';
 
-const MAX_WIDTH = 1560;
-const MAX_HEIGHT = 2400;
+const MAX_WIDTH = 2400;
+const MAX_HEIGHT = 3600;
 
 export const loadImage = (src) =>
   new Promise((resolve, reject) => {

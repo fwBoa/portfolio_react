@@ -7,7 +7,7 @@ sur `/abyss`, il est protégé par un mot de passe, et il n'est pas indexé.
 
 Il permet d'ajouter, d'ordonner et de retirer les projets du classeur, et
 d'écrire, modifier et publier les notes du blog. Tout est stocké dans la base
-Neon (tables `projects`, `posts` et `site_files`) mais **figé en HTML au moment du build** :
+Neon (tables `projects`, `project_images`, `posts` et `site_files`) mais **figé en HTML au moment du build** :
 c'est ce qui les rend lisibles par les robots qui n'exécutent pas le JavaScript
 (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot).
 
@@ -29,13 +29,19 @@ minutes avant que la note apparaisse en ligne.
   `/etat.json` (l'empreinte de chaque projet affiché, de chaque note publiée et
   du CV) et l'administration le compare à la base. Elle voit donc aussi les
   changements partis avec un déploiement de code.
-- **L'image est dans la base** (`bytea`), réduite à 1 560 px et convertie en
-  WebP par le navigateur — en JPEG sous Safari. Le build l'écrit dans
-  `/projets/img/`, sous un nom qui change avec elle.
+- **Les images sont dans la base** (`bytea`), réduites à 2 400 px et converties en
+  WebP par le navigateur — en JPEG sous Safari. Le build en tire toutes les
+  tailles, en WebP, plus une image de partage par page. Il les écrit dans
+  `/projets/img/`, sous un nom qui change avec elles.
 - **L'ancre** (`/projets#lys`) suit le nom d'un brouillon, puis se fige dès que
   le projet est sur le site.
-- **Le texte long** n'est affiché nulle part pour l'instant : il est réservé à la
-  future page de chaque projet. Aucun fichier public ne le contient.
+- **La page d'un projet** (`/projets/lys`) est une suite de parties : un titre,
+  des images à déposer, et au besoin un court texte. Le nombre d'images fixe leur
+  disposition. Sans partie, le projet n'a pas de page et sa fiche mène droit à son
+  lien. L'aperçu est dessiné par le même code que le site.
+- **Une image déposée part tout de suite** (table `project_images`), avant
+  l'enregistrement : une fonction Vercel ne reçoit pas plus de 4,5 Mo à la fois.
+  Celles que plus aucune page ne montre sont effacées après un jour.
 - **Un dépôt privé** est signalé à côté du lien du code, sans bloquer : GitHub
   répond la même chose pour un dépôt privé et pour un dépôt inexistant.
 
@@ -187,7 +193,7 @@ src/abyss/Shell.jsx           menu et cadre communs aux rubriques
 src/abyss/Login.jsx           écran de connexion
 src/abyss/api.js              appels à l'API, gestion de session expirée
 src/abyss/notes/              liste des notes, éditeur markdown et son aperçu
-src/abyss/projets/            liste ordonnée, éditeur, aperçu de la fiche
+src/abyss/projets/            liste ordonnée, éditeur, page et aperçus
 src/abyss/cv/                 remplacement du CV
 src/abyss/useSite.js          projets, notes, CV et mise en ligne
 src/abyss/live.js             comparaison entre la base et le site en ligne
@@ -200,15 +206,19 @@ api/_lib/db.js                connexion à la base
 api/_lib/deploy.js            Deploy Hook
 api/_lib/posts-admin.js       CRUD articles (brouillons compris)
 api/_lib/projects-admin.js    CRUD projets, ordre et image
+api/_lib/images.js            contrôle d'une image envoyée
+api/_lib/page-images.js       images des pages, et ménage de celles qui ne servent plus
 api/_lib/files-admin.js       fichiers remplaçables (CV)
 api/auth/{login,logout,session}.js
 api/posts/index.js            GET / POST / PATCH / DELETE
 api/posts/publish.js          publication + Deploy Hook
 api/projects/index.js         GET / POST / PATCH / PUT (ordre) / DELETE
 api/projects/image.js         image d'un projet, brouillon compris
+api/projects/media.js         images des pages
 api/cv.js                     CV : informations, fichier, remplacement
 api/publish.js                met en ligne tout ce qui est enregistré
 scripts/admin-password.mjs    génère le hash du mot de passe
+scripts/project-images.mjs    tailles d'image et image de partage, au build
 scripts/admin-serve.mjs       serveur local pour tester l'admin
 scripts/admin-test.mjs        tests d'authentification
 scripts/admin-db-test.mjs     tests des notes contre la base
