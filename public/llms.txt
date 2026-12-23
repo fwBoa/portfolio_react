@@ -1,9 +1,9 @@
 # Jean-David Zamblezie — Portfolio
 
-> Développeur web full stack basé à Paris, spécialisé en automatisation IA et ingénierie agentique. Conçoit des sites et applications web sur mesure (React, Next.js, TypeScript) ainsi que des systèmes agentiques (LangChain, Claude Code, Codex, Antigravity, MCP, n8n).
+> Développeur web full stack basé à Paris, spécialisé en automatisation IA et ingénierie agentique. Conçoit des sites et applications web sur mesure (React, Next.js, TypeScript) ainsi que des systèmes agentiques (Claude Code, Codex, MCP, n8n).
 
-Portfolio personnel de Jean-David Zamblezie. Le site présente trois domaines
-d'expertise : développement web, IA et automatisation, infrastructure et design.
+Portfolio personnel de Jean-David Zamblezie. Il conçoit,
+développe, sécurise et met en ligne des applications web, avec l'IA.
 Disponible pour des missions en alternance ou en freelance.
 
 Contact : jeandavidzamblezie@outlook.fr
@@ -30,28 +30,24 @@ avec titre, thème, résumé et lien.
 
 ## Compétences
 
-### 01 — Développement Web
-React, Next.js, TypeScript, Tailwind CSS, Node.js, Vite
+### 01 — Concevoir
+Cadrage, design d'interface, choix de la stack
 
-Sites et applications web sur mesure : vitrine, SaaS, CRM, service en ligne,
-outil métier, plateforme interactive. De la structure à l'interface, avec une
-attention portée à la fluidité, à l'accessibilité et à la fiabilité.
+Je pars du besoin, pas de l'outil. Je décide quoi construire, je dessine
+l'interface et je choisis la stack qui convient au projet.
 
-### 02 — IA & Automatisation
-Python, LangChain, OpenAI API, Claude Code, Codex, Antigravity, n8n, MCP, Agentic Workflows
+### 02 — Construire
+Développement full stack, intégration de l'IA, agents de code
 
-Systèmes agentiques capables d'autonomiser des tâches complexes grâce aux
-modèles de langage. Orchestration avec LangChain, connexion des agents aux
-outils et données via MCP (Model Context Protocol), pipelines RAG, workflows
-n8n et architectures multi-agents collaboratifs. Agents de code utilisés au
-quotidien : Claude Code, Codex et Antigravity.
+Je développe l'application entière, de l'interface à la base de données. J'y
+intègre l'IA quand elle rend un vrai service. Je code avec des agents : je les
+guide, je relis et je teste leur travail.
 
-### 03 — Infrastructure & Design
-Git, Docker, Figma, PostgreSQL, Supabase, Vercel
+### 03 — Sécuriser et livrer
+Cybersécurité, tests, déploiement
 
-Versioning avec Git, containerisation avec Docker, déploiement continu sur
-Vercel. Bases de données PostgreSQL et Supabase. Prototypage et validation des
-interfaces avec Figma avant développement.
+Je protège les accès et les données, je cherche les failles et j'automatise les
+tests. Je mets ensuite le projet en ligne et je le fais évoluer.
 
 ## Contact
 
