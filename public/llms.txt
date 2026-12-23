@@ -30,24 +30,21 @@ avec titre, thème, résumé et lien.
 
 ## Compétences
 
-### 01 — Concevoir
-Cadrage, design d'interface, choix de la stack
+### Je construis des apps et des logiciels
+App web, app mobile, logiciel métier : je pars du besoin et je construis tout.
+Next.js, React, NestJS, PostgreSQL
 
-Je pars du besoin, pas de l'outil. Je décide quoi construire, je dessine
-l'interface et je choisis la stack qui convient au projet.
+### J’automatise avec des agents
+Des agents préparent le travail, une personne garde le dernier mot.
+n8n, Claude, MCP
 
-### 02 — Construire
-Développement full stack, intégration de l'IA, agents de code
+### J’intègre l’IA dans les produits
+Une IA branchée sur les bonnes données, qui cite ses sources.
+Next.js, LangChain, OpenAI API
 
-Je développe l'application entière, de l'interface à la base de données. J'y
-intègre l'IA quand elle rend un vrai service. Je code avec des agents : je les
-guide, je relis et je teste leur travail.
-
-### 03 — Sécuriser et livrer
-Cybersécurité, tests, déploiement
-
-Je protège les accès et les données, je cherche les failles et j'automatise les
-tests. Je mets ensuite le projet en ligne et je le fais évoluer.
+### Je sécurise et je livre
+Chaque changement est vérifié. Si une faille est trouvée, rien ne part.
+GitHub Actions, Docker, Vercel
 
 ## Contact
 

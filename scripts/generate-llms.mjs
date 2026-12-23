@@ -26,11 +26,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const skills = skillGroups
   .map(
-    (group) => `### ${group.num} — ${group.title}
+    ({ title, desc, tools }) => `### ${title}
 
-${group.items.join(', ')}
+${desc}
 
-${group.desc}`
+${tools.map(({ name, role }) => `- ${name} : ${role}`).join('\n')}`
   )
   .join('\n\n');
 
