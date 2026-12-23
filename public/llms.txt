@@ -38,8 +38,8 @@ Next.js, React, NestJS, PostgreSQL
 Des agents préparent le travail, une personne garde le dernier mot.
 n8n, Claude, MCP
 
-### J’intègre l’IA dans les produits
-Une IA branchée sur les bonnes données, qui cite ses sources.
+### J’intègre l’IA à vos outils
+Un assistant branché sur vos données, qui cite ses sources.
 Next.js, LangChain, OpenAI API
 
 ### Je sécurise et je livre
