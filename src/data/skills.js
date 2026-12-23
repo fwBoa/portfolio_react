@@ -1,31 +1,22 @@
-// Compétences — source unique partagée par l'accueil et llms-full.txt
+// Compétences — source unique partagée par l'accueil et llms-full.txt.
+// Chaque carte dit ce que je sais faire ; les outils sont sur les projets.
 export const skillGroups = [
   {
     num: '01',
-    title: 'Développement Web',
-    desc: "Je conçois des sites et applications web sur mesure, conçus pour répondre à des besoins précis : vitrine, SaaS, CRM, service en ligne, outil métier ou plateforme interactive. Je travaille de la structure à l'interface pour proposer une expérience fluide, accessible et alignée avec les objectifs du projet. Chaque choix technique sert avant tout la clarté du parcours utilisateur et la fiabilité du produit sur le long terme.",
-    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Vite'],
+    title: 'Concevoir',
+    desc: 'Je pars du besoin, pas de l’outil. Je décide quoi construire, je dessine l’interface et je choisis la stack qui convient au projet.',
+    items: ['Cadrage', 'Design d’interface', 'Choix de la stack'],
   },
   {
     num: '02',
-    title: 'IA & Automatisation',
-    desc: "Je conçois des systèmes agentiques capables d'autonomiser des tâches complexes grâce aux modèles de langage (LLM). Mon approche combine LangChain pour l'orchestration et les protocoles MCP (Model Context Protocol) pour connecter les agents à des outils et des données en temps réel. J'ai une expérience pratique des pipelines RAG, des workflows n8n et des architectures multi-agents collaboratifs. L'objectif est toujours le même : transformer des processus manuels en automatisations fiables, mesurables et scalables. J'utilise aussi Claude Code, Codex et Antigravity comme agents de code au quotidien.",
-    items: [
-      'Python',
-      'LangChain',
-      'OpenAI API',
-      'Claude Code',
-      'Codex',
-      'Antigravity',
-      'n8n',
-      'MCP',
-      'Agentic Workflows',
-    ],
+    title: 'Construire',
+    desc: 'Je développe l’application entière, de l’interface à la base de données. J’y intègre l’IA quand elle rend un vrai service. Je code avec des agents : je les guide, je relis et je teste leur travail.',
+    items: ['Développement full stack', 'Intégration de l’IA', 'Agents de code'],
   },
   {
     num: '03',
-    title: 'Infrastructure & Design',
-    desc: "Un projet solide repose sur une infrastructure propre et une base de données bien pensée. Je gère le versioning avec Git, la containerisation avec Docker et le déploiement continu sur Vercel. Côté données, je privilégie PostgreSQL et Supabase pour leur fiabilité et leur intégration temps réel. Le design n'est pas un afterthought : j'utilise Figma pour prototyper et valider les interfaces avant de passer au code. Mon rôle est d'assurer la cohérence entre le visuel, l'architecture technique et la performance en production.",
-    items: ['Git', 'Docker', 'Figma', 'PostgreSQL', 'Supabase', 'Vercel'],
+    title: 'Sécuriser et livrer',
+    desc: 'Je protège les accès et les données, je cherche les failles et j’automatise les tests. Je mets ensuite le projet en ligne et je le fais évoluer.',
+    items: ['Cybersécurité', 'Tests', 'Déploiement'],
   },
 ];
