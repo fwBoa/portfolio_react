@@ -27,8 +27,8 @@ export const skillGroups = [
   },
   {
     id: 'ia',
-    title: 'J’intègre l’IA dans les produits',
-    desc: 'Une IA branchée sur les bonnes données, qui cite ses sources.',
+    title: 'J’intègre l’IA à vos outils',
+    desc: 'Un assistant branché sur vos données, qui cite ses sources.',
     lastStep: 4,
     tools: [
       { name: 'Next.js', role: 'affiche la conversation', steps: [1] },
