@@ -111,7 +111,7 @@
   display: grid;
   place-items: center;
   container-type: inline-size;
-  min-height: 286px;
+  min-height: 290px;
   margin: 0 8px 8px;
   padding: 0 14px;
   overflow: hidden;
@@ -160,7 +160,7 @@
   margin: -16px -70px;
 }
 
-@container (max-width: 380px) {
+@container (max-width: 400px) {
   .sk-apps { transform: scale(0.84); }
 }
 
@@ -357,8 +357,7 @@
   position: relative;
   width: 100%;
   max-width: 360px;
-  height: 300px;
-  margin: -10px 0;
+  height: 274px;
 }
 
 .sk-wires {
@@ -397,19 +396,19 @@
 
 .sk-ask {
   position: absolute;
-  top: 14px;
+  top: 0;
   left: 50%;
   height: 44px;
   padding: 0 14px;
   opacity: 0.35;
-  transform: translate(-50%, -8px);
+  transform: translate(-50%, 6px);
 }
 
 .from-1 .sk-ask { opacity: 1; transform: translate(-50%, 0); }
 
 .sk-agent {
   position: absolute;
-  top: 100px;
+  top: 84px;
   left: calc(50% - 90px);
   justify-content: flex-start;
   width: 180px;
@@ -424,7 +423,7 @@
 
 .sk-sources {
   position: absolute;
-  top: 204px;
+  top: 178px;
   right: 0;
   left: 0;
   display: grid;
