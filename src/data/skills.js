@@ -17,7 +17,7 @@ export const skillGroups = [
   {
     id: 'agents',
     title: 'J’automatise vos tâches répétitives',
-    desc: 'Des devis et des réponses prêts à envoyer, rédigés à partir de vos demandes, de votre agenda et de vos tarifs.',
+    desc: 'Des devis et des réponses prêts à envoyer, à partir de vos demandes. Vous validez avant l’envoi.',
     lastStep: 6,
     tools: [
       { name: 'n8n', role: 'lance l’agent à chaque demande', steps: [1] },
