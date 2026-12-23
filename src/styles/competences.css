@@ -344,6 +344,8 @@
   transition-property: opacity, transform;
 }
 
+.sk-plan .sk-new span { color: var(--sk-dark); }
+
 .from-3 .sk-desk { opacity: 1; transform: translate(0, 134px); }
 
 .from-4 .sk-new {
