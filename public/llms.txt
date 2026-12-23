@@ -31,19 +31,19 @@ avec titre, thème, résumé et lien.
 ## Compétences
 
 ### Je construis vos apps et vos logiciels
-App web, app mobile ou logiciel métier. Je choisis la stack, je dessine l’interface et je développe tout.
+Des apps web, mobiles et des logiciels métier sur mesure, de la base de données à l’interface.
 Next.js, React, NestJS, PostgreSQL
 
 ### J’automatise vos tâches répétitives
-Un agent IA lit les demandes de vos clients et prépare les devis. Vous validez avant l’envoi.
+Des devis et des réponses prêts à envoyer, à partir de vos demandes.
 n8n, Claude, MCP
 
 ### J’intègre l’IA à vos outils
-Un assistant répond à vos clients à partir de vos documents et cite ses sources.
+Un assistant IA branché sur vos documents, pour vos équipes ou vos clients, avec la source de chaque réponse.
 Next.js, LangChain, OpenAI API
 
 ### Je sécurise et je livre vos projets
-Je protège les accès et les données. J’automatise les contrôles, les tests et la mise en ligne.
+Des mises en ligne sûres et régulières, avec contrôles de sécurité et tests automatiques.
 GitHub Actions, Docker, Vercel
 
 ## Contact

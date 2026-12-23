@@ -359,7 +359,7 @@
   position: relative;
   width: 100%;
   max-width: 360px;
-  height: 274px;
+  height: 262px;
 }
 
 .sk-wires {
@@ -400,7 +400,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  height: 44px;
+  height: 42px;
   padding: 0 14px;
   opacity: 0.35;
   transform: translate(-50%, 6px);
@@ -410,11 +410,11 @@
 
 .sk-agent {
   position: absolute;
-  top: 84px;
-  left: calc(50% - 90px);
+  top: 72px;
+  left: calc(50% - 96px);
   justify-content: flex-start;
-  width: 180px;
-  height: 50px;
+  width: 192px;
+  height: 48px;
   padding: 0 16px;
 }
 
@@ -425,32 +425,40 @@
 
 .sk-sources {
   position: absolute;
-  top: 178px;
+  top: 150px;
   right: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .sk-sources .sk-node {
-  gap: 6px;
-  height: 40px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  height: 52px;
+}
+
+.sk-sources small {
+  color: #457878;
   font-size: 12px;
+  font-weight: 500;
+  transform: translateY(9px);
+  transition-property: transform;
 }
 
-.sk-sources .sk-check {
-  width: 0;
-  border-radius: 50%;
-  background: var(--sk-teal);
-  transform: scale(0);
-  transition-property: transform, width;
+.sk-sources span {
+  opacity: 0;
+  transition-property: opacity;
 }
 
-.from-3 .sk-sources .sk-check { width: 16px; transform: none; }
-.from-3 .sk-node:nth-child(2) .sk-check { transition-delay: 0.35s; }
-.from-3 .sk-node:nth-child(3) .sk-check { transition-delay: 0.7s; }
+.from-3 .sk-sources small { transform: none; }
+.from-3 .sk-sources span { opacity: 1; }
+.from-3 .sk-node:nth-child(2) > * { transition-delay: 0.5s; }
 
+/* L'emplacement du devis se voit dès le départ, il se remplit à la fin. */
 .sk-approve {
   position: absolute;
   inset: auto 0 0;
@@ -460,15 +468,13 @@
   height: 44px;
   padding: 0 6px 0 16px;
   border-radius: 12px;
-  background: var(--sk-dark);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px var(--sk-line);
   font-weight: 600;
-  opacity: 0;
-  transform: translateY(14px);
-  transition-property: opacity, transform;
+  transition-property: background-color, color;
 }
 
-.sk-approve > span {
+.sk-send {
   display: grid;
   place-items: center;
   width: 84px;
@@ -476,10 +482,13 @@
   border-radius: 8px;
   background: #fff;
   color: var(--sk-teal);
+  opacity: 0;
+  transition-property: opacity;
 }
 
-.from-5 .sk-approve { opacity: 1; transform: none; }
-.from-6 .sk-approve > span { animation: sk-press 0.35s var(--sk-ease); }
+.from-5 .sk-approve { background: var(--sk-dark); color: #fff; }
+.from-5 .sk-send { opacity: 1; }
+.from-6 .sk-send { animation: sk-press 0.35s var(--sk-ease); }
 
 /* 3. Une question, le bon document, une réponse avec sa source. */
 .sk-chat {
@@ -661,6 +670,27 @@
   .sk-scene { min-height: 340px; }
 }
 
+/* Safari peint le bas de l'écran avec la couleur d'un élément `sticky` qui
+   occupe au moins 90 % de la largeur : une carte blanche y laissait une bande
+   blanche. À 87 %, il montre la page. */
+@media (max-width: 767px) {
+  .skill-card {
+    width: min(100%, 87vw);
+    margin-inline: auto;
+  }
+}
+
+/* Très petit écran : la légende passe sur deux lignes. */
+@media (max-width: 389px) {
+  .sk-tools { padding-bottom: 46px; }
+
+  .sk-tools li > span {
+    right: 0;
+    height: 40px;
+    white-space: normal;
+  }
+}
+
 /* Deux colonnes dès que la largeur le permet. */
 @media (min-width: 768px) {
   .skill-card {
@@ -685,7 +715,7 @@
 }
 
 /* Écran trop bas pour montrer une carte entière : pas d'épinglage. */
-@media (max-width: 767px) and (max-height: 639px), (min-width: 768px) and (max-height: 540px) {
+@media (max-width: 389px) and (max-height: 719px), (max-width: 767px) and (max-height: 639px), (min-width: 768px) and (max-height: 540px) {
   .skill-card { position: relative; top: auto; }
 }
 

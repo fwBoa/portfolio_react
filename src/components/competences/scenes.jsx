@@ -71,51 +71,56 @@ const AGENT_STATUS = [
   'En attente',
   'En attente',
   'Lit la demande',
-  'Vérifie les infos',
+  'Consulte vos outils',
   'Rédige le devis',
   'Terminé',
   'Terminé',
 ];
 
+const FOUND = [
+  { source: 'Agenda', result: 'Mardi est libre' },
+  { source: 'Tarifs', result: '180 € la journée' },
+];
+
 const Agents = ({ step }) => (
   <div className="sk-flow">
-    <svg className="sk-wires" viewBox="0 0 360 274" preserveAspectRatio="none">
-      <path className={step === 2 ? 'is-live' : ''} d="M180 44V84" />
+    <svg className="sk-wires" viewBox="0 0 360 262" preserveAspectRatio="none">
+      <path className={step === 2 ? 'is-live' : ''} d="M180 42V72" />
       <path
         className={step === 3 ? 'is-live' : ''}
-        d="M62 178V156H298V178M180 134V178"
+        d="M88 150V135H272V150M180 120V135"
       />
     </svg>
     <div className="sk-node sk-ask">
       <ToolLogo name="n8n" size={18} />
-      Demande client
+      Un studio mardi, quel prix&nbsp;?
     </div>
     <div className="sk-node sk-agent">
       <ToolLogo name="Claude" size={18} />
       <Swap>{AGENT_STATUS[step]}</Swap>
     </div>
     <div className="sk-sources">
-      {['Clients', 'Agenda', 'Tarifs'].map((name) => (
-        <div key={name} className="sk-node">
-          {name}
-          <Check />
+      {FOUND.map(({ source, result }) => (
+        <div key={source} className="sk-node">
+          <small>{source}</small>
+          <span>{result}</span>
         </div>
       ))}
     </div>
     <div className="sk-approve">
-      Devis prêt
-      <span>
+      <Swap>{step >= 5 ? 'Devis prêt\u00a0: 180\u00a0€' : 'Devis'}</Swap>
+      <span className="sk-send">
         <Swap>{step >= 6 ? 'Envoyé' : 'Envoyer'}</Swap>
       </span>
     </div>
   </div>
 );
 
-const ANSWER = 'Oui, c’est gratuit jusqu’à 24 h avant.'.split(' ');
+const ANSWER = 'Deux jours par semaine, au choix.'.split(' ');
 
 const Assistant = () => (
   <div className="sk-chat">
-    <div className="sk-question">Je peux annuler ma réservation&nbsp;?</div>
+    <div className="sk-question">Combien de jours de télétravail&nbsp;?</div>
     <div className="sk-docs">
       {[0, 1, 2].map((n) => (
         <div key={n}>
@@ -131,9 +136,9 @@ const Assistant = () => (
           {word}{' '}
         </span>
       ))}
-      <small>Source&nbsp;: conditions, page 2</small>
+      <small>Source&nbsp;: guide interne, page 4</small>
     </div>
-    <div className="sk-action">Annuler ma réservation</div>
+    <div className="sk-action">Poser mes jours</div>
   </div>
 );
 
