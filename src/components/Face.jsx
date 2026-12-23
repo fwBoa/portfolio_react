@@ -4,7 +4,7 @@ import { FaDownload } from 'react-icons/fa';
 import avatar from '../assets/Img/avatarportfoliobackgroundremove.png';
 import avatarWebp from '../assets/Img/avatar.webp';
 import { site } from '../data/site';
-import SkillsSection from './SkillsSection';
+import SkillsSection from './competences/SkillsSection';
 import NotesSection from './NotesSection';
 import ProjectsSection from './projets/ProjectsSection';
 

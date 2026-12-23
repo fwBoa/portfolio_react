@@ -573,57 +573,6 @@ footer :focus-visible {
   }
 }
 
-/* ── Compétences : pile épinglée ─────────────────────────────────────────
-   Le CSS porte l'épinglage ; Framer ne conduit que l'échelle et la teinte
-   de la carte sortante. `position: sticky` est natif : aucune frame
-   JavaScript pour maintenir les cartes en place. La même pile sert à toutes
-   les tailles d'écran. */
-.skill-card {
-  position: sticky;
-  top: 80px;
-  margin-bottom: 16px;
-  transform-origin: top center;
-}
-
-.skill-card:nth-child(2) {
-  top: 96px;
-}
-
-.skill-card:nth-child(3) {
-  top: 112px;
-}
-
-@media (min-width: 1024px) {
-  .skill-card {
-    top: 88px;
-    margin-bottom: 20px;
-  }
-
-  .skill-card:nth-child(2) {
-    top: 104px;
-  }
-
-  .skill-card:nth-child(3) {
-    top: 120px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skill-card,
-  .skill-card:nth-child(2),
-  .skill-card:nth-child(3) {
-    position: relative;
-    top: auto;
-  }
-}
-
-@media (forced-colors: active) {
-  .skill-card {
-    border: 1px solid CanvasText;
-    box-shadow: none;
-  }
-}
-
 /* Accessible label — visible aux lecteurs d'écran uniquement */
 .sr-only {
   position: absolute;
