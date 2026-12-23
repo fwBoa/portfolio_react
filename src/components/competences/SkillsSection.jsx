@@ -129,9 +129,6 @@ const SkillsSection = () => {
       <div className="site-container section-pad">
         <header className="section-head">
           <h2 className="section-title text-white">Compétences.</h2>
-          <p className="text-[15px] leading-[1.75] text-white/85 lg:justify-self-end lg:text-base">
-            Du besoin à l’outil en service.
-          </p>
         </header>
 
         {skillGroups.map((skill, index) => (
