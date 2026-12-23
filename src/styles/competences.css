@@ -661,6 +661,16 @@
   .sk-scene { min-height: 340px; }
 }
 
+/* Safari peint le bas de l'écran avec la couleur d'un élément `sticky` qui
+   occupe au moins 90 % de la largeur : une carte blanche y laissait une bande
+   blanche. À 87 %, il montre la page. */
+@media (max-width: 767px) {
+  .skill-card {
+    width: min(100%, 87vw);
+    margin-inline: auto;
+  }
+}
+
 /* Deux colonnes dès que la largeur le permet. */
 @media (min-width: 768px) {
   .skill-card {
