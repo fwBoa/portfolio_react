@@ -35,7 +35,7 @@ Des apps web, mobiles et des logiciels métier sur mesure, de la base de donnée
 Next.js, React, NestJS, PostgreSQL
 
 ### J’automatise vos tâches répétitives
-Des devis et des réponses prêts à envoyer, à partir de vos demandes. Vous validez avant l’envoi.
+Des devis et des réponses prêts à envoyer, à partir de vos demandes.
 n8n, Claude, MCP
 
 ### J’intègre l’IA à vos outils
