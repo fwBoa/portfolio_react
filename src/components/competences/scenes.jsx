@@ -79,11 +79,11 @@ const AGENT_STATUS = [
 
 const Agents = ({ step }) => (
   <div className="sk-flow">
-    <svg className="sk-wires" viewBox="0 0 360 300" preserveAspectRatio="none">
-      <path className={step === 2 ? 'is-live' : ''} d="M180 58V100" />
+    <svg className="sk-wires" viewBox="0 0 360 274" preserveAspectRatio="none">
+      <path className={step === 2 ? 'is-live' : ''} d="M180 44V84" />
       <path
         className={step === 3 ? 'is-live' : ''}
-        d="M62 204V178H298V204M180 150V204"
+        d="M62 178V156H298V178M180 134V178"
       />
     </svg>
     <div className="sk-node sk-ask">
