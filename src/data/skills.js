@@ -5,7 +5,7 @@ export const skillGroups = [
   {
     id: 'apps',
     title: 'Je construis vos apps et vos logiciels',
-    desc: 'App web, app mobile ou logiciel métier. Je pars de votre besoin et je développe l’outil en entier.',
+    desc: 'App web, app mobile ou logiciel métier. Je choisis la stack, je dessine l’interface et je développe tout.',
     lastStep: 4,
     tools: [
       { name: 'Next.js', role: 'affiche l’app web', steps: [1] },
@@ -39,7 +39,7 @@ export const skillGroups = [
   {
     id: 'livraison',
     title: 'Je sécurise et je livre vos projets',
-    desc: 'Je vérifie chaque changement avant sa mise en ligne. Si je trouve une faille, je la corrige d’abord.',
+    desc: 'Je protège les accès et les données. J’automatise les contrôles, les tests et la mise en ligne.',
     lastStep: 5,
     tools: [
       { name: 'GitHub Actions', role: 'analyse le code', steps: [2] },
