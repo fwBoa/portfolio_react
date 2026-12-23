@@ -5,7 +5,7 @@ export const skillGroups = [
   {
     id: 'apps',
     title: 'Je construis vos apps et vos logiciels',
-    desc: 'App web, app mobile ou logiciel métier. Je choisis la stack, je dessine l’interface et je développe tout.',
+    desc: 'Des apps web, mobiles et des logiciels métier sur mesure, de la base de données à l’interface.',
     lastStep: 4,
     tools: [
       { name: 'Next.js', role: 'affiche le site de réservation', steps: [1] },
@@ -17,7 +17,7 @@ export const skillGroups = [
   {
     id: 'agents',
     title: 'J’automatise vos tâches répétitives',
-    desc: 'Un agent IA lit les demandes, consulte vos outils et prépare la réponse. Vous validez avant l’envoi.',
+    desc: 'Des devis et des réponses prêts à envoyer, rédigés à partir de vos demandes, de votre agenda et de vos tarifs.',
     lastStep: 6,
     tools: [
       { name: 'n8n', role: 'lance l’agent à chaque demande', steps: [1] },
@@ -28,7 +28,7 @@ export const skillGroups = [
   {
     id: 'ia',
     title: 'J’intègre l’IA à vos outils',
-    desc: 'Un assistant répond à vos équipes ou à vos clients à partir de vos documents, et cite ses sources.',
+    desc: 'Un assistant IA branché sur vos documents, pour vos équipes ou vos clients, avec la source de chaque réponse.',
     lastStep: 4,
     tools: [
       { name: 'Next.js', role: 'affiche la conversation', steps: [1, 4] },
@@ -39,7 +39,7 @@ export const skillGroups = [
   {
     id: 'livraison',
     title: 'Je sécurise et je livre vos projets',
-    desc: 'Je protège les accès et les données. J’automatise les contrôles, les tests et la mise en ligne.',
+    desc: 'Des mises en ligne sûres et régulières, avec contrôles de sécurité et tests automatiques.',
     lastStep: 5,
     tools: [
       { name: 'GitHub Actions', role: 'détecte la clé exposée', steps: [2] },
