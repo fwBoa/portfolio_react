@@ -43,7 +43,7 @@ Un assistant IA branché sur vos documents, pour vos équipes ou vos clients, av
 Next.js, LangChain, OpenAI API
 
 ### Je sécurise et je livre vos projets
-Des mises en ligne sûres et régulières, avec contrôles de sécurité et tests automatiques.
+Des déploiements sûrs et réguliers, avec contrôles de sécurité et tests automatiques.
 GitHub Actions, Docker, Vercel
 
 ## Contact

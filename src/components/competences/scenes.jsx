@@ -153,7 +153,7 @@ const Delivery = ({ step }) => {
   const checks = [
     { name: 'Analyse de sécurité', status: scan, done: step >= 3, failed: step === 2 },
     { name: 'Tests', status: step >= 4 ? 'Tout passe' : 'En attente', done: step >= 4 },
-    { name: 'Mise en ligne', status: step >= 5 ? 'En ligne' : 'En attente', done: step >= 5 },
+    { name: 'Déploiement', status: step >= 5 ? 'En ligne' : 'En attente', done: step >= 5 },
   ];
 
   return (
