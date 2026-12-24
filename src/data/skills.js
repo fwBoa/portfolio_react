@@ -39,12 +39,12 @@ export const skillGroups = [
   {
     id: 'livraison',
     title: 'Je sécurise et je livre vos projets',
-    desc: 'Des mises en ligne sûres et régulières, avec contrôles de sécurité et tests automatiques.',
+    desc: 'Des déploiements sûrs et réguliers, avec contrôles de sécurité et tests automatiques.',
     lastStep: 5,
     tools: [
       { name: 'GitHub Actions', role: 'détecte la clé exposée', steps: [2] },
       { name: 'Docker', role: 'teste dans un environnement isolé', steps: [4] },
-      { name: 'Vercel', role: 'met le projet en ligne', steps: [5] },
+      { name: 'Vercel', role: 'déploie le projet', steps: [5] },
     ],
   },
 ];
