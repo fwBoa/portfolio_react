@@ -50,42 +50,51 @@
   text-wrap: pretty;
 }
 
-/* Outils : une rangée de logos, celui qui travaille s'allume. */
+/* Outils : une rangée de logos. Celui qui travaille, ou celui qu'on survole,
+   grandit, les autres rapetissent et s'écartent. Seul le dessin bouge : les
+   zones de clic restent fixes, sinon le survol sauterait d'un logo à l'autre. */
 .sk-tools {
   position: relative;
   display: flex;
-  gap: 8px;
   margin-top: auto;
-  padding: 14px 0 28px;
+  padding: 8px 0 24px;
 }
 
 .sk-tools button {
   display: grid;
-  place-items: center;
-  width: 44px;
+  place-content: center;
+  width: 38px;
   height: 44px;
-  border-radius: 12px;
-  background: #f0f5f5;
-  transition: background-color 0.4s var(--sk-ease), transform 0.15s var(--sk-ease);
+  border-radius: 10px;
 }
-
-.sk-tools button:active { transform: scale(0.95); }
-
-.sk-tools button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--sk-teal); }
 
 .sk-tools button > * {
-  opacity: 0.55;
+  max-width: none;
+  opacity: 0.6;
   filter: grayscale(1);
-  transition: opacity 0.4s var(--sk-ease), filter 0.4s var(--sk-ease);
+  transform: translateX(var(--sk-shift, -5px)) scale(var(--sk-zoom, 0.6));
+  pointer-events: none;
+  transition:
+    transform 0.35s var(--sk-ease),
+    opacity 0.35s var(--sk-ease),
+    filter 0.35s var(--sk-ease);
 }
+
+.sk-tools.is-idle { --sk-zoom: 0.7; }
+
+.sk-tools .is-active {
+  --sk-zoom: 1;
+  --sk-shift: 0px;
+}
+
+.sk-tools .is-active ~ li { --sk-shift: 5px; }
+.sk-tools .is-active button:active { --sk-zoom: 0.9; }
 
 .sk-tools.is-complete button > *,
 .sk-tools .is-active button > * {
   opacity: 1;
   filter: none;
 }
-
-.sk-tools .is-active button { background: #dbe8e8; }
 
 .sk-tools li > span {
   position: absolute;
@@ -682,7 +691,7 @@
 
 /* Très petit écran : la légende passe sur deux lignes. */
 @media (max-width: 389px) {
-  .sk-tools { padding-bottom: 46px; }
+  .sk-tools { padding-bottom: 42px; }
 
   .sk-tools li > span {
     right: 0;

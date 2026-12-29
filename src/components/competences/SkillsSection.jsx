@@ -44,11 +44,13 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
   const visible = useInView(cardRef, { amount: 0.35 });
   const [covered, setCovered] = useState(false);
   const [held, setHeld] = useState(null);
+  const [pointed, setPointed] = useState(null);
   const [step, setStep] = useSteps(
     skill.lastStep,
     visible && !covered && !held && !reduce
   );
-  const active = toolAt(skill.tools, step);
+  // Le logo survolé, ou atteint au clavier, prend la place de l'outil en cours.
+  const active = pointed ?? toolAt(skill.tools, step);
 
   // Le décalage est lu sur la carte suivante, pas sur elle-même : le repli
   // accompagne toute la couverture.
@@ -86,7 +88,9 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
         <h3>{skill.title}</h3>
         <p>{skill.desc}</p>
 
-        <ul className={`sk-tools ${step === skill.lastStep ? 'is-complete' : ''}`}>
+        <ul
+          className={`sk-tools ${step === skill.lastStep ? 'is-complete' : ''} ${active ? '' : 'is-idle'}`}
+        >
           {skill.tools.map((tool) => (
             <li key={tool.name} className={active === tool.name ? 'is-active' : ''}>
               <button
@@ -94,8 +98,16 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
                 aria-pressed={held === tool.name}
                 aria-label={`${tool.name} ${tool.role}`}
                 onClick={() => choose(tool)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setPointed(tool.name);
+                }}
+                onPointerLeave={() => setPointed(null)}
+                onFocus={(event) => {
+                  if (event.target.matches(':focus-visible')) setPointed(tool.name);
+                }}
+                onBlur={() => setPointed(null)}
               >
-                <ToolLogo name={tool.name} />
+                <ToolLogo name={tool.name} size={40} />
               </button>
               <span aria-hidden="true">
                 <b>{tool.name}</b> {tool.role}
