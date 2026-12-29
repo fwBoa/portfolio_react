@@ -36,7 +36,7 @@ Next.js, React, NestJS, PostgreSQL
 
 ### J’automatise vos tâches répétitives
 Des devis et des réponses prêts à envoyer, à partir de vos demandes.
-n8n, Claude, MCP
+n8n, MCP, Claude
 
 ### J’intègre l’IA à vos outils
 Un assistant IA branché sur vos documents, pour vos équipes ou vos clients, avec la source de chaque réponse.
