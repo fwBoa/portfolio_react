@@ -160,207 +160,298 @@
   to { stroke-dashoffset: -12; }
 }
 
-/* 1. Une réservation faite sur le téléphone arrive dans le logiciel. */
-.sk-apps {
+/* 1. Une réservation faite sur le téléphone arrive dans le logiciel.
+   Le décor mesure 1440 × 930, la taille du rendu. `--k` le met à l'échelle,
+   `--axis` est le point du décor calé au milieu, ou au bord droit quand la
+   place manque et que l'ordinateur sort du cadre. */
+.sk-mock {
   position: relative;
-  flex: none;
-  width: 360px;
-  height: 310px;
-  margin: -16px -70px;
+  place-self: stretch;
+  min-height: 310px;
+  margin: 0 -14px;
 }
 
-@container (max-width: 400px) {
-  .sk-apps { transform: scale(0.84); }
+.sk-kit {
+  --k: 0.4;
+  --axis: 707;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1440px;
+  height: 930px;
+  transform: translate(calc(var(--axis) * var(--k) * -1px), calc(var(--k) * -458px)) scale(var(--k));
+  transform-origin: 0 0;
+  translate: 50px 0;
+  transition-property: translate;
 }
 
-@container (max-width: 290px) {
-  .sk-apps { transform: scale(0.72); }
+/* L'ordinateur est seul au milieu, puis se décale quand le téléphone arrive. */
+.from-2 .sk-kit { translate: 0 0; }
+
+.sk-scene .sk-kit,
+.sk-scene .sk-hand { transition-duration: 0.9s; }
+
+.sk-kit img { max-width: none; }
+
+.sk-device,
+.sk-device > img {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 930px;
 }
 
-@container (max-width: 250px) {
-  .sk-apps { transform: scale(0.65); }
+.sk-hand {
+  opacity: 0;
+  transform: translateY(240px);
+  transition-property: opacity, transform;
 }
 
-.sk-apps strong {
-  display: block;
-  font: 700 17px / 1.05 Syne, system-ui, sans-serif;
-  letter-spacing: -0.03em;
-}
+.from-2 .sk-hand { opacity: 1; transform: none; }
 
-.sk-frame {
+.sk-screen {
   position: absolute;
   top: 0;
   left: 0;
   overflow: hidden;
-  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 0 0 1px var(--sk-line), 0 22px 34px -24px #1d4f4f;
-  opacity: 0;
+  color: var(--sk-dark);
   transform-origin: 0 0;
-  transition-property: transform, opacity;
 }
 
-.sk-scene .sk-frame { transition-duration: 0.7s; }
-
-.sk-cta {
-  display: grid;
-  place-items: center;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--sk-teal);
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.sk-photo {
+.sk-screen strong {
   display: block;
-  background: linear-gradient(140deg, #8fbcbc, #4d8b8b);
+  font: 700 50px / 1.05 Syne, system-ui, sans-serif;
+  letter-spacing: -0.035em;
 }
-
-.sk-web {
-  width: 260px;
-  height: 176px;
-  padding: 0 16px;
-  transform: translate(50px, 84px);
-}
-
-.sk-dots {
-  display: flex;
-  gap: 5px;
-  padding: 11px 0;
-}
-
-.sk-dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #cbdada;
-}
-
-.sk-web strong {
-  margin-top: 10px;
-  font-size: 23px;
-}
-
-.sk-web .sk-cta {
-  width: 108px;
-  margin-top: 16px;
-}
-
-.sk-web .sk-photo {
-  position: absolute;
-  top: 42px;
-  right: 16px;
-  width: 88px;
-  height: 112px;
-  border-radius: 10px;
-}
-
-.from-1 .sk-web { opacity: 1; transform: translate(50px, 67px); }
-.from-2 .sk-web { transform: translate(0, 67px); }
-.from-3 .sk-web { transform: scale(0.68); }
-
-.sk-phone {
-  width: 106px;
-  height: 196px;
-  padding: 9px;
-  border-radius: 20px;
-  box-shadow: 0 0 0 4px var(--sk-dark), 0 24px 34px -18px #1d4f4f;
-  transform: translate(250px, 92px);
-}
-
-.sk-phone .sk-photo {
-  height: 92px;
-  border-radius: 13px;
-}
-
-.sk-phone strong {
-  margin-top: 9px;
-  font-size: 14px;
-}
-
-.sk-phone small {
-  display: block;
-  margin-top: 3px;
-  color: #457878;
-  font-size: 11.5px;
-}
-
-.sk-phone .sk-cta {
-  position: absolute;
-  inset: auto 9px 10px;
-}
-
-.from-2 .sk-phone { opacity: 1; transform: translate(250px, 57px); }
-.from-3 .sk-phone { transform: translate(250px, 40px); }
-.from-4 .sk-phone .sk-cta { animation: sk-press 0.35s var(--sk-ease); }
 
 .sk-desk {
-  display: flex;
-  width: 290px;
-  height: 172px;
-  transform: translate(0, 158px);
+  width: 1040px;
+  height: 650px;
+  border-radius: 14px;
+  transform: matrix(0.742001,-0.0266153,0.0427122,0.75295,199.94,106.36);
 }
 
 .sk-side {
+  position: absolute;
+  inset: 0 auto 0 0;
   display: grid;
   align-content: start;
-  gap: 10px;
-  width: 42px;
-  padding: 15px 12px;
+  gap: 22px;
+  width: 92px;
+  padding: 34px 28px;
   background: var(--sk-dark);
 }
 
 .sk-side i {
-  height: 18px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.22);
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .sk-side i:first-child { background: #fff; }
 
-.sk-plan {
-  width: 199px;
-  padding: 14px 0 0 14px;
-}
-
-.sk-plan strong { margin-bottom: 9px; }
-
-.sk-plan div {
+.sk-head,
+.sk-hours,
+.sk-row {
+  position: absolute;
+  right: 36px;
+  left: 128px;
   display: flex;
   align-items: center;
+}
+
+.sk-head {
+  top: 28px;
   justify-content: space-between;
-  height: 30px;
-  margin-top: 5px;
-  padding: 0 9px;
-  border-radius: 7px;
-  background: #f0f6f6;
-  font-size: 12px;
-  font-weight: 600;
 }
 
-.sk-plan span {
-  color: #457878;
+.sk-head span {
+  padding: 12px 22px;
+  border-radius: 14px;
+  background: #eaf2f2;
+  font-size: 28px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 
-.sk-plan .sk-new {
-  background: #cfe5e5;
+.sk-hours {
+  top: 122px;
+  padding-left: 250px;
+  color: #457878;
+  font-size: 25px;
+}
+
+.sk-hours span { flex: 1; }
+
+.sk-row {
+  gap: 18px;
+  height: 146px;
+  border-top: 2px solid #e6eeee;
+  font-size: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sk-row:nth-of-type(4) { top: 172px; }
+.sk-row:nth-of-type(5) { top: 318px; }
+.sk-row:nth-of-type(6) { top: 464px; }
+
+.sk-row img {
+  width: 104px;
+  height: 92px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+
+.sk-slot {
+  position: absolute;
+  top: 24px;
+  left: calc(250px + var(--at) * 125.2px);
+  width: calc(var(--hours) * 125.2px - 8px);
+  height: 96px;
+  padding: 15px 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  font-size: 28px;
+  line-height: 34px;
   opacity: 0;
-  transform: translateX(26px);
-  transition-property: opacity, transform;
+  transform: translateY(14px);
+  transition-property: opacity, transform, background-color, color, box-shadow;
 }
 
-.sk-plan .sk-new span { color: var(--sk-dark); }
+.sk-slot small {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+}
 
-.from-3 .sk-desk { opacity: 1; transform: translate(0, 134px); }
+.from-1 .sk-slot { opacity: 1; transform: none; }
+.sk-row:nth-of-type(5) .sk-slot { transition-delay: 0.12s; }
+.sk-row:nth-of-type(6) .is-clay { transition-delay: 0.24s; }
 
-.from-4 .sk-new {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.45s;
+.is-sand { background: #efe3d2; color: #6d5230; }
+.is-teal { background: #cfe3e1; color: #1f5752; }
+.is-clay { background: #f6ddd3; color: #8f3d22; }
+
+/* La demande s'inscrit en contour, puis se remplit une fois enregistrée. */
+.sk-scene .is-new {
+  box-shadow: inset 0 0 0 3px #b4502f;
+  color: #a5472a;
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.sk-scene.from-3 .is-new { opacity: 1; transform: none; }
+.sk-scene.from-4 .is-new { background: #b4502f; color: #fff; }
+
+.sk-phone {
+  width: 342px;
+  height: 732px;
+  border-radius: 50px;
+  transform: matrix(0.730526,-0.0261988,0.0106421,0.742145,959.27,295);
+}
+
+.sk-phone > img {
+  width: 100%;
+  height: 338px;
+  object-fit: cover;
+  object-position: 52% 100%;
+}
+
+.sk-notch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 98px;
+  height: 28px;
+  margin-left: -49px;
+  border-radius: 20px;
+  background: #000;
+}
+
+.sk-sheet {
+  position: absolute;
+  inset: 308px 0 0;
+  padding: 26px 22px;
+  border-radius: 30px 30px 0 0;
+  background: #fff;
+}
+
+.sk-sheet strong { font-size: 46px; }
+
+.sk-sheet small {
+  display: block;
+  margin-top: 6px;
+  color: #457878;
+  font-size: 26px;
+}
+
+.sk-times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.sk-times span {
+  display: grid;
+  place-items: center;
+  height: 66px;
+  border-radius: 18px;
+  background: #eaf2f2;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: background-color, color;
+}
+
+.from-3 .sk-times .is-picked { background: #b4502f; color: #fff; }
+
+.sk-cta {
+  position: absolute;
+  inset: auto 22px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 82px;
+  border-radius: 24px;
+  background: var(--sk-dark);
+  color: #fff;
+  font-size: 31px;
+  font-weight: 600;
+  transition-property: background-color;
+}
+
+.sk-cta .sk-check { width: 28px; height: 28px; }
+
+.from-4 .sk-cta {
+  background: var(--sk-teal);
+  animation: sk-press 0.35s var(--sk-ease);
+}
+
+/* Place réduite : l'ordinateur sort du cadre à gauche. Le menu et les noms
+   seraient coupés, le contenu se resserre donc à droite. */
+@container (max-width: 425px) {
+  .sk-kit { --axis: 1250; left: 100%; translate: 34px 0; }
+  .from-2 .sk-kit { translate: 0 0; }
+  .sk-head { left: 276px; }
+  .sk-row { padding-left: 146px; }
+  .sk-row img { width: 92px; }
+  .sk-row > span { display: none; }
+}
+
+@container (max-width: 339px) {
+  .sk-kit { --k: 0.38; }
+}
+
+@container (max-width: 299px) {
+  .sk-kit { --k: 0.355; }
+}
+
+@container (max-width: 269px) {
+  .sk-kit { --k: 0.31; }
 }
 
 /* 2. Une demande client devient un devis, envoyé par une personne. */
@@ -717,9 +808,12 @@
     margin: 10px;
     padding: 0 22px;
   }
+
+  .sk-mock { margin: 0 -22px; }
 }
 
 @media (min-width: 1024px) {
+  .sk-kit { --k: 0.435; }
   .sk-text { padding: 38px 32px 32px 40px; }
 }
 

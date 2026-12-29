@@ -1,3 +1,8 @@
+import laptop from '../../assets/competences/ordinateur.webp';
+import phone from '../../assets/competences/telephone.webp';
+import studioA from '../../assets/competences/studio-a.webp';
+import studioB from '../../assets/competences/studio-b.webp';
+import studioC from '../../assets/competences/studio-c.webp';
 import ToolLogo from './ToolLogo';
 
 /**
@@ -21,48 +26,81 @@ const Check = () => (
   </svg>
 );
 
+const HOURS = ['10:00', '12:00', '14:00', '16:00', '18:00'];
+
+/** Une ligne du planning : la photo du studio et ses réservations. */
+const Row = ({ name, photo, children }) => (
+  <div className="sk-row">
+    <img src={photo} alt="" width="300" height="264" loading="lazy" decoding="async" />
+    <span>{name}</span>
+    {children}
+  </div>
+);
+
+const Slot = ({ title, at, hours, tone }) => (
+  <div
+    className={`sk-slot is-${tone}`}
+    style={{ '--at': HOURS.indexOf(at), '--hours': hours / 2 }}
+  >
+    {title}
+    <small>{at}</small>
+  </div>
+);
+
+/* Les appareils sont des images, leurs écrans du HTML posé dessus : les
+   matrices des écrans, dans le CSS, viennent de la caméra du rendu 3D. */
 const Apps = ({ step }) => (
-  <div className="sk-apps">
-    <div className="sk-frame sk-web">
-      <div className="sk-dots">
-        <i />
-        <i />
-        <i />
-      </div>
-      <strong>
-        Réservez
-        <br />
-        un studio
-      </strong>
-      <span className="sk-cta">Voir les studios</span>
-      <span className="sk-photo" />
-    </div>
-    <div className="sk-frame sk-desk">
-      <div className="sk-side">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="sk-plan">
-        <strong>Planning</strong>
-        <div>
-          Studio A<span>10:00</span>
-        </div>
-        <div>
-          Studio B<span>14:30</span>
-        </div>
-        <div className="sk-new">
-          Studio C<span>16:00</span>
+  <div className="sk-mock">
+    <div className="sk-kit">
+      <div className="sk-device">
+        <img src={laptop} alt="" width="1440" height="930" loading="lazy" decoding="async" />
+        <div className="sk-screen sk-desk">
+          <div className="sk-side">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="sk-head">
+            <strong>Planning</strong>
+            <span>Mardi 12 janvier</span>
+          </div>
+          <div className="sk-hours">
+            {HOURS.map((hour) => (
+              <span key={hour}>{hour}</span>
+            ))}
+          </div>
+          <Row name="Studio A" photo={studioA}>
+            <Slot title="Portrait" at="10:00" hours={4} tone="sand" />
+          </Row>
+          <Row name="Studio B" photo={studioB}>
+            <Slot title="Packshot" at="14:00" hours={4} tone="teal" />
+          </Row>
+          <Row name="Studio C" photo={studioC}>
+            <Slot title="Mode" at="10:00" hours={3} tone="clay" />
+            <Slot title="Lookbook" at="16:00" hours={3.8} tone="new" />
+          </Row>
         </div>
       </div>
-    </div>
-    <div className="sk-frame sk-phone">
-      <span className="sk-photo" />
-      <strong>Studio C</strong>
-      <small>16:00</small>
-      <span className="sk-cta">
-        <Swap>{step >= 4 ? 'Réservé' : 'Réserver'}</Swap>
-      </span>
+      <div className="sk-device sk-hand">
+        <img src={phone} alt="" width="1440" height="930" loading="lazy" decoding="async" />
+        <div className="sk-screen sk-phone">
+          <img src={studioC} alt="" width="620" height="660" loading="lazy" decoding="async" />
+          <i className="sk-notch" />
+          <div className="sk-sheet">
+            <strong>Studio C</strong>
+            <small>Mardi 12 janvier</small>
+            <div className="sk-times">
+              <span>14:00</span>
+              <span className="is-picked">16:00</span>
+              <span>18:00</span>
+            </div>
+            <div className="sk-cta">
+              {step >= 4 && <Check />}
+              <Swap>{step >= 4 ? 'Réservé' : 'Réserver'}</Swap>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 );
