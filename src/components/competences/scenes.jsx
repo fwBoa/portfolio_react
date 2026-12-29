@@ -1,5 +1,6 @@
 import laptop from '../../assets/competences/ordinateur.webp';
 import phone from '../../assets/competences/telephone.webp';
+import closeUp from '../../assets/competences/telephone-gros-plan.webp';
 import studioA from '../../assets/competences/studio-a.webp';
 import studioB from '../../assets/competences/studio-b.webp';
 import studioC from '../../assets/competences/studio-c.webp';
@@ -105,51 +106,40 @@ const Apps = ({ step }) => (
   </div>
 );
 
-const AGENT_STATUS = [
-  'En attente',
-  'En attente',
-  'Lit la demande',
-  'Consulte vos outils',
-  'Rédige le devis',
-  'Terminé',
-  'Terminé',
-];
-
-const FOUND = [
-  { source: 'Agenda', result: 'Mardi est libre' },
-  { source: 'Tarifs', result: '180 € la journée' },
+/* La dernière notification passe devant, comme sur un vrai téléphone. */
+const NOTICES = [
+  { tool: 'n8n', title: 'Nouvelle demande', text: 'Un studio mardi, quel prix\u00a0?' },
+  { tool: 'MCP', title: 'Mardi est libre', text: 'Tarif\u00a0: 180\u00a0€ la journée' },
+  { tool: 'Claude', title: 'Devis prêt', text: 'Studio C, mardi 12 janvier, 180\u00a0€' },
 ];
 
 const Agents = ({ step }) => (
-  <div className="sk-flow">
-    <svg className="sk-wires" viewBox="0 0 360 262" preserveAspectRatio="none">
-      <path className={step === 2 ? 'is-live' : ''} d="M180 42V72" />
-      <path
-        className={step === 3 ? 'is-live' : ''}
-        d="M88 150V135H272V150M180 120V135"
-      />
-    </svg>
-    <div className="sk-node sk-ask">
-      <ToolLogo name="n8n" size={18} />
-      Un studio mardi, quel prix&nbsp;?
-    </div>
-    <div className="sk-node sk-agent">
-      <ToolLogo name="Claude" size={18} />
-      <Swap>{AGENT_STATUS[step]}</Swap>
-    </div>
-    <div className="sk-sources">
-      {FOUND.map(({ source, result }) => (
-        <div key={source} className="sk-node">
-          <small>{source}</small>
-          <span>{result}</span>
+  <div className="sk-mock">
+    <div className="sk-near">
+      <img src={closeUp} alt="" width="936" height="1044" loading="lazy" decoding="async" />
+      <div className="sk-screen sk-lock">
+        <img src={studioC} alt="" width="620" height="660" loading="lazy" decoding="async" />
+        <i className="sk-notch" />
+        <div className="sk-clock">
+          Mardi 5 janvier
+          <strong>07:42</strong>
         </div>
-      ))}
-    </div>
-    <div className="sk-approve">
-      <Swap>{step >= 5 ? 'Devis prêt\u00a0: 180\u00a0€' : 'Devis'}</Swap>
-      <span className="sk-send">
-        <Swap>{step >= 6 ? 'Envoyé' : 'Envoyer'}</Swap>
-      </span>
+        {NOTICES.map(({ tool, title, text }, n) => (
+          <div
+            key={tool}
+            className={`sk-notice ${step > n ? 'is-here' : ''}`}
+            style={{ '--row': Math.max(0, step - n - 1) }}
+          >
+            <u>
+              <ToolLogo name={tool} size={23} />
+            </u>
+            <div>
+              <b>{title}</b>
+              <small>{text}</small>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 );

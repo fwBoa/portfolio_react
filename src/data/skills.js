@@ -18,11 +18,11 @@ export const skillGroups = [
     id: 'agents',
     title: 'J’automatise vos tâches répétitives',
     desc: 'Des devis et des réponses prêts à envoyer, à partir de vos demandes.',
-    lastStep: 6,
+    lastStep: 3,
     tools: [
-      { name: 'n8n', role: 'lance l’agent à chaque demande', steps: [1] },
-      { name: 'Claude', role: 'lit la demande et rédige le devis', steps: [2, 4] },
-      { name: 'MCP', role: 'relie Claude à l’agenda et aux tarifs', steps: [3] },
+      { name: 'n8n', role: 'reçoit la demande', steps: [1] },
+      { name: 'MCP', role: 'consulte l’agenda et les tarifs', steps: [2] },
+      { name: 'Claude', role: 'rédige le devis', steps: [3] },
     ],
   },
   {
