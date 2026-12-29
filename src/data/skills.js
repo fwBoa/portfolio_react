@@ -8,8 +8,8 @@ export const skillGroups = [
     desc: 'Des apps web, mobiles et des logiciels métier sur mesure, de la base de données à l’interface.',
     lastStep: 4,
     tools: [
-      { name: 'Next.js', role: 'affiche le site de réservation', steps: [1] },
-      { name: 'React', role: 'affiche l’app sur le téléphone', steps: [2] },
+      { name: 'Next.js', role: 'affiche le planning', steps: [1] },
+      { name: 'React', role: 'affiche l’app mobile', steps: [2] },
       { name: 'NestJS', role: 'relie l’app au planning par une API', steps: [3] },
       { name: 'PostgreSQL', role: 'enregistre chaque réservation', steps: [4] },
     ],
