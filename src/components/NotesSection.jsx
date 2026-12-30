@@ -27,7 +27,7 @@ const NotesSection = ({ posts = [] }) => (
         </h2>
         <p className="max-w-[44ch] text-[15px] leading-[1.75] text-os-body sm:text-[16px] sm:leading-[1.75] lg:justify-self-end">
           Ce que j&apos;apprends en construisant. Une note quand le sujet tient
-          debout, pas un flux.
+          debout.
         </p>
       </header>
 
