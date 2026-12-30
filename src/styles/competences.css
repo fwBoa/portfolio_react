@@ -665,71 +665,128 @@
 
 /* 4. Une faille arrête tout, puis le projet part en ligne. */
 .sk-pipe {
-  display: grid;
-  gap: 9px;
   width: 100%;
-  max-width: 330px;
+  max-width: 400px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--sk-line), 0 26px 40px -28px #1d4f4f;
 }
 
-.sk-pipe code {
-  justify-self: start;
-  padding: 7px 13px;
-  border-radius: 9px;
-  background: var(--sk-dark);
-  color: #fff;
-  font: 500 13px / 1.35 ui-monospace, Menlo, monospace;
-  opacity: 0.4;
-  transition-property: opacity;
-}
-
-.from-1 .sk-pipe code { opacity: 1; }
-
-.sk-stage {
+.sk-push {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 11px 14px;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 1px var(--sk-line);
-  transition-property: background-color, box-shadow;
+  justify-content: space-between;
+  height: 50px;
+  padding: 0 20px;
+  background: var(--sk-dark);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition-property: background-color;
 }
+
+.sk-push code { font: 500 15px / 1 ui-monospace, Menlo, monospace; }
+
+.from-5 .sk-push { background: var(--sk-teal); }
+
+.sk-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  height: 74px;
+  padding: 0 20px;
+  transition-property: background-color;
+}
+
+/* Le fil qui relie les étapes se remplit quand la précédente est passée. */
+.sk-stage + .sk-stage::before,
+.sk-stage + .sk-stage::after {
+  position: absolute;
+  top: -15px;
+  left: 34px;
+  width: 2px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--sk-line);
+  content: '';
+}
+
+.sk-stage + .sk-stage::after {
+  background: var(--sk-teal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s var(--sk-ease);
+}
+
+.sk-stage + .sk-stage:not(.is-idle)::after { transform: none; }
 
 .sk-stage b {
   display: block;
-  font-size: 14px;
+  color: var(--sk-dark);
+  font-size: 16px;
   font-weight: 600;
+  line-height: 22px;
 }
 
-.sk-stage small,
 .sk-stage .sk-swap {
   display: block;
   color: #457878;
-  font-size: 12.5px;
+  font-size: 13.5px;
+  line-height: 19px;
 }
+
+.sk-stage small {
+  color: #457878;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition-property: opacity;
+}
+
+.sk-stage.is-done small { opacity: 1; }
 
 .sk-state {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--sk-line);
   border-radius: 50%;
-  background: var(--sk-line);
-  transition-property: background-color;
+  transition-property: background-color, border-color;
 }
 
 .sk-state .sk-check { transform: scale(0); transition-property: transform; }
 
-.is-done,
-.is-failed { background: #fff; }
+.is-running .sk-state {
+  border-top-color: var(--sk-teal);
+  animation: sk-spin 0.9s linear infinite;
+}
 
-.is-done .sk-state { background: var(--sk-teal); }
+.is-done .sk-state { border-color: var(--sk-teal); background: var(--sk-teal); }
 .is-done .sk-check { transform: none; }
 
-.is-failed { box-shadow: 0 0 0 2px #b3382c; }
-.is-failed .sk-state { background: #b3382c; }
-.is-failed .sk-swap { color: #9c2f24; }
+.is-failed { background: #fbefe9; }
+.is-failed .sk-state { border-color: #b4502f; background: #b4502f; }
+.is-failed .sk-swap { color: #9c4023; }
+
+@keyframes sk-spin {
+  to { transform: rotate(1turn); }
+}
+
+@container (max-width: 339px) {
+  .sk-push { height: 46px; }
+  .sk-stage { height: 70px; }
+}
+
+@container (max-width: 299px) {
+  .sk-stage { grid-template-columns: 30px 1fr; gap: 12px; padding: 0 16px; }
+  .sk-stage small { display: none; }
+  .sk-stage + .sk-stage::before,
+  .sk-stage + .sk-stage::after { left: 30px; }
+}
 
 @media (min-width: 480px) {
   .sk-scene { min-height: 340px; }

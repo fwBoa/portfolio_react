@@ -170,45 +170,77 @@ const Assistant = () => (
   </div>
 );
 
-const Delivery = ({ step }) => {
-  const scan =
-    step < 2
-      ? 'En attente'
-      : step === 2
-        ? 'Clé secrète exposée\u00a0: arrêt'
-        : 'Clé retirée, aucune faille';
+/* `from` et `done` : l'étape où le contrôle démarre, puis celle où il passe. */
+const CHECKS = [
+  {
+    name: 'Sécurité',
+    waiting: 'Secrets et dépendances',
+    passed: 'Clé retirée, aucune faille',
+    time: '8 s',
+    from: 1,
+    done: 3,
+  },
+  {
+    name: 'Tests',
+    waiting: 'Environnement isolé',
+    passed: '24 tests réussis',
+    time: '24 s',
+    from: 3,
+    done: 4,
+  },
+  {
+    name: 'Déploiement',
+    waiting: 'Production',
+    passed: 'Version 2.4 en ligne',
+    time: '11 s',
+    from: 4,
+    done: 5,
+  },
+];
 
-  const checks = [
-    { name: 'Analyse de sécurité', status: scan, done: step >= 3, failed: step === 2 },
-    { name: 'Tests', status: step >= 4 ? 'Tout passe' : 'En attente', done: step >= 4 },
-    { name: 'Déploiement', status: step >= 5 ? 'En ligne' : 'En attente', done: step >= 5 },
-  ];
+const PUSH_STATUS = ['Prêt', 'En cours', 'Bloqué', 'En cours', 'En cours', 'En ligne'];
+
+const Delivery = ({ step }) => {
+  const stateOf = ({ from, done }) => {
+    if (step >= done) return 'done';
+    if (step < from) return 'idle';
+    return step === 2 ? 'failed' : 'running';
+  };
 
   return (
     <div className="sk-pipe">
-      <code>git push</code>
-      {checks.map(({ name, status, done, failed }) => (
-        <div
-          key={name}
-          className={`sk-stage ${done ? 'is-done' : ''} ${failed ? 'is-failed' : ''}`}
-        >
-          <span className="sk-state">
-            {failed ? (
-              <svg className="sk-cross" viewBox="0 0 20 20">
-                <path d="M6 6l8 8M14 6l-8 8" />
-              </svg>
-            ) : (
-              <Check />
-            )}
-          </span>
-          <div>
-            <b>{name}</b>
-            <small>
-              <Swap>{status}</Swap>
-            </small>
+      <div className="sk-push">
+        <code>git push</code>
+        <Swap>{PUSH_STATUS[step]}</Swap>
+      </div>
+      {CHECKS.map((check) => {
+        const state = stateOf(check);
+        const detail = {
+          idle: check.waiting,
+          running: check.waiting,
+          failed: 'Clé secrète exposée',
+          done: check.passed,
+        }[state];
+
+        return (
+          <div key={check.name} className={`sk-stage is-${state}`}>
+            <span className="sk-state">
+              {state === 'failed' ? (
+                <svg className="sk-cross" viewBox="0 0 20 20">
+                  <path d="M6 6l8 8M14 6l-8 8" />
+                </svg>
+              ) : (
+                <Check />
+              )}
+            </span>
+            <div>
+              <b>{check.name}</b>
+              <Swap>{detail}</Swap>
+            </div>
+            <small>{check.time}</small>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
