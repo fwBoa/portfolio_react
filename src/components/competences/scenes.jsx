@@ -261,13 +261,17 @@ const Delivery = ({ step }) => {
 
 const SCENES = { apps: Apps, agents: Agents, ia: Assistant, livraison: Delivery };
 
-/** L'illustration redit ce que la carte explique : elle est décorative. */
+/**
+ * L'illustration redit ce que la carte explique : elle est décorative.
+ * `data-nosnippet` évite que Google reprenne ses textes d'exemple dans
+ * l'extrait affiché sous le lien du site.
+ */
 const Scene = ({ id, step }) => {
   const Drawing = SCENES[id];
   const passed = Array.from({ length: step }, (_, n) => `from-${n + 1}`).join(' ');
 
   return (
-    <div className={`sk-scene ${passed}`} aria-hidden="true">
+    <div className={`sk-scene ${passed}`} aria-hidden="true" data-nosnippet="">
       <Drawing step={step} />
     </div>
   );
