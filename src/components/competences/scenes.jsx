@@ -144,29 +144,43 @@ const Agents = ({ step }) => (
   </div>
 );
 
+const DOCS = ['Contrat', 'Guide RH', 'Planning'];
 const ANSWER = 'Deux jours par semaine, au choix.'.split(' ');
+const CHAT_STATUS = ['Prêt', 'Lecture', 'Recherche', 'Rédaction', 'Répondu'];
 
-const Assistant = () => (
-  <div className="sk-chat">
-    <div className="sk-question">Combien de jours de télétravail&nbsp;?</div>
-    <div className="sk-docs">
-      {[0, 1, 2].map((n) => (
-        <div key={n}>
-          <i />
-          <i />
-          <i />
+/* Le bon document sort du lot, puis se range à côté de la réponse : la source
+   reste sous les yeux. */
+const Assistant = ({ step }) => (
+  <div className="sk-panel">
+    <div className="sk-bar">
+      Assistant interne
+      <Swap>{CHAT_STATUS[step]}</Swap>
+    </div>
+    <div className="sk-chat">
+      <div className="sk-question">Combien de jours de télétravail&nbsp;?</div>
+      <div className="sk-found">
+        {DOCS.map((name) => (
+          <div key={name} className="sk-doc">
+            <i />
+            <i />
+            <i />
+            <i />
+            <span>{name}</span>
+          </div>
+        ))}
+        <div className="sk-answer">
+          <p>
+            {ANSWER.map((word, n) => (
+              <span key={word} style={{ '--n': n }}>
+                {word}{' '}
+              </span>
+            ))}
+          </p>
+          <small>Source&nbsp;: guide RH, page&nbsp;4</small>
         </div>
-      ))}
+      </div>
+      <div className="sk-action">Poser mes jours</div>
     </div>
-    <div className="sk-answer">
-      {ANSWER.map((word, n) => (
-        <span key={word} style={{ '--n': n }}>
-          {word}{' '}
-        </span>
-      ))}
-      <small>Source&nbsp;: guide interne, page 4</small>
-    </div>
-    <div className="sk-action">Poser mes jours</div>
   </div>
 );
 
@@ -208,8 +222,8 @@ const Delivery = ({ step }) => {
   };
 
   return (
-    <div className="sk-pipe">
-      <div className="sk-push">
+    <div className="sk-panel">
+      <div className="sk-bar">
         <code>git push</code>
         <Swap>{PUSH_STATUS[step]}</Swap>
       </div>
