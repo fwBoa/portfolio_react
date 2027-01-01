@@ -7,14 +7,13 @@ import { site } from './site';
 export const legalSections = [
   {
     title: 'Éditeur du site',
-    body: [
-      'Nom : Jean-David Zamblezie',
-      'Statut : Développeur web — éditeur non professionnel',
-      'Localisation : Paris, France',
-      `Email : ${site.email}`,
-      '',
-      "L'éditeur agissant à titre non professionnel, son adresse postale n'est pas rendue publique. Elle a été communiquée à l'hébergeur, conformément à l'article 6-III-2 de la LCEN. L'email ci-dessus reste le seul canal de contact.",
-    ].join('\n'),
+    rows: [
+      ['Nom', 'Jean-David Zamblezie'],
+      ['Statut', 'Développeur web, éditeur non professionnel'],
+      ['Localisation', 'Paris, France'],
+      ['Email', site.email],
+    ],
+    body: "L'éditeur agissant à titre non professionnel, son adresse postale n'est pas rendue publique. Elle a été communiquée à l'hébergeur, conformément à l'article 6-III-2 de la LCEN. L'email ci-dessus reste le seul canal de contact.",
   },
   {
     title: 'Directeur de la publication',
@@ -58,7 +57,7 @@ export const privacySections = [
   },
   {
     title: 'Cookies',
-    body: "Ce site n'utilise aucun cookie publicitaire, aucun cookie de réseaux sociaux et aucun traceur tiers.\n\nSeul un stockage local technique (localStorage) est utilisé pour mémoriser votre préférence d'affichage — le mode « dev » du portfolio. Cette information reste sur votre appareil, n'est jamais transmise et peut être effacée à tout moment en vidant les données du site dans votre navigateur.",
+    body: "Ce site n'utilise aucun cookie publicitaire, aucun cookie de réseaux sociaux et aucun traceur tiers.",
   },
   {
     title: 'Finalités et base légale',
@@ -86,6 +85,6 @@ export const privacySections = [
   },
   {
     title: 'Modification de cette politique',
-    body: "Cette politique peut être mise à jour pour refléter un changement d'outil ou de réglementation. La date de dernière mise à jour figure en bas de ce document.",
+    body: "Cette politique peut être mise à jour pour refléter un changement d'outil ou de réglementation. La date de dernière mise à jour figure sous le titre.",
   },
 ];

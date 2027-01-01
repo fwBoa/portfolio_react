@@ -18,4 +18,4 @@ export const site = {
 };
 
 // Dernière mise à jour des contenus légaux (date fixe, jamais dynamique)
-export const LEGAL_LAST_UPDATED = '21 septembre 2026';
+export const LEGAL_LAST_UPDATED = ['1er janvier 2027', 'January 1, 2027'];
