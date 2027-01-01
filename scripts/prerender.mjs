@@ -37,6 +37,9 @@ const log = (msg) => console.log(`[prerender] ${msg}`);
  *   '/blog'      -> dist/blog/index.html
  *   '/blog/<slug>' -> dist/blog/<slug>/index.html
  *
+ * L'accueil et les projets ont aussi une version anglaise, sous /en
+ * (cf. src/lib/lang.js) : /en, /en/projects, /en/projects/<slug>.
+ *
  * Les routes du blog sont lues depuis la base : si la base est injoignable, on
  * retombe sur les routes statiques et le site reste déployable.
  */
@@ -44,6 +47,7 @@ import { listPublished, getPublishedBySlug, getNeighbours, listNoteRevs } from '
 import { themeLabels } from '../src/lib/themes.js';
 import { listOnSite, readPageImages } from '../src/lib/projects.js';
 import { hashOf, readSiteFile } from '../src/lib/files.js';
+import { hasEnglish, pick, toEnglish } from '../src/lib/lang.js';
 import { HOME_COUNT, imagesOf } from '../src/lib/project-format.js';
 import { coverFiles, pageImage } from './project-images.mjs';
 import { JSDOM } from 'jsdom';
@@ -192,6 +196,15 @@ const escapeAttr = (value) =>
 const applyMeta = (html, meta) => {
   if (!meta) return html;
   let out = html;
+  if (meta.lang === 'en') {
+    out = out.replace('<html lang="fr">', '<html lang="en">').replace(
+      '<meta property="og:locale" content="fr_FR"',
+      '<meta property="og:locale" content="en_US"'
+    );
+  }
+  if (meta.keywords) {
+    out = out.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${escapeAttr(meta.keywords)}"`);
+  }
   if (meta.title) {
     out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
     out = out.replace(
@@ -227,6 +240,15 @@ const applyMeta = (html, meta) => {
       `<meta property="og:url" content="${escapeAttr(meta.canonical)}"`
     );
   }
+  if (meta.ogImageAlt) {
+    // Le texte alternatif du gabarit décrit l'image par défaut.
+    for (const attribute of ['property="og:image:alt"', 'name="twitter:image:alt"']) {
+      out = out.replace(
+        new RegExp(`<meta ${attribute} content="[^"]*"`),
+        () => `<meta ${attribute} content="${escapeAttr(meta.ogImageAlt)}"`
+      );
+    }
+  }
   // Image de partage propre à la page.
   //
   // Sans ce bloc, une note qui déclare sa propre image serait ignorée : les
@@ -246,13 +268,6 @@ const applyMeta = (html, meta) => {
       /<meta name="twitter:image" content="[^"]*"/,
       `<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}"`
     );
-    // Le texte alternatif du gabarit décrit l'image par défaut.
-    for (const attribute of ['property="og:image:alt"', 'name="twitter:image:alt"']) {
-      out = out.replace(
-        new RegExp(`<meta ${attribute} content="[^"]*"`),
-        () => `<meta ${attribute} content="${escapeAttr(meta.ogImageAlt)}"`
-      );
-    }
     for (const attribute of ['og:image:width', 'og:image:height', 'og:image:type']) {
       out = out.replace(
         new RegExp(`\\s*<meta property="${attribute}" content="[^"]*"\\s*/?>`),
@@ -294,19 +309,89 @@ const applyMeta = (html, meta) => {
   return out;
 };
 
+/** Réécrit les données structurées du gabarit. */
+const editGraph = (html, change) =>
+  html.replace(
+    /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
+    (_, open, json, close) => {
+      const data = JSON.parse(json);
+      data['@graph'] = change(data['@graph']);
+      return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
+    }
+  );
+
 /**
  * Le gabarit décrit le site, l'auteur et la page d'accueil. Les autres pages
  * gardent les deux premiers, auxquels leurs propres données renvoient, mais pas
  * la fiche de l'accueil : chaque page annoncerait sinon être aussi la racine.
  */
 const withoutHomePage = (html) =>
-  html.replace(
-    /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
-    (_, open, json, close) => {
-      const data = JSON.parse(json);
-      data['@graph'] = data['@graph'].filter((node) => node['@type'] !== 'WebPage');
-      return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
-    }
+  editGraph(html, (nodes) => nodes.filter((node) => node['@type'] !== 'WebPage'));
+
+/** Chaque page qui existe en deux langues annonce l'autre aux moteurs. */
+const alternatesOf = (route) =>
+  hasEnglish(route)
+    ? [
+        ['fr', `${SITE_URL}${route}`],
+        ['en', `${SITE_URL}${toEnglish(route)}`],
+        ['x-default', `${SITE_URL}${route}`],
+      ]
+    : [];
+
+/** Textes anglais du gabarit : l'accueil est la seule page dont il porte les données. */
+const HOME_EN = {
+  title: 'Jean-David Zamblezie — Web Developer & AI Automation',
+  description:
+    'Web developer in Paris: web apps, mobile apps and business software, AI automation and integration, security and deployment.',
+  ogImageAlt: 'Jean-David Zamblezie, web developer, AI automation and agentic engineering',
+  keywords:
+    'web developer, React, Next.js, TypeScript, TailwindCSS, portfolio, full stack, AI automation, Claude Code, Codex, MCP, n8n, agentic engineer',
+};
+
+const PERSON_EN = {
+  jobTitle: 'Web Developer · Agentic Engineer',
+  description: 'Web developer specialized in AI automation and agentic engineering.',
+};
+
+/** Les savoir-faire du gabarit ; les noms d'outils restent tels quels. */
+const KNOWS_EN = {
+  "Conception d'applications web": 'Web application design',
+  'Applications mobiles': 'Mobile apps',
+  'Logiciels métier': 'Business software',
+  "Design d'interface": 'Interface design',
+  'Développement full stack': 'Full stack development',
+  "Intégration de l'IA": 'AI integration',
+  'Automatisation IA': 'AI automation',
+  'Ingénierie agentique': 'Agentic engineering',
+  'Agents de code': 'Coding agents',
+  Cybersécurité: 'Cybersecurity',
+  'Tests automatisés': 'Automated testing',
+  Déploiement: 'Deployment',
+};
+
+/** Le graphe du gabarit, pour une page anglaise. */
+const inEnglish = (html) =>
+  editGraph(html, (nodes) =>
+    nodes.map((node) => {
+      if (node['@type'] === 'Person') {
+        return { ...node, ...PERSON_EN, knowsAbout: node.knowsAbout.map((name) => KNOWS_EN[name] ?? name) };
+      }
+      if (node['@type'] === 'WebSite') {
+        return {
+          ...node,
+          description: 'Portfolio of a web developer specialized in AI automation and agentic engineering.',
+          inLanguage: ['fr-FR', 'en-US'],
+        };
+      }
+      return {
+        ...node,
+        '@id': `${SITE_URL}/en#webpage`,
+        url: `${SITE_URL}/en`,
+        name: HOME_EN.title,
+        datePublished: '2027-01-01',
+        inLanguage: 'en-US',
+      };
+    })
   );
 
 /**
@@ -341,37 +426,53 @@ const isoDate = (value) => {
 const sectionFor = (post) => themeLabels(post.theme_slugs).join(', ') || undefined;
 
 /** Les noms changent avec le classeur : la description les suit. */
-const describeProjects = (cards) =>
-  cards.length > 0
-    ? `Les projets de ${siteName} : ${cards.map((card) => card.name).join(', ')}. Web 3D, applications et outils IA.`
+const describeProjects = (cards, lang) => {
+  const names = cards.map((card) => card.name).join(', ');
+  if (lang === 'en') return `Projects by ${siteName}${names && `: ${names}`}. 3D web, apps and AI tools.`;
+  return cards.length > 0
+    ? `Les projets de ${siteName} : ${names}. Web 3D, applications et outils IA.`
     : `Les projets de ${siteName} : web 3D, applications et outils IA.`;
+};
 
 /** Phrase courte et description d'un projet, à la suite. */
 const describeProject = (card) => [card.line, card.what].filter(Boolean).join(' ');
+
+/** Fiche d'un projet dans la langue de la page. */
+const cardIn = (project, lang) => (lang === 'en' ? project.cardEn : project.card);
 
 /** Projet affiché par une route `/projets/<slug>`. */
 const projectOf = (route, projects) =>
   projects.find(({ card }) => card.page && route === `/projets/${card.id}`);
 
-const metaFor = (route, postByRoute, projects) => {
-  const cards = projects.map((project) => project.card);
+const metaFor = (route, lang, postByRoute, projects) => {
+  const english = lang === 'en';
+  const canonical = `${SITE_URL}${english ? toEnglish(route) : route}`;
   const shown = projectOf(route, projects);
+  if (route === '/') return english ? { ...HOME_EN, lang, canonical } : null;
   if (shown) {
     return {
+      lang,
       title: `${shown.card.name} — ${siteName}`,
-      description: describeProject(shown.card),
-      canonical: `${SITE_URL}${route}`,
+      description: describeProject(cardIn(shown, lang)),
+      canonical,
       ogImage: `${SITE_URL}${shown.share}`,
       ogImageAlt: shown.card.name,
+      keywords: english && HOME_EN.keywords,
     };
   }
   if (route === '/projets') {
     return {
-      title: `Projets web 3D, applications et IA — ${siteName}`,
-      description: describeProjects(cards),
-      canonical: `${SITE_URL}/projets`,
+      lang,
+      title: english
+        ? `3D web, apps and AI projects — ${siteName}`
+        : `Projets web 3D, applications et IA — ${siteName}`,
+      description: describeProjects(projects.map(({ card }) => card), lang),
+      canonical,
       ogImage: `${SITE_URL}/og-projets.jpg?v=3`,
-      ogImageAlt: `Le classeur des projets de ${siteName}, tiroir ouvert`,
+      ogImageAlt: english
+        ? `${siteName}’s project filing cabinet, drawer open`
+        : `Le classeur des projets de ${siteName}, tiroir ouvert`,
+      keywords: english && HOME_EN.keywords,
     };
   }
   if (route === '/blog') {
@@ -397,7 +498,7 @@ const metaFor = (route, postByRoute, projects) => {
       description: post.meta_description || post.summary || '',
       canonical: `https://zamblezie.fr${route}`,
       ogImage: post.og_image,
-      ogImageAlt: post.title,
+      ogImageAlt: post.og_image && post.title,
       type: 'article',
       article: {
         publishedTime: isoDate(post.published_at),
@@ -411,16 +512,18 @@ const metaFor = (route, postByRoute, projects) => {
   return null;
 };
 
-/** Chemin du fichier HTML correspondant à une route. */
-const fileFor = (route) =>
-  route === '/' ? join(distDir, 'index.html') : join(distDir, route.replace(/^\//, ''), 'index.html');
+/** Chemin du fichier HTML correspondant à une adresse. */
+const fileFor = (path) => join(distDir, path.replace(/^\//, ''), 'index.html');
+
+/** Adresse complète d'une route, dans une langue. */
+const addressOf = (route, lang) => `${SITE_URL}${lang === 'en' ? toEnglish(route) : route}`;
 
 /** Un projet, pour les données structurées. */
-const creativeWork = (card) => ({
+const creativeWork = (card, lang) => ({
   '@type': 'CreativeWork',
   name: card.name,
   description: describeProject(card),
-  url: card.page ? `${SITE_URL}/projets/${card.id}` : (card.url ?? card.code),
+  url: card.page ? addressOf(`/projets/${card.id}`, lang) : (card.url ?? card.code),
   image: `${SITE_URL}${card.image.src}`,
   keywords: card.tools.join(', ') || undefined,
   creator: { '@id': `${SITE_URL}/#person` },
@@ -442,25 +545,29 @@ const creativeWork = (card) => ({
  * page le contient déjà, et le répéter doublerait le poids de chaque fichier
  * pour un bénéfice nul.
  */
-const jsonLdFor = (route, postByRoute, posts, projects) => {
-  const cards = projects.map((project) => project.card);
+const jsonLdFor = (route, lang, postByRoute, posts, projects) => {
+  const cards = projects.map((project) => cardIn(project, lang));
   const shown = projectOf(route, projects);
+  const url = addressOf(route, lang);
+  const projectsUrl = addressOf('/projets', lang);
+  const inLanguage = lang === 'en' ? 'en-US' : 'fr-FR';
+  const projectsName = lang === 'en' ? 'Projects' : 'Projets';
   if (shown) {
     return {
       '@context': 'https://schema.org',
       '@graph': [
         {
-          ...creativeWork(shown.card),
-          '@id': `${SITE_URL}${route}#projet`,
+          ...creativeWork(cardIn(shown, lang), lang),
+          '@id': `${url}#projet`,
           sameAs: [shown.card.url, shown.card.code].filter(Boolean),
-          inLanguage: 'fr-FR',
-          isPartOf: { '@id': `${SITE_URL}/projets#page` },
-          mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${route}` },
+          inLanguage,
+          isPartOf: { '@id': `${projectsUrl}#page` },
+          mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Projets', item: `${SITE_URL}/projets` },
+            { '@type': 'ListItem', position: 1, name: projectsName, item: projectsUrl },
             { '@type': 'ListItem', position: 2, name: shown.card.name },
           ],
         },
@@ -471,11 +578,11 @@ const jsonLdFor = (route, postByRoute, posts, projects) => {
     return {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      '@id': `${SITE_URL}/projets#page`,
-      url: `${SITE_URL}/projets`,
-      name: `Projets — ${siteName}`,
-      description: describeProjects(cards),
-      inLanguage: 'fr-FR',
+      '@id': `${url}#page`,
+      url,
+      name: `${projectsName} — ${siteName}`,
+      description: describeProjects(cards, lang),
+      inLanguage,
       author: { '@id': `${SITE_URL}/#person` },
       mainEntity: {
         '@type': 'ItemList',
@@ -483,7 +590,7 @@ const jsonLdFor = (route, postByRoute, posts, projects) => {
         itemListElement: cards.map((project, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          item: creativeWork(project),
+          item: creativeWork(project, lang),
         })),
       },
     };
@@ -559,7 +666,7 @@ const writeSitemap = (routes, postByRoute, projects) => {
     '/projets': projects.map((project) => isoDate(project.updatedAt)).sort().at(-1),
   };
 
-  const entries = routes.map((route) => {
+  const entries = routes.flatMap((route) => {
     const isPost = route.startsWith('/blog/');
     const post = isPost ? postByRoute.get(route.slice('/blog/'.length)) : null;
 
@@ -568,25 +675,32 @@ const writeSitemap = (routes, postByRoute, projects) => {
       ? updatedAt(post)
       : (knownDates[route] ?? isoDate(projectOf(route, projects)?.updatedAt));
 
-    return [
-      '  <url>',
-      `    <loc>${SITE_URL}${route === '/' ? '/' : route}</loc>`,
-      ...(lastmod ? [`    <lastmod>${lastmod.slice(0, 10)}</lastmod>`] : []),
-      `    <priority>${priority}</priority>`,
-      '  </url>',
-    ].join('\n');
+    const alternates = alternatesOf(route);
+    const addresses = hasEnglish(route) ? [route, toEnglish(route)] : [route];
+    return addresses.map((path) =>
+      [
+        '  <url>',
+        `    <loc>${SITE_URL}${path}</loc>`,
+        ...alternates.map(
+          ([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}"/>`
+        ),
+        ...(lastmod ? [`    <lastmod>${lastmod.slice(0, 10)}</lastmod>`] : []),
+        `    <priority>${priority}</priority>`,
+        '  </url>',
+      ].join('\n')
+    );
   });
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...entries,
     '</urlset>',
     '',
   ].join('\n');
 
   writeFileSync(join(distDir, 'sitemap.xml'), xml, 'utf8');
-  log(`sitemap.xml — ${routes.length} URL(s)`);
+  log(`sitemap.xml — ${entries.length} URL(s)`);
 };
 
 try {
@@ -595,8 +709,6 @@ try {
   }
 
   const { routes, posts, noteRevs, projects, cv } = await resolveRoutes();
-  const cards = projects.map((project) => project.card);
-
   // Images des projets, aux tailles des écrans : voir project-images.mjs.
   const files = [];
   const pictures = new Map();
@@ -612,7 +724,9 @@ try {
   }
 
   /** Page d'un projet, et la fiche qui suit dans le classeur. */
-  const projectData = (shown) => {
+  const projectData = (shown, lang) => {
+    const cards = projects.map((project) => cardIn(project, lang));
+    const href = (route) => (lang === 'en' ? toEnglish(route) : route);
     const place = (index) => ({ ...cards[index], index, count: cards.length });
     const index = projects.indexOf(shown);
     const after = (index + 1) % cards.length;
@@ -621,18 +735,23 @@ try {
       project: {
         ...place(index),
         cover: shown.cover,
-        parts: shown.page.map(({ title, text, images }) => ({
-          title,
-          html: text && renderMarkdown(text),
+        parts: shown.page.map((part) => ({
+          title: pick(part, 'title', lang),
+          html: part.text && renderMarkdown(pick(part, 'text', lang)),
           // Une image absente de la base ne laisse pas de trou dans la page.
-          images: images
+          images: part.images
             .filter(({ hash }) => pictures.has(hash))
-            .map(({ hash, ...image }) => ({ ...image, image: pictures.get(hash) })),
+            .map((image) => ({
+              caption: pick(image, 'caption', lang),
+              alt: pick(image, 'alt', lang),
+              link: image.link,
+              image: pictures.get(image.hash),
+            })),
         })),
       },
       next: after !== index && {
         ...place(after),
-        href: next.page ? `/projets/${next.id}` : `/projets#${next.id}`,
+        href: href(next.page ? `/projets/${next.id}` : `/projets#${next.id}`),
       },
     };
   };
@@ -659,14 +778,15 @@ try {
   // mêmes données que le rendu initial, sans écart possible.
   // Le markdown brut est exclu de la sérialisation : seul le HTML assaini
   // voyage dans la page, le contenu source ne sert qu'au rendu initial.
-  const dataFor = (route) => {
+  const dataFor = (route, lang) => {
+    const cards = projects.map((project) => cardIn(project, lang));
     // L'accueil n'affiche que les trois dernières notes ; la page /blog garde
     // la liste complète. On évite ainsi d'embarquer l'archive dans le HTML de
     // la page d'accueil.
     if (route === '/') return { posts: posts.slice(0, 3), projects: cards.slice(0, HOME_COUNT) };
     if (route === '/projets') return { projects: cards };
     const shown = projectOf(route, projects);
-    if (shown) return projectData(shown);
+    if (shown) return projectData(shown, lang);
     if (route === '/blog') return { posts };
     if (route.startsWith('/blog/')) {
       const stored = postByRoute.get(route.slice('/blog/'.length));
@@ -708,11 +828,16 @@ try {
   const pending = [];
   let total = 0;
 
-  for (const route of routes) {
-    const data = dataFor(route);
-    const appHtml = render(route, data);
+  const pages = routes.flatMap((route) => [
+    { route, lang: 'fr', path: route },
+    ...(hasEnglish(route) ? [{ route, lang: 'en', path: toEnglish(route) }] : []),
+  ]);
 
-    const meta = metaFor(route, postByRoute, projects);
+  for (const { route, lang, path } of pages) {
+    const data = dataFor(route, lang);
+    const appHtml = render(path, data);
+
+    const meta = metaFor(route, lang, postByRoute, projects);
 
     // Les données de la page sont sérialisées dans le document. Le JSON est
     // échappé pour qu'une séquence `</script>` dans un article ne puisse pas
@@ -723,19 +848,24 @@ try {
       : '';
 
     // Données structurées : même échappement que ci-dessus, même raison.
-    const jsonLd = jsonLdFor(route, postByRoute, posts, projects);
+    const jsonLd = jsonLdFor(route, lang, postByRoute, posts, projects);
     const jsonLdScript = jsonLd
       ? `\n    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
       : '';
 
-    const base = route === '/' ? template : withoutHomePage(template);
+    const alternates = alternatesOf(route)
+      .map(([code, href]) => `\n    <link rel="alternate" hreflang="${code}" href="${href}" />`)
+      .join('');
+
+    const shell = lang === 'en' ? inEnglish(template) : template;
+    const base = route === '/' ? shell : withoutHomePage(shell);
     const html = applyMeta(base, meta)
       .replace(marker, `<div id="root">${appHtml}</div>`)
-      .replace('</head>', `${dataScript}${jsonLdScript}</head>`);
+      .replace('</head>', `${alternates}${dataScript}${jsonLdScript}</head>`);
 
-    pending.push({ file: fileFor(route), html });
+    pending.push({ file: fileFor(path), html });
     total += appHtml.length;
-    log(`${route.padEnd(30)} → ${Math.round(appHtml.length / 1024)} Ko`);
+    log(`${path.padEnd(30)} → ${Math.round(appHtml.length / 1024)} Ko`);
   }
 
   for (const { file, html } of pending) {
@@ -763,7 +893,7 @@ try {
 
   writeSitemap(routes, postByRoute, projects);
 
-  log(`${routes.length} page(s) pré-rendue(s), ${Math.round(total / 1024)} Ko de contenu au total.`);
+  log(`${pages.length} page(s) pré-rendue(s), ${Math.round(total / 1024)} Ko de contenu au total.`);
   rmSync(ssrDir, { recursive: true, force: true });
 } catch (error) {
   rmSync(ssrDir, { recursive: true, force: true });
