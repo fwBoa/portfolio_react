@@ -6,6 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { getPool, hasDatabase } from './db.js';
+import { pick } from './lang.js';
 import { inkFor } from './project-format.js';
 
 /**
@@ -31,21 +32,47 @@ export function projectRev(row) {
     row.page,
     Number(row.image_left).toFixed(3),
     row.image_full,
+    row.line_en,
+    row.what_en,
+    row.date_label_en,
   ];
   return createHash('sha256').update(JSON.stringify(shown)).digest('hex').slice(0, 12);
 }
 
+/** Fiche d'un projet, telle que la reçoit le classeur, dans une langue. */
+const cardOf = (row, stem, lang) => ({
+  id: row.slug,
+  name: row.name,
+  tint: row.tint,
+  ink: inkFor(row.tint),
+  line: pick(row, 'line', lang),
+  what: pick(row, 'what', lang) ?? undefined,
+  tools: row.tools,
+  date: pick(row, 'date_label', lang) ?? undefined,
+  url: row.url ?? undefined,
+  code: row.code_url ?? undefined,
+  image: {
+    src: `/${stem}.webp`,
+    top: Number(row.image_top),
+    left: Number(row.image_left),
+    full: row.image_full,
+  },
+  // Sans page, la fiche mène droit au lien du projet.
+  page: row.page.length > 0,
+});
+
 /**
  * Projets du site, dans l'ordre du classeur.
  *
- * `card` est la fiche telle que la reçoit le classeur, `page` le contenu de la
- * page du projet, et `data` l'image d'origine. Les fichiers qui en sont tirés
+ * `card` est la fiche en français et `cardEn` en anglais, `page` le contenu de
+ * la page du projet, et `data` l'image d'origine. Les fichiers qui en sont tirés
  * portent son empreinte (`stem`) : ils peuvent rester en cache pour toujours.
  */
 export async function listOnSite() {
   if (!hasDatabase) return [];
   const { rows } = await getPool().query(
-    `select slug, name, tint, line, what, tools, date_label, url, code_url,
+    `select slug, name, tint, line, what, tools, date_label,
+            line_en, what_en, date_label_en, url, code_url,
             image_hash, image_top, image_left, image_full, page, updated_at,
             encode(image, 'base64') as image_data
      from projects
@@ -61,26 +88,8 @@ export async function listOnSite() {
       stem,
       page: row.page,
       data: Buffer.from(row.image_data, 'base64'),
-      card: {
-        id: row.slug,
-        name: row.name,
-        tint: row.tint,
-        ink: inkFor(row.tint),
-        line: row.line,
-        what: row.what ?? undefined,
-        tools: row.tools,
-        date: row.date_label ?? undefined,
-        url: row.url ?? undefined,
-        code: row.code_url ?? undefined,
-        image: {
-          src: `/${stem}.webp`,
-          top: Number(row.image_top),
-          left: Number(row.image_left),
-          full: row.image_full,
-        },
-        // Sans page, la fiche mène droit au lien du projet.
-        page: row.page.length > 0,
-      },
+      card: cardOf(row, stem, 'fr'),
+      cardEn: cardOf(row, stem, 'en'),
     };
   });
 }

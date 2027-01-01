@@ -252,7 +252,7 @@ const imageHash = 'a'.repeat(64);
 const pageOf = (page) => validateProjectInput({ page }).values.page;
 check('une page complète est acceptée', imagesOf(pageOf([{ title: ' T ', images: [{ hash: imageHash, link: 'https://x.fr' }] }])).join() === imageHash);
 check('une partie vide est écartée', pageOf([{ title: ' ' }, { title: 'T' }]).length === 1);
-check('un champ inconnu est écarté', Object.keys(pageOf([{ title: 'T', style: 'x' }])[0]).join() === 'title,text,images');
+check('un champ inconnu est écarté', Object.keys(pageOf([{ title: 'T', style: 'x' }])[0]).join() === 'title,title_en,text,text_en,images');
 check('une image sans empreinte valide est refusée', refused({ page: [{ images: [{ hash: '../x' }] }] }));
 check('un lien javascript: est refusé dans la page', refused({ page: [{ images: [{ hash: imageHash, link: 'javascript:alert(1)' }] }] }));
 check('trop de parties : refus', refused({ page: Array(LIMITS.parts + 1).fill({ title: 'T' }) }));
@@ -260,11 +260,21 @@ check("trop d'images : refus", refused({ page: [{ images: Array(LIMITS.images + 
 check('une page qui n’est pas une liste est refusée', refused({ page: 'x' }) && refused({ page: null }));
 check('images par ligne', [1, 2, 3, 4, 5, 6, 7, 8, 9, 12].map(columnsFor).join() === '1,2,3,4,5,3,4,4,3,4');
 
+check('un texte anglais trop long est refusé', refused({ line_en: 'x'.repeat(LIMITS.line + 1) }) && refused({ page: [{ title_en: 'x'.repeat(LIMITS.partTitle + 1) }] }));
+
+const { pick, toEnglish, toFrench } = await import('../src/lib/lang.js');
+const paths = ['/', '/projets', '/projets/lys', '/projets#lys'];
+check('adresses anglaises', paths.map(toEnglish).join() === '/en,/en/projects,/en/projects/lys,/en/projects#lys');
+check('et retour', paths.map(toEnglish).map(toFrench).join() === paths.join());
+check('une note garde son adresse', toEnglish('/blog/x') === '/blog/x' && toEnglish('/#notes') === '/en#notes');
+check('sans anglais, le français s’affiche', pick({ line: 'L', line_en: null }, 'line', 'en') === 'L' && pick({ line: 'L', line_en: 'E' }, 'line', 'fr') === 'L');
+
 const row = { slug: 'a', name: 'A', tint: '#112233', line: 'L', tools: ['x'], image_hash: 'h', image_top: 0.42, image_left: 0.5, image_full: false };
 check("l'empreinte ignore l'arrondi du cadrage en base", projectRev(row) === projectRev({ ...row, image_top: 0.41999998 }));
 check("l'empreinte suit le plein écran", projectRev(row) !== projectRev({ ...row, image_full: true }) && projectRev(row) !== projectRev({ ...row, image_left: 0.2 }));
 check('un cadrage hors de l’image est refusé', refused({ image_left: 1.2 }) && refused({ image_top: 'x' }));
 check("l'empreinte suit la page", projectRev(row) !== projectRev({ ...row, page: [{ title: 'T', text: '', images: [] }] }));
+check("l'empreinte suit l'anglais", projectRev(row) !== projectRev({ ...row, line_en: 'B' }));
 check("l'empreinte suit le nom", projectRev(row) !== projectRev({ ...row, name: 'B' }));
 
 const saved = (slug, rev, onSite = true) => ({ slug, rev, on_site: onSite });

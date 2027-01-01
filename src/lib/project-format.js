@@ -59,7 +59,8 @@ export function inkFor(tint) {
  *
  *   { title, text, images: [{ hash, caption, alt, link }] }
  *
- * Tout est facultatif, mais une partie vide n'est pas gardée.
+ * Tout est facultatif, mais une partie vide n'est pas gardée. Chaque texte a son
+ * anglais à côté : `title_en`, `text_en`, `caption_en`, `alt_en`.
  */
 export const isFilled = ({ title, text, images }) => Boolean(title || text || images.length);
 
