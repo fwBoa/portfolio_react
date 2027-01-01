@@ -16,10 +16,13 @@ const EMPTY = {
   url: '',
   code_url: '',
   line: '',
+  line_en: '',
   what: '',
+  what_en: '',
   page: [],
   tools: '',
   date_label: '',
+  date_label_en: '',
   image_top: 0,
   image_left: 0.5,
   image_full: false,
@@ -288,31 +291,57 @@ const ProjectEditor = ({ project, index, count, unsaved, onDone }) => {
               />
             </div>
 
-            <Field
-              label="Phrase courte"
-              value={form.line}
-              onChange={set('line')}
-              maxLength={LIMITS.line}
-              hint="Elle présente le projet en plein écran et sur sa page."
-            />
-            <Field
-              as="textarea"
-              rows={3}
-              label="Description"
-              value={form.what}
-              onChange={set('what')}
-              maxLength={LIMITS.what}
-              hint="Quelques lignes pour comprendre le projet, sous la phrase courte. Google et les IA la lisent aussi."
-            />
+            <Field label="Outils" value={form.tools} onChange={set('tools')} hint="Séparés par des virgules." />
 
+            {/* Chaque texte a son anglais à côté, ou dessous sur téléphone. */}
             <div className="grid gap-6 sm:grid-cols-2">
-              <Field label="Outils" value={form.tools} onChange={set('tools')} hint="Séparés par des virgules." />
+              <Field
+                label="Phrase courte"
+                value={form.line}
+                onChange={set('line')}
+                maxLength={LIMITS.line}
+                hint="Elle présente le projet en plein écran et sur sa page."
+              />
+              <Field
+                label="Phrase courte en anglais"
+                lang="en"
+                value={form.line_en}
+                onChange={set('line_en')}
+                maxLength={LIMITS.line}
+                hint="Vide, la version anglaise montre le français."
+              />
+              <Field
+                as="textarea"
+                rows={5}
+                label="Description"
+                value={form.what}
+                onChange={set('what')}
+                maxLength={LIMITS.what}
+                hint="Quelques lignes sous la phrase courte. Google et les IA la lisent aussi."
+              />
+              <Field
+                as="textarea"
+                rows={5}
+                label="Description en anglais"
+                lang="en"
+                value={form.what_en}
+                onChange={set('what_en')}
+                maxLength={LIMITS.what}
+              />
               <Field
                 label="Date"
                 value={form.date_label}
                 onChange={set('date_label')}
                 maxLength={LIMITS.date}
                 placeholder="Décembre 2026"
+              />
+              <Field
+                label="Date en anglais"
+                lang="en"
+                value={form.date_label_en}
+                onChange={set('date_label_en')}
+                maxLength={LIMITS.date}
+                placeholder="December 2026"
               />
             </div>
 

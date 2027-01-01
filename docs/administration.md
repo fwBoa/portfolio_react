@@ -42,6 +42,10 @@ minutes avant que la note apparaisse en ligne.
   des images à déposer, et au besoin un court texte. Le nombre d'images fixe leur
   disposition. Sans partie, le projet n'a pas de page et sa fiche mène droit à son
   lien. L'aperçu est dessiné par le même code que le site.
+- **Chaque texte a son anglais à côté** (`line_en`, `what_en`, `date_label_en`, et
+  `title_en`, `text_en`, `caption_en`, `alt_en` dans la page). Un champ anglais
+  vide laisse le français s'afficher sur `/en`. Les notes n'existent qu'en
+  français.
 - **Une image déposée part tout de suite** (table `project_images`), avant
   l'enregistrement : une fonction Vercel ne reçoit pas plus de 4,5 Mo à la fois.
   Celles que plus aucune page ne montre sont effacées après un jour.
