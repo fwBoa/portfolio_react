@@ -13,6 +13,7 @@ Contact : jeandavidzamblezie@outlook.fr
 - [Accueil](https://zamblezie.fr/): profil, compétences, notes récentes et coordonnées
 - [Projets](https://zamblezie.fr/projets): web 3D, applications et outils IA, avec liens et code
 - [Notes](https://zamblezie.fr/blog): notes de veille sur l'automatisation IA, le développement web et les constats tirés de projets réels
+- [English version](https://zamblezie.fr/en): home and projects in English
 
 ## Notes récentes
 
