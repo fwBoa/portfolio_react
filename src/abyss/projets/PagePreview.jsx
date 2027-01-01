@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { marked } from 'marked';
 import { ImmersionLayer } from '../../components/projets/ProjectImmersion';
 import ProjectPage from '../../components/projets/ProjectPage';
+import { LangContext, readLang } from '../../hooks/useLang';
+import { pick } from '../../lib/lang';
 import { inkFor, isFilled } from '../../lib/project-format';
 import { pageImageUrl } from '../api';
 
@@ -13,19 +15,28 @@ const WIDTHS = [
   { label: 'Téléphone', width: '390px' },
 ];
 
+const TOGGLE =
+  'min-h-11 rounded-lg px-3 text-sm text-os-body aria-pressed:bg-os-surface aria-pressed:text-os-text';
+
+const LANGS = [
+  { label: 'Français', lang: 'fr' },
+  { label: 'English', lang: 'en' },
+];
+
 /** Ce que le build donnerait du projet, à partir de la saisie en cours. */
-const toProject = ({ view, form, tools, image, index, count }) => ({
+const toProject = ({ view, form, tools, image, index, count }, lang) => ({
   view,
+  lang,
   id: '',
   name: form.name || 'Nom',
   tint: form.tint,
   ink: inkFor(form.tint),
-  line: form.line,
-  what: form.what,
+  line: pick(form, 'line', lang),
+  what: pick(form, 'what', lang),
   page: form.page.some(isFilled),
   url: form.url,
   code: form.code_url,
-  date: form.date_label,
+  date: pick(form, 'date_label', lang),
   tools,
   index,
   count,
@@ -36,10 +47,15 @@ const toProject = ({ view, form, tools, image, index, count }) => ({
     left: Number(form.image_left),
     full: form.image_full,
   },
-  parts: form.page.filter(isFilled).map(({ title, text, images }) => ({
-    title,
-    html: text && marked.parse(text),
-    images: images.map(({ hash, ...rest }) => ({ ...rest, image: { src: pageImageUrl(hash) } })),
+  parts: form.page.filter(isFilled).map((part) => ({
+    title: pick(part, 'title', lang),
+    html: part.text && marked.parse(pick(part, 'text', lang)),
+    images: part.images.map((item) => ({
+      caption: pick(item, 'caption', lang),
+      alt: pick(item, 'alt', lang),
+      link: item.link,
+      image: { src: pageImageUrl(item.hash) },
+    })),
   })),
 });
 
@@ -47,9 +63,11 @@ const toProject = ({ view, form, tools, image, index, count }) => ({
 export const PreviewFrame = () => {
   const project = JSON.parse(window.name);
   return (
-    <main inert className="relative min-h-screen bg-os-surface text-os-text">
-      {project.view === 'screen' ? <ImmersionLayer project={project} /> : <ProjectPage project={project} />}
-    </main>
+    <LangContext value={readLang(project.lang === 'en' ? '/en' : '/')}>
+      <main inert className="relative min-h-screen bg-os-surface text-os-text">
+        {project.view === 'screen' ? <ImmersionLayer project={project} /> : <ProjectPage project={project} />}
+      </main>
+    </LangContext>
   );
 };
 
@@ -62,7 +80,9 @@ export const PreviewFrame = () => {
 const PagePreview = ({ onClose, ...content }) => {
   const dialog = useRef(null);
   const [width, setWidth] = useState(WIDTHS[0].width);
-  const [data] = useState(() => JSON.stringify(toProject(content)));
+  const [lang, setLang] = useState('fr');
+  // La saisie ne bouge pas tant que l'aperçu est ouvert.
+  const data = JSON.stringify(toProject(content, lang));
 
   useEffect(() => dialog.current.showModal(), []);
 
@@ -81,7 +101,20 @@ const PagePreview = ({ onClose, ...content }) => {
               type="button"
               aria-pressed={width === item.width}
               onClick={() => setWidth(item.width)}
-              className="hidden min-h-11 rounded-lg px-3 text-sm text-os-body aria-pressed:bg-os-surface aria-pressed:text-os-text sm:block"
+              className={`${TOGGLE} hidden sm:block`}
+            >
+              {item.label}
+            </button>
+          ))}
+          <span className="hidden h-5 w-px bg-os-border sm:block" />
+          {LANGS.map((item) => (
+            <button
+              key={item.lang}
+              type="button"
+              lang={item.lang}
+              aria-pressed={lang === item.lang}
+              onClick={() => setLang(item.lang)}
+              className={TOGGLE}
             >
               {item.label}
             </button>
@@ -91,6 +124,8 @@ const PagePreview = ({ onClose, ...content }) => {
           </button>
         </div>
         <iframe
+          // Le nom du cadre n'est lu qu'à l'ouverture : changer de langue en ouvre un autre.
+          key={lang}
           title="Aperçu du projet"
           name={data}
           src={`/abyss/${PREVIEW_HASH}`}

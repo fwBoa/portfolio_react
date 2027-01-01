@@ -5,7 +5,7 @@ import Field from '../Field';
 import FileDrop from '../FileDrop';
 import { prepareImage } from './image';
 
-const emptyPart = () => ({ title: '', text: '', images: [] });
+const emptyPart = () => ({ title: '', title_en: '', text: '', text_en: '', images: [] });
 
 /** Copie de `list` où l'élément `from` a pris la place `to`. */
 const moved = (list, from, to) => {
@@ -38,6 +38,8 @@ const Tools = ({ name, at, count, arrows, onMove, onRemove }) => (
   </div>
 );
 
+const CAPTION = 'w-full rounded-md border border-[#a9c4c4] px-2.5 py-2 text-sm';
+
 const Picture = ({ image, at, count, onChange, onMove, onRemove }) => {
   const set = (key) => (event) => onChange({ ...image, [key]: event.target.value });
   const name = `l’image ${at + 1}`;
@@ -55,7 +57,16 @@ const Picture = ({ image, at, count, onChange, onMove, onRemove }) => {
         value={image.caption}
         onChange={set('caption')}
         maxLength={LIMITS.caption}
-        className="w-full rounded-md border border-[#a9c4c4] px-2.5 py-2 text-sm"
+        className={CAPTION}
+      />
+      <input
+        aria-label={`Légende de ${name} en anglais`}
+        placeholder="En anglais"
+        lang="en"
+        value={image.caption_en ?? ''}
+        onChange={set('caption_en')}
+        maxLength={LIMITS.caption}
+        className={`${CAPTION} mt-1.5`}
       />
       <details className="text-sm">
         <summary className="flex min-h-9 cursor-pointer items-center px-1 text-[13px] text-os-body hover:text-os-text">
@@ -70,6 +81,13 @@ const Picture = ({ image, at, count, onChange, onMove, onRemove }) => {
             maxLength={LIMITS.alt}
             hint="Pour Google et les lecteurs d’écran."
           />
+          <Field
+            label="Description en anglais"
+            lang="en"
+            value={image.alt_en ?? ''}
+            onChange={set('alt_en')}
+            maxLength={LIMITS.alt}
+          />
         </div>
       </details>
     </li>
@@ -79,7 +97,8 @@ const Picture = ({ image, at, count, onChange, onMove, onRemove }) => {
 const Part = ({ part, at, count, onChange, onMove, onRemove, onBusy }) => {
   const [sending, setSending] = useState(0);
   const [error, setError] = useState(null);
-  const [textOpen] = useState(Boolean(part.text));
+  const [textOpen] = useState(Boolean(part.text || part.text_en));
+  const set = (key) => (event) => onChange((prev) => ({ ...prev, [key]: event.target.value }));
   const name = part.title ? `« ${part.title} »` : `la partie ${at + 1}`;
 
   // Une image à la fois : elles arrivent dans l'ordre où elles ont été choisies,
@@ -94,7 +113,7 @@ const Part = ({ part, at, count, onChange, onMove, onRemove, onBusy }) => {
       try {
         const { data } = await prepareImage(file);
         const { hash } = await savePageImage(data);
-        onChange((prev) => ({ ...prev, images: [...prev.images, { hash, caption: '', alt: '', link: '' }] }));
+        onChange((prev) => ({ ...prev, images: [...prev.images, { hash, caption: '', caption_en: '', alt: '', alt_en: '', link: '' }] }));
       } catch (err) {
         setError(`${file.name} : ${err.message}`);
       }
@@ -107,12 +126,12 @@ const Part = ({ part, at, count, onChange, onMove, onRemove, onBusy }) => {
 
   return (
     <li className="rounded-xl border border-os-border p-3 sm:p-5">
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-2 flex items-center gap-2">
         <input
           aria-label={`Titre de la partie ${at + 1}`}
           placeholder="Titre de la partie"
           value={part.title}
-          onChange={(event) => onChange((prev) => ({ ...prev, title: event.target.value }))}
+          onChange={set('title')}
           maxLength={LIMITS.partTitle}
           className="min-w-0 flex-1 rounded-lg border border-[#a9c4c4] px-3 py-2.5 font-display text-lg font-bold text-os-text"
         />
@@ -128,6 +147,15 @@ const Part = ({ part, at, count, onChange, onMove, onRemove, onBusy }) => {
           }}
         />
       </div>
+      <input
+        aria-label={`Titre de la partie ${at + 1} en anglais`}
+        placeholder="Titre en anglais"
+        lang="en"
+        value={part.title_en ?? ''}
+        onChange={set('title_en')}
+        maxLength={LIMITS.partTitle}
+        className="mb-3 w-full rounded-lg border border-[#a9c4c4] px-3 py-2.5 text-os-text"
+      />
 
       {part.images.length > 0 && (
         <ul className="mb-3 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3">
@@ -167,16 +195,26 @@ const Part = ({ part, at, count, onChange, onMove, onRemove, onBusy }) => {
         <summary className="flex min-h-11 cursor-pointer items-center text-sm text-os-body hover:text-os-text">
           Texte sous les images
         </summary>
-        <Field
-          as="textarea"
-          rows={3}
-          label={`Texte de la partie ${at + 1}`}
-          value={part.text}
-          onChange={(event) => onChange((prev) => ({ ...prev, text: event.target.value }))}
-          maxLength={LIMITS.partText}
-          hint="Facultatif. Un lien s’écrit [texte](https://adresse)."
-          className="[&_label]:sr-only"
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            as="textarea"
+            rows={3}
+            label="En français"
+            value={part.text}
+            onChange={set('text')}
+            maxLength={LIMITS.partText}
+            hint="Facultatif. Un lien s’écrit [texte](https://adresse)."
+          />
+          <Field
+            as="textarea"
+            rows={3}
+            label="En anglais"
+            lang="en"
+            value={part.text_en ?? ''}
+            onChange={set('text_en')}
+            maxLength={LIMITS.partText}
+          />
+        </div>
       </details>
     </li>
   );
