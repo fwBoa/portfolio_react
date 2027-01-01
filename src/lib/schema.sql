@@ -197,6 +197,12 @@ create table if not exists projects (
   tools         text[]      not null default '{}',
   date_label    text,
 
+  -- Textes anglais (/en). Vides, le français s'affiche. Ceux de `page` sont dans
+  -- le jsonb : `title_en`, `text_en`, `caption_en`, `alt_en`.
+  line_en       text,
+  what_en       text,
+  date_label_en text,
+
   url           text,
   code_url      text,
 
@@ -232,6 +238,12 @@ alter table projects
   add column if not exists page jsonb not null default '[]',
   add column if not exists image_left real not null default 0.5,
   add column if not exists image_full boolean not null default false;
+
+-- MIGRATION 01/01/2027 — la version anglaise.
+alter table projects
+  add column if not exists line_en text,
+  add column if not exists what_en text,
+  add column if not exists date_label_en text;
 
 -- `page` remplace `body`, un texte long que rien n'affichait. La colonne ne part
 -- que si elle est vide : un texte déjà écrit n'est jamais effacé.

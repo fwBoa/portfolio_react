@@ -13,7 +13,7 @@ import { slugify } from './posts-admin.js';
 
 /** Tout sauf l'image, trop lourde pour une liste. */
 const COLUMNS = `
-  id, slug, name, tint, line, what, tools, date_label, url, code_url,
+  id, slug, name, tint, line, what, tools, date_label, line_en, what_en, date_label_en, url, code_url,
   image_hash, image_top, image_left, image_full, page, position, on_site, created_at, updated_at
 `;
 
@@ -79,11 +79,17 @@ function readPage(input) {
   const text = (value) => String(value ?? '').trim();
   const page = [];
   for (const part of input) {
-    const next = { title: text(part?.title), text: text(part?.text), images: [] };
+    const next = {
+      title: text(part?.title),
+      title_en: text(part?.title_en),
+      text: text(part?.text),
+      text_en: text(part?.text_en),
+      images: [],
+    };
     const name = next.title ? `« ${next.title} »` : 'Une partie sans titre';
-    if (next.title.length > LIMITS.partTitle)
+    if (Math.max(next.title.length, next.title_en.length) > LIMITS.partTitle)
       return { error: `Un titre de partie ne doit pas dépasser ${LIMITS.partTitle} caractères.` };
-    if (next.text.length > LIMITS.partText)
+    if (Math.max(next.text.length, next.text_en.length) > LIMITS.partText)
       return { error: `${name} : le texte ne doit pas dépasser ${LIMITS.partText} caractères.` };
     if ((part?.images ?? []).length > LIMITS.images)
       return { error: `${name} : ${LIMITS.images} images au maximum.` };
@@ -92,11 +98,15 @@ function readPage(input) {
       const hash = text(image?.hash);
       const link = webUrl(image?.link, LIMITS.link);
       const [caption, alt] = [text(image?.caption), text(image?.alt)];
+      const [captionEn, altEn] = [text(image?.caption_en), text(image?.alt_en)];
       if (!/^[0-9a-f]{64}$/.test(hash)) return { error: `${name} : une image est illisible.` };
       if (link === undefined) return { error: `${name} : le lien d'une image doit commencer par https://.` };
-      if (caption.length > LIMITS.caption || alt.length > LIMITS.alt)
+      if (
+        Math.max(caption.length, captionEn.length) > LIMITS.caption ||
+        Math.max(alt.length, altEn.length) > LIMITS.alt
+      )
         return { error: `${name} : une légende ou une description est trop longue.` };
-      next.images.push({ hash, caption, alt, link });
+      next.images.push({ hash, caption, caption_en: captionEn, alt, alt_en: altEn, link });
     }
     if (isFilled(next)) page.push(next);
   }
@@ -125,6 +135,9 @@ export function validateProjectInput(input) {
     ['line', LIMITS.line, 'La phrase courte'],
     ['what', LIMITS.what, 'La description'],
     ['date_label', LIMITS.date, 'La date'],
+    ['line_en', LIMITS.line, 'La phrase courte en anglais'],
+    ['what_en', LIMITS.what, 'La description en anglais'],
+    ['date_label_en', LIMITS.date, 'La date en anglais'],
   ]) {
     if (input[field] === undefined) continue;
     const text = String(input[field] ?? '').trim();
