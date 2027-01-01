@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import ProjectDrawer from './ProjectDrawer';
 import ProjectList from './ProjectList';
+import { useLang } from '../../hooks/useLang';
 import '../../styles/projets.css';
 
 /**
@@ -18,6 +19,7 @@ import '../../styles/projets.css';
  * la fiche ouverte (/projets#lys) pour pouvoir l'envoyer.
  */
 const ProjectsSection = ({ projects, full = false }) => {
+  const { t } = useLang();
   const [textOnly, setTextOnly] = useState(projects.length === 0);
   const onUnavailable = useCallback(() => setTextOnly(true), []);
   const Heading = full ? 'h1' : 'h2';
@@ -32,7 +34,7 @@ const ProjectsSection = ({ projects, full = false }) => {
         <>
           <div className="site-container pt-28 sm:pt-32">
             <Heading id="projets-title" className="section-title">
-              Projets.
+              {t('Projets.', 'Projects.')}
             </Heading>
           </div>
           <ProjectList items={projects} heading={full ? 'h2' : 'h3'} />

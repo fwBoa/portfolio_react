@@ -6,6 +6,7 @@ import Article from './pages/Article';
 import Projets from './pages/Projets';
 import Projet from './pages/Projet';
 import { Analytics } from '@vercel/analytics/react';
+import { LangContext, readLang, useLang } from './hooks/useLang';
 
 /**
  * Routes publiques du site.
@@ -14,6 +15,7 @@ import { Analytics } from '@vercel/analytics/react';
  * Les projets vivent sur `/projets` : un classeur dont on tire les fiches. Ceux
  * qui ont une page l'ouvrent sur `/projets/:slug`.
  * Le blog vit sur `/blog` (liste des notes) et `/blog/:slug` (une note).
+ * L'accueil et les projets existent aussi en anglais, sous `/en` (lib/lang.js).
  *
  * Les données de chaque page ne sont pas lues ici : elles sont résolues au
  * build (cf. scripts/prerender.mjs) puis injectées dans le HTML via
@@ -39,61 +41,73 @@ import { Analytics } from '@vercel/analytics/react';
  * Framer : il écrit ses animations en styles inline via l'API Web Animations,
  * la règle CSS `prefers-reduced-motion` de global.css ne le touche pas.
  */
-const App = ({ ssrPath, data = null }) => (
-  <MotionConfig reducedMotion="user">
-    <Router ssrPath={ssrPath}>
-      <Switch>
-        <Route path="/">
-          <Home posts={data?.posts} projects={data?.projects} />
-        </Route>
-        <Route path="/projets">
-          <Projets projects={data?.projects} />
-        </Route>
-        <Route path="/projets/:slug">
-          {(params) => {
-            if (data?.project?.id !== params.slug) return <NotFound />;
-            return <Projet project={data.project} next={data.next} />;
-          }}
-        </Route>
-        <Route path="/blog">
-          <Blog posts={data?.posts ?? []} />
-        </Route>
-        <Route path="/blog/:slug">
-          {(params) => {
-            if (!data?.post || data.post.slug !== params.slug) return <NotFound />;
-            return <Article post={data.post} neighbours={data.neighbours} />;
-          }}
-        </Route>
-        <Route>
-          <NotFound />
-        </Route>
-      </Switch>
-      <Analytics />
-    </Router>
-  </MotionConfig>
-);
+const App = ({ ssrPath, data = null }) => {
+  const language = readLang((ssrPath ?? window.location.pathname).replace(/(.)\/$/, '$1'));
+  const projects = language.t('/projets', '/projects');
+
+  return (
+    <LangContext value={language}>
+      <MotionConfig reducedMotion="user">
+        <Router ssrPath={ssrPath} base={language.t('', '/en')}>
+          <Switch>
+            <Route path="/">
+              <Home posts={data?.posts} projects={data?.projects} />
+            </Route>
+            <Route path={projects}>
+              <Projets projects={data?.projects} />
+            </Route>
+            <Route path={`${projects}/:slug`}>
+              {(params) => {
+                if (data?.project?.id !== params.slug) return <NotFound />;
+                return <Projet project={data.project} next={data.next} />;
+              }}
+            </Route>
+            <Route path="/blog">
+              <Blog posts={data?.posts ?? []} />
+            </Route>
+            <Route path="/blog/:slug">
+              {(params) => {
+                if (!data?.post || data.post.slug !== params.slug) return <NotFound />;
+                return <Article post={data.post} neighbours={data.neighbours} />;
+              }}
+            </Route>
+            <Route>
+              <NotFound />
+            </Route>
+          </Switch>
+          <Analytics />
+        </Router>
+      </MotionConfig>
+    </LangContext>
+  );
+};
 
 /**
  * Page 404 du site, dans la charte. Le fichier public/404.html reste servi par
  * le hébergeur pour les chemins hors du domaine applicatif ; cette route
  * attrape les URL inconnues du routeur.
  */
-const NotFound = () => (
-  <div className="min-h-screen bg-os-bg pt-20 text-os-text">
-    <div className="site-container py-16 sm:py-24">
-      <p className="eyebrow mb-5 block text-os-body">Erreur 404</p>
-      <h1 className="mb-6 font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
-        Cette page n&apos;existe pas.
-      </h1>
-      <p className="mb-10 max-w-[60ch] text-base leading-[1.75] text-os-reading lg:text-lg">
-        Le lien est peut-être obsolète, ou l&apos;adresse mal saisie. Le
-        portfolio, lui, est toujours en ligne.
-      </p>
-      <a href="/" className="portfolio-action">
-        ← Retour à l&apos;accueil
-      </a>
+const NotFound = () => {
+  const { t, to } = useLang();
+  return (
+    <div className="min-h-screen bg-os-bg pt-20 text-os-text">
+      <div className="site-container py-16 sm:py-24">
+        <p className="eyebrow mb-5 block text-os-body">{t('Erreur 404', 'Error 404')}</p>
+        <h1 className="mb-6 font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
+          {t('Cette page n’existe pas.', 'This page does not exist.')}
+        </h1>
+        <p className="mb-10 max-w-[60ch] text-base leading-[1.75] text-os-reading lg:text-lg">
+          {t(
+            'Le lien est peut-être obsolète, ou l’adresse mal saisie. Le portfolio, lui, est toujours en ligne.',
+            'The link may be outdated, or the address mistyped. The portfolio is still online.',
+          )}
+        </p>
+        <a href={to('/')} className="portfolio-action">
+          {t('← Retour à l’accueil', '← Back to home')}
+        </a>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default App;

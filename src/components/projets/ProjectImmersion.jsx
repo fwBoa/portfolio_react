@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
+import { useLang } from '../../hooks/useLang';
 import Icon from './Icon';
 import '../../styles/immersion.css';
 
@@ -47,6 +48,7 @@ const settle = (image) => {
  * `leaving` : la fiche où il rentre ; `onGone` est appelé une fois rangé.
  */
 export const ImmersionLayer = ({ project, from, side = 0, leaving, onGone }) => {
+  const { t, to } = useLang();
   const layerRef = useRef(null);
   const mediaRef = useRef(null);
   const imageRef = useRef(null);
@@ -107,10 +109,10 @@ export const ImmersionLayer = ({ project, from, side = 0, leaving, onGone }) => 
         <p className="im-line">{project.line}</p>
         {project.what && <p>{project.what}</p>}
         <p className="im-links">
-          {project.page && <a href={`/projets/${project.id}`}>Découvrir</a>}
+          {project.page && <a href={to(`/projets/${project.id}`)}>{t('Découvrir', 'Discover')}</a>}
           {project.url && (
             <a href={project.url} {...outside}>
-              Ouvrir
+              {t('Ouvrir', 'Open')}
             </a>
           )}
           {project.code && (
@@ -143,6 +145,7 @@ export const ImmersionLayer = ({ project, from, side = 0, leaving, onGone }) => 
  * téléphone ferme le projet au lieu de quitter la page.
  */
 const ProjectImmersion = ({ items, index, cardRect, onStep, onLeave, onClose }) => {
+  const { t } = useLang();
   const [layers, setLayers] = useState(() => [{ key: 0, index, from: cardRect() }]);
   const [leaving, setLeaving] = useState(null);
   const count = useRef(1);
@@ -234,13 +237,13 @@ const ProjectImmersion = ({ items, index, cardRect, onStep, onLeave, onClose }) 
           onGone={onClose}
         />
       ))}
-      <nav className="im-tools" aria-label="Projets" data-leaving={leaving ? '' : undefined} style={colorsOf(project)}>
+      <nav className="im-tools" aria-label={t('Projets', 'Projects')} data-leaving={leaving ? '' : undefined} style={colorsOf(project)}>
         {items.length > 1 && (
           <div className="im-steps">
-            <button type="button" aria-label="Projet précédent" onClick={() => step(-1)}>
+            <button type="button" aria-label={t('Projet précédent', 'Previous project')} onClick={() => step(-1)}>
               <Icon path="M15 4l-8 8 8 8" />
             </button>
-            <button type="button" aria-label="Projet suivant" onClick={() => step(1)}>
+            <button type="button" aria-label={t('Projet suivant', 'Next project')} onClick={() => step(1)}>
               <Icon path="M9 4l8 8-8 8" />
             </button>
           </div>
@@ -249,7 +252,7 @@ const ProjectImmersion = ({ items, index, cardRect, onStep, onLeave, onClose }) 
           ref={closeRef}
           type="button"
           className="im-close"
-          aria-label="Réduire"
+          aria-label={t('Réduire', 'Close')}
           onClick={() => window.history.back()}
         >
           <Icon path="M5 5l14 14M19 5L5 19" />

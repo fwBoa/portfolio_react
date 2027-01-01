@@ -1,7 +1,9 @@
+import LangSwitch from './LangSwitch';
 import SiteHeaderFusion from './SiteHeaderFusion';
 import SiteFooter from './SiteFooter';
 import SmoothScroll from './SmoothScroll';
 import useEdgeColor from '../../hooks/useEdgeColor';
+import { useLang } from '../../hooks/useLang';
 
 /**
  * Ossature commune à toutes les pages.
@@ -21,6 +23,9 @@ import useEdgeColor from '../../hooks/useEdgeColor';
  * personne au clavier doit traverser le logo et les quatre entrées du menu à
  * chaque chargement avant d'atteindre le contenu — sur chaque page. Il est
  * masqué visuellement jusqu'à ce qu'il reçoive le focus.
+ *
+ * Sur ordinateur, FR / EN est en haut à droite et part avec la page. En dessous
+ * de 1024 px, il est dans le menu.
  */
 const Layout = ({
   children,
@@ -29,11 +34,12 @@ const Layout = ({
   projectsHref = '/projets',
 }) => {
   useEdgeColor();
+  const { t } = useLang();
 
   return (
     <div className="page flex min-h-screen flex-col text-os-text">
       <a href="#main" className="skip-link">
-        Aller au contenu
+        {t('Aller au contenu', 'Skip to content')}
       </a>
       <SmoothScroll />
       <SiteHeaderFusion
@@ -41,6 +47,9 @@ const Layout = ({
         notesHref={notesHref}
         projectsHref={projectsHref}
       />
+      <div className="site-container pointer-events-none absolute inset-x-0 top-[25px] z-40 hidden justify-end lg:flex">
+        <LangSwitch />
+      </div>
       {children}
       <SiteFooter />
     </div>

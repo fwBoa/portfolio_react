@@ -26,11 +26,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const skills = skillGroups
   .map(
-    ({ title, desc, tools }) => `### ${title}
+    // Le français vient en premier (voir skills.js).
+    ({ title: [title], desc: [desc], tools }) => `### ${title}
 
 ${desc}
 
-${tools.map(({ name, role }) => `- ${name} : ${role}`).join('\n')}`
+${tools.map(({ name, role: [role] }) => `- ${name} : ${role}`).join('\n')}`
   )
   .join('\n\n');
 
@@ -151,6 +152,7 @@ ${projects ? `\n${projects}\n` : ''}${notes ? `\n${notes}\n` : ''}
 
 ## Informations complémentaires
 
+- Version anglaise (accueil et projets) : ${site.url}/en
 - CV au format PDF : ${site.url}${site.cv}
 - Mentions légales et politique de confidentialité : accessibles depuis le pied
   de page. Le site ne collecte aucune donnée personnelle et n'utilise aucun cookie.

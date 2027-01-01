@@ -61,6 +61,7 @@ export async function createDrawer({
   stage,
   projects,
   modelUrl,
+  title,
   measure,
   signal,
   onHover,
@@ -173,7 +174,7 @@ export async function createDrawer({
         const label = new THREE.Mesh(
           new THREE.PlaneGeometry(0.1375, 0.0367),
           new THREE.MeshStandardMaterial({
-            map: canvasTexture(paintLabel('Projets')),
+            map: canvasTexture(paintLabel(title)),
             roughness: 0.85,
           }),
         );

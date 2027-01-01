@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaEnvelope, FaGithub, FaLinkedin, FaTimes } from 'react-icons/fa';
 import useFocusTrap from '../../hooks/useFocusTrap';
+import { useLang } from '../../hooks/useLang';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site, LEGAL_LAST_UPDATED } from '../../data/site';
 import { legalSections, privacySections } from '../../data/legal';
@@ -21,8 +22,8 @@ import avatarWebp from '../../assets/Img/avatar.webp';
  */
 
 const legalTabs = [
-  { id: 'legal', label: 'Mentions légales', sections: legalSections },
-  { id: 'privacy', label: 'Confidentialité', sections: privacySections },
+  { id: 'legal', label: ['Mentions légales', 'Legal notice'], sections: legalSections },
+  { id: 'privacy', label: ['Confidentialité', 'Privacy'], sections: privacySections },
 ];
 
 // Sur mobile, chaque contact a sa ligne : une cible large, facile au pouce.
@@ -39,6 +40,7 @@ const contactRows = [
 ];
 
 const SiteFooter = () => {
+  const { t } = useLang();
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState('legal');
   // La modale se superpose à la page : le focus reste dedans tant qu'elle est
@@ -77,9 +79,9 @@ const SiteFooter = () => {
       <footer id="contact" className="site-foot bg-white text-os-text">
         <div className="site-container flex flex-col pt-20 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-14">
           <h2 className="font-display text-4xl font-bold leading-[1.03] tracking-tight sm:pb-12 sm:text-5xl lg:pb-16 lg:text-6xl xl:text-7xl">
-            Travaillons
+            {t('Travaillons', 'Let’s work')}
             <br />
-            ensemble.
+            {t('ensemble.', 'together.')}
           </h2>
           {/* Le personnage du hero, caché derrière le bord du pied de page.
               Il se lève au survol ou au focus d'un lien (`.site-foot`,
@@ -124,7 +126,7 @@ const SiteFooter = () => {
             </div>
 
             <nav
-              aria-label="Liens de pied de page"
+              aria-label={t('Liens de pied de page', 'Footer links')}
               className="mt-3 flex text-[13px] sm:mt-8 sm:justify-between sm:text-sm lg:mt-10"
             >
               <div className="hidden gap-x-6 sm:flex">
@@ -137,10 +139,10 @@ const SiteFooter = () => {
               </div>
               <div className="flex gap-x-4 sm:gap-x-6">
                 <button type="button" onClick={() => openLegal('privacy')} className="foot-link">
-                  Confidentialité
+                  {t('Confidentialité', 'Privacy')}
                 </button>
                 <button type="button" onClick={() => openLegal('legal')} className="foot-link">
-                  Mentions légales
+                  {t('Mentions légales', 'Legal notice')}
                 </button>
                 <span className="py-3 text-white/85">© {new Date().getFullYear()}</span>
               </div>
@@ -182,11 +184,11 @@ const SiteFooter = () => {
                 >
                   <div className="flex items-center justify-between gap-3 border-b border-os-border px-4 py-3 sm:px-6 sm:py-4">
                     <h2 id="legal-modal-title" className="sr-only">
-                      Informations légales
+                      {t('Informations légales', 'Legal information')}
                     </h2>
                     <div
                       role="tablist"
-                      aria-label="Informations légales"
+                      aria-label={t('Informations légales', 'Legal information')}
                       className="flex items-center gap-1 rounded-full bg-os-surface p-1"
                     >
                       {legalTabs.map((tab) => {
@@ -205,7 +207,7 @@ const SiteFooter = () => {
                                 : 'text-os-body hover:text-os-text'
                             }`}
                           >
-                            {tab.label}
+                            {t(...tab.label)}
                           </button>
                         );
                       })}
@@ -214,7 +216,7 @@ const SiteFooter = () => {
                       type="button"
                       onClick={() => setIsOpen(false)}
                       className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-os-border text-os-body transition-colors duration-200 hover:border-os-text hover:text-os-text"
-                      aria-label="Fermer"
+                      aria-label={t('Fermer', 'Close')}
                     >
                       <FaTimes size={13} aria-hidden="true" />
                     </button>
@@ -224,6 +226,7 @@ const SiteFooter = () => {
                     id={`legal-panel-${activeTab.id}`}
                     role="tabpanel"
                     aria-labelledby={`legal-tab-${activeTab.id}`}
+                    lang="fr" // ces textes n'existent qu'en français
                     className="flex-1 space-y-6 overflow-y-auto p-5 sm:space-y-8 sm:p-8"
                   >
                     {activeTab.sections.map((section) => (
@@ -252,7 +255,7 @@ const SiteFooter = () => {
                       onClick={() => setIsOpen(false)}
                       className="portfolio-action portfolio-action-primary"
                     >
-                      Fermer
+                      {t('Fermer', 'Close')}
                     </button>
                   </div>
                 </motion.div>

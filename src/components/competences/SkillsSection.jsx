@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { skillGroups } from '../../data/skills';
+import { useLang } from '../../hooks/useLang';
 import Scene from './scenes';
 import ToolLogo from './ToolLogo';
 import { useSteps } from './useSteps';
@@ -40,6 +41,7 @@ const toolAt = (tools, step) => {
  * nouveau la relance.
  */
 const SkillCard = ({ skill, cardRef, nextRef }) => {
+  const { t } = useLang();
   const reduce = useReducedMotion();
   const visible = useInView(cardRef, { amount: 0.35 });
   const [covered, setCovered] = useState(false);
@@ -85,8 +87,8 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
       className="skill-card"
     >
       <div className="sk-text">
-        <h3>{skill.title}</h3>
-        <p>{skill.desc}</p>
+        <h3>{t(...skill.title)}</h3>
+        <p>{t(...skill.desc)}</p>
 
         <ul
           className={`sk-tools ${step === skill.lastStep ? 'is-complete' : ''} ${active ? '' : 'is-idle'}`}
@@ -96,7 +98,7 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
               <button
                 type="button"
                 aria-pressed={held === tool.name}
-                aria-label={`${tool.name} ${tool.role}`}
+                aria-label={`${tool.name} ${t(...tool.role)}`}
                 onClick={() => choose(tool)}
                 onPointerEnter={(event) => {
                   if (event.pointerType === 'mouse') setPointed(tool.name);
@@ -110,7 +112,7 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
                 <ToolLogo name={tool.name} size={40} />
               </button>
               <span aria-hidden="true">
-                <b>{tool.name}</b> {tool.role}
+                <b>{tool.name}</b> {t(...tool.role)}
               </span>
             </li>
           ))}
@@ -130,6 +132,7 @@ const SkillCard = ({ skill, cardRef, nextRef }) => {
 };
 
 const SkillsSection = () => {
+  const { t } = useLang();
   const refs = useRef([]);
 
   if (refs.current.length === 0) {
@@ -140,7 +143,7 @@ const SkillsSection = () => {
     <section id="skills" className="relative bg-os-text text-white">
       <div className="site-container section-pad">
         <header className="section-head">
-          <h2 className="section-title text-white">Compétences.</h2>
+          <h2 className="section-title text-white">{t('Compétences.', 'Skills.')}</h2>
         </header>
 
         {skillGroups.map((skill, index) => (
