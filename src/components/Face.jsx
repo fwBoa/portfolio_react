@@ -4,6 +4,7 @@ import { FaDownload } from 'react-icons/fa';
 import avatar from '../assets/Img/avatarportfoliobackgroundremove.png';
 import avatarWebp from '../assets/Img/avatar.webp';
 import { site } from '../data/site';
+import { useLang } from '../hooks/useLang';
 import SkillsSection from './competences/SkillsSection';
 import NotesSection from './NotesSection';
 import ProjectsSection from './projets/ProjectsSection';
@@ -31,6 +32,7 @@ const AnimatedLetters = ({ text, className = '', delayOffset = 0 }) => (
 );
 
 const Face = ({ posts = [], projects = [] }) => {
+  const { t } = useLang();
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const rawAvatarY = useTransform(scrollY, [0, 800], [0, -50]);
@@ -116,7 +118,11 @@ const Face = ({ posts = [], projects = [] }) => {
 
                 {/* Complète le h1 pour les moteurs de recherche et les lecteurs d'écran */}
                 <span className="sr-only">
-                  {' '}— Développeur web spécialisé en automatisation IA et ingénierie agentique
+                  {' '}—{' '}
+                  {t(
+                    'Développeur web spécialisé en automatisation IA et ingénierie agentique',
+                    'Web developer specialized in AI automation and agentic engineering',
+                  )}
                 </span>
               </span>
             </h1>
@@ -132,7 +138,7 @@ const Face = ({ posts = [], projects = [] }) => {
               download={site.cvFilename}
               className="portfolio-action portfolio-action-primary self-start md:self-auto"
             >
-              Télécharger le CV
+              {t('Télécharger le CV', 'Download CV (French)')}
               <FaDownload size={11} aria-hidden="true" />
             </a>
           </div>

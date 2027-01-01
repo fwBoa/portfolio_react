@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Icon from './Icon';
 import ProjectImmersion from './ProjectImmersion';
+import { useLang } from '../../hooks/useLang';
 import modelUrl from '../../assets/projets/classeur.glb?url'; // meuble modélisé dans Blender
 
 /** Fiche demandée par l'adresse : /projets#lys ouvre directement Lys. */
@@ -36,6 +37,8 @@ const setHash = (id) =>
  * qu'au clavier.
  */
 const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
+  const { t, to } = useLang();
+  const title = t('Projets', 'Projects');
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const introRef = useRef(null);
@@ -73,6 +76,7 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
         stage,
         projects: items,
         modelUrl,
+        title,
         signal: abort.signal,
         onHover: setHovered,
         onDrawer: setDrawerOpen,
@@ -124,7 +128,7 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
       sceneRef.current?.destroy();
       sceneRef.current = null;
     };
-  }, [items, onUnavailable, full]);
+  }, [items, onUnavailable, full, title]);
 
   // Le recto est le canvas qui a servi de texture : on le déplace, sans copie.
   useEffect(() => {
@@ -176,7 +180,7 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
       <div className="pj-column">
         <div ref={introRef} className="pj-intro">
           <Heading id="projets-title" className="pj-heading">
-            Projets.
+            {title}.
           </Heading>
         </div>
 
@@ -200,8 +204,8 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
             ))}
           </ul>
           {!full && (
-            <a href="/projets" className="portfolio-action pj-all">
-              Tous les projets
+            <a href={to('/projets')} className="portfolio-action pj-all">
+              {t('Tous les projets', 'All projects')}
               <span aria-hidden="true">↗</span>
             </a>
           )}
@@ -224,19 +228,19 @@ const ProjectDrawer = ({ items, heading: Heading, full, onUnavailable }) => {
             aria-label={items[index].name}
             style={{ top: box.y + box.h / 2 + 16 }}
           >
-            <button type="button" aria-label="Fiche précédente" onClick={() => step(-1)}>
+            <button type="button" aria-label={t('Fiche précédente', 'Previous card')} onClick={() => step(-1)}>
               <Icon path="M15 4l-8 8 8 8" />
             </button>
             <button ref={moreRef} type="button" className="pj-more" onClick={() => setImmersed(index)}>
-              Voir plus
+              {t('Voir plus', 'See more')}
             </button>
-            <button type="button" aria-label="Fiche suivante" onClick={() => step(1)}>
+            <button type="button" aria-label={t('Fiche suivante', 'Next card')} onClick={() => step(1)}>
               <Icon path="M9 4l8 8-8 8" />
             </button>
             <button
               type="button"
               className="pj-away"
-              aria-label="Ranger la fiche"
+              aria-label={t('Ranger la fiche', 'Put the card away')}
               onClick={() => sceneRef.current?.putAway()}
             >
               <Icon path="M5 5l14 14M19 5L5 19" />

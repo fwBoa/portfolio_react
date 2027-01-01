@@ -1,4 +1,5 @@
 import { columnsFor } from '../../lib/project-format';
+import { useLang } from '../../hooks/useLang';
 import { CARD } from './cardArt';
 import '../../styles/projets.css';
 import '../../styles/projet.css';
@@ -61,67 +62,71 @@ const Picture = ({ image, caption, alt, link, columns }) => {
  *
  * `part.html` est le texte d'une partie, converti et assaini au build.
  */
-const ProjectPage = ({ project, next }) => (
-  <>
-    <article className="site-container pb-24 pt-24 sm:pb-32 sm:pt-28">
-      <header>
-        <div className="pf-card" data-main="" style={tabStyle(project)}>
-          <h1 className="pf-tab">{project.name}</h1>
-          <Cover image={project.cover} top={project.image.top} fetchPriority="high" />
-        </div>
+const ProjectPage = ({ project, next }) => {
+  const { t } = useLang();
 
-        <div className="pf-intro">
-          <p className="pf-line">{project.line}</p>
-          <div>
-            <p className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              {project.url && (
-                <a className="portfolio-action portfolio-action-primary" href={project.url} {...outside}>
-                  Ouvrir {project.name} ↗
-                </a>
-              )}
-              {project.code && (
-                <a className="pj-link" href={project.code} {...outside}>
-                  Code ↗
-                </a>
-              )}
-            </p>
-            <p className="mt-4 text-sm text-os-body">
-              {[project.tools.join(', '), project.date].filter(Boolean).join('. ')}
-            </p>
+  return (
+    <>
+      <article className="site-container pb-24 pt-24 sm:pb-32 sm:pt-28">
+        <header>
+          <div className="pf-card" data-main="" style={tabStyle(project)}>
+            <h1 className="pf-tab">{project.name}</h1>
+            <Cover image={project.cover} top={project.image.top} fetchPriority="high" />
           </div>
-        </div>
-      </header>
 
-      {project.parts.map(({ title, html, images }, index) => {
-        const columns = columnsFor(images.length);
-        return (
-          <section key={index} className="pf-part">
-            {title && <h2>{title}</h2>}
-            {columns > 0 && (
-              <div className="pf-row" data-columns={columns} style={{ '--cols': columns }}>
-                {images.map((image, n) => (
-                  <Picture key={n} {...image} columns={columns} />
-                ))}
-              </div>
-            )}
-            {html && <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />}
-          </section>
-        );
-      })}
-    </article>
+          <div className="pf-intro">
+            <p className="pf-line">{project.line}</p>
+            <div>
+              <p className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                {project.url && (
+                  <a className="portfolio-action portfolio-action-primary" href={project.url} {...outside}>
+                    {t('Ouvrir', 'Open')} {project.name} ↗
+                  </a>
+                )}
+                {project.code && (
+                  <a className="pj-link" href={project.code} {...outside}>
+                    Code ↗
+                  </a>
+                )}
+              </p>
+              <p className="mt-4 text-sm text-os-body">
+                {[project.tools.join(', '), project.date].filter(Boolean).join('. ')}
+              </p>
+            </div>
+          </div>
+        </header>
 
-    {next && (
-      <nav aria-label="Projet suivant" className="pf-next site-container">
-        <a href={next.href} className="pf-card" style={tabStyle(next)}>
-          <span className="pf-tab">
-            <span className="sr-only">Projet suivant : </span>
-            {next.name}
-          </span>
-          <Cover image={{ src: next.image.src }} top={next.image.top} loading="lazy" />
-        </a>
-      </nav>
-    )}
-  </>
-);
+        {project.parts.map(({ title, html, images }, index) => {
+          const columns = columnsFor(images.length);
+          return (
+            <section key={index} className="pf-part">
+              {title && <h2>{title}</h2>}
+              {columns > 0 && (
+                <div className="pf-row" data-columns={columns} style={{ '--cols': columns }}>
+                  {images.map((image, n) => (
+                    <Picture key={n} {...image} columns={columns} />
+                  ))}
+                </div>
+              )}
+              {html && <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />}
+            </section>
+          );
+        })}
+      </article>
+
+      {next && (
+        <nav aria-label={t('Projet suivant', 'Next project')} className="pf-next site-container">
+          <a href={next.href} className="pf-card" style={tabStyle(next)}>
+            <span className="pf-tab">
+              <span className="sr-only">{t('Projet suivant : ', 'Next project: ')}</span>
+              {next.name}
+            </span>
+            <Cover image={{ src: next.image.src }} top={next.image.top} loading="lazy" />
+          </a>
+        </nav>
+      )}
+    </>
+  );
+};
 
 export default ProjectPage;

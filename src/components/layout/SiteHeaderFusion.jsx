@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useFocusTrap from '../../hooks/useFocusTrap';
+import { useLang } from '../../hooks/useLang';
 import { startLenis, stopLenis } from '../../lib/smooth-scroll';
 import { site } from '../../data/site';
+import LangSwitch from './LangSwitch';
 import logo from '../../assets/Img/logo.png';
 import logoWebp from '../../assets/Img/logo.webp';
 
 const NAV_LINKS = [
-  { label: 'À propos', href: '/#about', section: 'about' },
-  { label: 'Compétences', href: '/#skills', section: 'skills' },
-  { label: 'Projets', href: '/projets', section: 'projets' },
-  { label: 'Notes', href: '/blog', section: 'notes' },
-  { label: 'Contact', href: '#contact', section: 'contact' },
+  { label: ['À propos', 'About'], href: '/#about', section: 'about' },
+  { label: ['Compétences', 'Skills'], href: '/#skills', section: 'skills' },
+  { label: ['Projets', 'Projects'], href: '/projets', section: 'projets' },
+  { label: ['Notes', 'Notes'], href: '/blog', section: 'notes' },
+  { label: ['Contact', 'Contact'], href: '#contact', section: 'contact' },
 ];
 
 /** Logo : 32 px sur téléphone, 28 px dans sa pastille grise sur ordinateur. */
@@ -35,6 +37,7 @@ const LINK = 'inline-flex h-11 items-center rounded-full px-3.5 font-display tex
  * DOM, impossible à figer côté serveur.
  */
 const NavPill = ({ section, linkRefs }) => {
+  const { t } = useLang();
   const pillRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -74,7 +77,7 @@ const NavPill = ({ section, linkRefs }) => {
     <span ref={pillRef} aria-hidden="true" className="nav-pill flex items-center gap-0.5 p-0.5 text-white">
       {NAV_LINKS.map((link) => (
         <span key={link.section} className={LINK}>
-          {link.label}
+          {t(...link.label)}
         </span>
       ))}
     </span>
@@ -93,7 +96,9 @@ const SiteHeaderFusion = ({
   notesHref = '/#notes',
   projectsHref = '/projets',
 }) => {
+  const { t, to } = useLang();
   const ownHref = { notes: notesHref, projets: projectsHref };
+  const hrefOf = (link) => to(ownHref[link.section] ?? link.href);
   const currentSection = activeSection;
   const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
@@ -141,8 +146,8 @@ const SiteHeaderFusion = ({
       >
         <div className="fusion-capsule flex w-full flex-wrap items-center gap-x-2 rounded-[29px] border border-os-text/10 bg-white py-1.5 pl-3.5 pr-1.5 shadow-[0_18px_50px_-34px_rgba(45,107,107,0.55)] lg:w-auto lg:flex-nowrap lg:rounded-full lg:border-os-text/15 lg:bg-white/80 lg:p-1.5 lg:backdrop-blur-lg lg:backdrop-saturate-150">
           <a
-            href="/"
-            aria-label="Accueil, Jean-David Zamblezie"
+            href={to('/')}
+            aria-label={t('Accueil, Jean-David Zamblezie', 'Home, Jean-David Zamblezie')}
             className="flex min-w-0 flex-none items-center gap-2.5"
           >
             <Logo />
@@ -157,7 +162,7 @@ const SiteHeaderFusion = ({
           </a>
 
           <nav
-            aria-label="Navigation principale"
+            aria-label={t('Navigation principale', 'Main navigation')}
             onMouseLeave={() => setHovered(null)}
             className="relative hidden items-center gap-0.5 p-0.5 lg:flex"
           >
@@ -170,14 +175,14 @@ const SiteHeaderFusion = ({
                   ref={(el) => {
                     linkRefs.current[link.section] = el;
                   }}
-                  href={ownHref[link.section] ?? link.href}
+                  href={hrefOf(link)}
                   aria-current={isActive ? 'true' : undefined}
                   onMouseEnter={() => setHovered(link.section)}
                   onFocus={() => setHovered(link.section)}
                   onBlur={() => setHovered(null)}
                   className={`${LINK} text-os-reading`}
                 >
-                  {link.label}
+                  {t(...link.label)}
                 </a>
               );
             })}
@@ -193,7 +198,7 @@ const SiteHeaderFusion = ({
             }}
             aria-expanded={open}
             aria-controls="fusion-menu"
-            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={open ? t('Fermer le menu', 'Close menu') : t('Ouvrir le menu', 'Open menu')}
             className="menu-button ml-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-os-surface text-os-text lg:hidden"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -204,16 +209,16 @@ const SiteHeaderFusion = ({
           {/* La capsule se déplie : le menu reste dans le même objet. */}
           <div id="fusion-menu" className="menu-panel lg:hidden" data-open={open ? '' : undefined} inert={!open}>
             <div className="menu-inner">
-              <nav aria-label="Navigation mobile">
+              <nav aria-label={t('Navigation mobile', 'Mobile navigation')}>
                 {NAV_LINKS.map((link, index) => (
                   <a
                     key={link.section}
-                    href={ownHref[link.section] ?? link.href}
+                    href={hrefOf(link)}
                     onClick={close}
                     aria-current={currentSection === link.section ? 'true' : undefined}
                     style={{ '--i': index }}
                   >
-                    {link.label}
+                    {t(...link.label)}
                   </a>
                 ))}
               </nav>
@@ -227,6 +232,7 @@ const SiteHeaderFusion = ({
                 <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
                   LinkedIn
                 </a>
+                <LangSwitch />
               </p>
             </div>
           </div>
